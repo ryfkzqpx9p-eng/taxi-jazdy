@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taxi Jazdy</title>
+<meta name="description" content="Evidencia taxi zmeny: jazdy, tržba, GPS, vyúčtovanie.">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f3ef" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Taxi Jazdy">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: one-column driver console — taxameter panel on top, ride entry under the thumb, ride log below. Night-first. */
+:root{
+  --bg:#111214; --surface:#1b1c1f; --surface-2:#24262a; --line:#2f3136;
+  --fg:#f3f1ea; --muted:#9c9ca3; --accent:#ffc61a; --accent-fg:#ffc61a; --accent-ink:#1b1500;
+  --good:#46c47c; --bad:#ff6d5e; --check-a:#ffc61a; --check-b:#111214;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+  color-scheme:dark;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f3f3ef; --surface:#ffffff; --surface-2:#ecebe5; --line:#dcdad2;
+  --fg:#16161a; --muted:#66666d; --accent:#f5b800; --accent-fg:#8a6300; --accent-ink:#1b1500;
+  --good:#1d8a4f; --bad:#c43626; --check-a:#16161a; --check-b:#f5b800; color-scheme:light } }
+:root[data-theme="light"]{
+  --bg:#f3f3ef; --surface:#ffffff; --surface-2:#ecebe5; --line:#dcdad2;
+  --fg:#16161a; --muted:#66666d; --accent:#f5b800; --accent-fg:#8a6300; --accent-ink:#1b1500;
+  --good:#1d8a4f; --bad:#c43626; --check-a:#16161a; --check-b:#f5b800; color-scheme:light }
+html{background:var(--bg)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:8px 120px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.num{font-variant-numeric:tabular-nums}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:22px;font-weight:700;letter-spacing:.02em}
+.checker{width:34px;height:22px;border-radius:4px;flex:none;
+  background:repeating-conic-gradient(var(--check-a) 0 25%,var(--check-b) 0 50%) 0 0/11px 11px;border:1px solid var(--line)}
+.sync{font-size:12px;color:var(--muted);text-align:right}
+.sync::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:1px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field{display:flex;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.field input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--fg);font:600 22px/1 var(--f-body);padding:14px 0;outline:none;font-variant-numeric:tabular-nums}
+.field .unit{color:var(--muted);font-weight:600}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.err{font-size:14px;color:var(--bad);margin-top:6px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+
+button{font-family:var(--f-body);cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:14px;font-size:19px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:active{filter:brightness(.92);transform:scale(.99)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--fg);min-height:50px;font-size:17px;font-weight:600}
+.btn-danger{background:transparent;border:1px solid var(--bad);color:var(--bad);min-height:44px;font-size:15px;font-weight:600}
+
+/* Taxameter */
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.meter-head{display:flex;justify-content:space-between;align-items:baseline;padding:9px 14px 0;gap:8px;flex-wrap:wrap}
+.meter-label{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.meter-dur{font-size:14px;color:var(--muted)}
+.meter-total{font-family:var(--f-display);font-weight:700;font-size:50px;line-height:1;padding:2px 14px 8px;color:var(--accent-fg);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.meter-total small{font-size:26px;margin-left:4px}
+.meter-grid{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;border-top:1px solid var(--line)}
+.meter-grid>div{padding:6px 10px;min-width:0}
+.meter-grid>div+div{border-left:1px solid var(--line)}
+.meter-grid .k{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.meter-grid .v{font-family:var(--f-display);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter-grid .v.acc{color:var(--accent-fg)}
+.meter-foot{font-size:12px;color:var(--muted);padding:5px 14px;border-top:1px solid var(--line);background:var(--surface-2)}
+
+/* Ride entry */
+#rideForm{padding:12px;gap:10px}
+.labelrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.labelrow label{margin:0;white-space:nowrap}
+#rideStatus{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#rideStatus.on{color:var(--accent-fg);font-weight:600}
+#rideStatus.warn{color:var(--bad)}
+.amount-row{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:8px;align-items:stretch}
+.amount-row .field{min-width:0;padding:0 10px}
+.step{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;font-size:28px;font-weight:600;min-height:52px}
+.step:active{background:var(--line)}
+.amount-row .field input{font-family:var(--f-display);font-size:34px;font-weight:700;text-align:center;padding:6px 0}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.chip{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;min-height:40px;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-fg)}
+.ecv-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.ecv-recent .lbl{font-size:13px;color:var(--muted)}
+.ecv-recent .chip{padding:0 12px;min-height:36px;letter-spacing:.03em}
+.wrap>*,.stack>*{min-width:0}
+.payrow{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:36px;border-radius:9px;font-weight:600;font-size:16px;background:transparent;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.ridebtn{border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--accent-fg);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ridebtn.on{background:var(--accent);color:var(--accent-ink)}
+.ridebtn.warn{border-color:var(--bad);background:transparent;color:var(--bad)}
+
+/* Ride list */
+.list{display:flex;flex-direction:column}
+.ride{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line);background:none;text-align:left;width:100%;font-size:16px}
+.ride:last-child{border-bottom:0}
+.ride .no{font-family:var(--f-display);font-weight:600;color:var(--muted);font-size:17px}
+.ride .meta{color:var(--muted);font-size:14px;min-width:0}
+.ride .amt{font-family:var(--f-display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--line);margin-left:6px;color:var(--muted)}
+.tag.card{color:var(--accent-fg);border-color:color-mix(in srgb,var(--accent-fg) 50%,transparent)}
+.tag.gps{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
+.ride-actions{display:flex;gap:6px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.ride-actions>*{flex:1;min-height:44px;font-size:15px}
+.empty{color:var(--muted);font-size:15px;padding:8px 0}
+
+/* Summary table */
+.sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;font-size:15px;line-height:1.3;margin:0}
+.sum dt{color:var(--muted)} .sum dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sum .big{font-size:20px;font-weight:700;color:var(--fg)}
+.sum .sec{grid-column:1/-1;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.sum .cost{color:var(--bad)}
+.sum .pos{color:var(--good)}
+.sum .earn{color:var(--good);font-weight:700;align-self:baseline}
+.sum dd.earn{font-family:var(--f-display);font-size:26px}
+.sum .earn.neg{color:var(--bad)}
+.sum hr{grid-column:1/-1;border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
+
+/* History */
+.hist{display:flex;flex-direction:column;gap:8px}
+.hrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.hrow .d{font-weight:600} .hrow .m{color:var(--muted);font-size:14px} .hrow .t{font-family:var(--f-display);font-weight:700;font-size:22px;grid-row:span 2;align-self:center;font-variant-numeric:tabular-nums}
+.hdetail{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;margin-top:-10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+#endTitle{font-size:28px}
+
+.toast{background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
+.toast span{flex:1;min-width:0}
+.toast button{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px}
+@media (prefers-reduced-motion:no-preference){ .meter-total.bump{animation:bump .35s ease-out} @keyframes bump{40%{transform:scale(1.04)}} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="errBar" hidden style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;word-break:break-word"></div>
+  <header class="top">
+    <div class="brand"><span class="checker" aria-hidden="true"></span><h1>Taxi Jazdy</h1></div>
+    <div class="sync" id="sync">Uložené v telefóne</div>
+  </header>
+
+  <!-- START OF SHIFT -->
+  <section id="startView" class="stack" hidden>
+    <form class="panel stack" id="startForm" novalidate>
+      <h2>Nová zmena</h2>
+      <div>
+        <label for="ecv">EČV vozidla</label>
+        <div class="field"><input id="ecv" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="napr. BA123AB" style="text-transform:uppercase"></div>
+        <div class="ecv-recent" id="ecvRecent" hidden></div>
+      </div>
+      <div>
+        <label for="kmStart">Stav tachometra na začiatku</label>
+        <div class="field"><input id="kmStart" inputmode="numeric" autocomplete="off" placeholder="napr. 128450"><span class="unit">km</span></div>
+      </div>
+      <div>
+        <label for="float">Počiatočný vklad (drobné na vydávanie)</label>
+        <div class="field"><input id="float" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div>
+      </div>
+      <div class="err" id="kmStartErr" hidden style="margin:0"></div>
+      <button class="btn btn-primary" type="button" id="startBtn">Začať zmenu</button>
+    </form>
+    <section class="stack" id="histWrap">
+      <h2>Predchádzajúce zmeny</h2>
+      <div class="hist" id="hist"></div>
+    </section>
+    <section class="panel stack" id="exportWrap">
+      <h2>Export</h2>
+      <p class="hint" style="margin:0">Súbor CSV sa otvorí v Numbers aj v Exceli. Na iPhone ho uložte do Súborov alebo pošlite cez AirDrop na Mac.</p>
+      <button class="btn btn-ghost" type="button" id="expShifts">Exportovať zmeny (súhrn)</button>
+      <button class="btn btn-ghost" type="button" id="expRides">Exportovať všetky jazdy</button>
+      <div class="hint" id="expMsg" hidden></div>
+    </section>
+    <section class="panel stack" id="backupWrap">
+      <h2>Záloha</h2>
+      <p class="hint" style="margin:0">Údaje sú uložené iba v tomto telefóne. Raz za čas si uložte zálohu do Súborov alebo ju pošlite na Mac.</p>
+      <div class="hint" id="lastBackup" style="margin:0"></div>
+      <button class="btn btn-ghost" type="button" id="backupBtn">Uložiť zálohu</button>
+      <label class="btn btn-ghost" for="restoreFile" style="margin:0;color:var(--fg);font-size:17px">Obnoviť zo zálohy</label>
+      <input type="file" id="restoreFile" class="vh" accept=".json,application/json">
+      <div class="hint" id="backupMsg" hidden></div>
+    </section>
+  </section>
+
+  <!-- RUNNING SHIFT -->
+  <section id="shiftView" class="stack" hidden>
+    <div class="meter" aria-live="polite">
+      <div class="meter-head"><span class="meter-label">Tržba zmeny</span><span class="meter-dur num" id="mDur"></span></div>
+      <div class="meter-total" id="mTotal">0,00<small>€</small></div>
+      <div class="meter-grid">
+        <div><div class="k">V kase</div><div class="v" id="mCash">0,00 €</div></div>
+        <div><div class="k">Na účte *</div><div class="v acc" id="mCard">0,00 €</div></div>
+        <div><div class="k">Jazdy</div><div class="v" id="mCount">0</div></div>
+      </div>
+      <div class="meter-foot num" id="mFoot"></div>
+    </div>
+
+    <form class="panel stack" id="rideForm" novalidate>
+      <div class="labelrow"><label for="amt">Suma za jazdu</label><span id="rideStatus" aria-live="polite"></span></div>
+      <div class="amount-row">
+        <button type="button" class="step" id="minus" aria-label="Znížiť o 0,50 €">−</button>
+        <div class="field"><input id="amt" inputmode="decimal" autocomplete="off" value="3,00" aria-describedby="amtErr"><span class="unit">€</span></div>
+        <button type="button" class="step" id="plus" aria-label="Zvýšiť o 0,50 €">+</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="payrow">
+        <div class="seg" role="group" aria-label="Spôsob platby">
+          <button type="button" id="payCash" aria-pressed="true">Hotovosť</button>
+          <button type="button" id="payCard" aria-pressed="false">Karta</button>
+        </div>
+        <button type="button" class="ridebtn" id="rideBtn">Štart</button>
+      </div>
+      <div class="err" id="amtErr" hidden></div>
+      <button class="btn btn-primary" type="button" id="addBtn">Pridať jazdu · 3,00 €</button>
+      <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="toastBtn">Späť</button></div>
+    </form>
+
+    <section class="panel stack">
+      <h2>Jazdy tejto zmeny</h2>
+      <div class="list" id="rides"></div>
+    </section>
+
+    <button class="btn btn-ghost" id="endBtn" type="button">Ukončiť zmenu</button>
+  </section>
+</div>
+
+<!-- END SHIFT PANEL -->
+<div class="wrap" id="endSheet" hidden style="margin-top:16px">
+  <form class="panel stack" id="endForm" novalidate aria-labelledby="endTitle">
+    <h1 id="endTitle">Ukončiť zmenu</h1>
+    <div>
+      <label for="kmEnd">Stav tachometra na konci</label>
+      <div class="field"><input id="kmEnd" inputmode="numeric" autocomplete="off"><span class="unit">km</span></div>
+    </div>
+    <div>
+      <label for="gas">Plyn – dotankovanie na konci zmeny</label>
+      <div class="field"><input id="gas" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div>
+      <div class="hint">Platíte vy, odpočíta sa z vášho zárobku.</div>
+      <div class="err" id="kmEndErr" hidden></div>
+    </div>
+    <dl class="sum" id="endSum"></dl>
+    <button class="btn btn-primary" type="button" id="endSave">Uložiť a ukončiť</button>
+    <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v zmene</button>
+  </form>
+</div>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 15</p>
+<script>
+(function(){
+  function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 15): '+m; b.hidden=false; }
+  window.addEventListener('error', e => showErr((e.message||'neznáma chyba') + (e.lineno ? ' · riadok '+e.lineno : '')));
+  window.addEventListener('unhandledrejection', e => { const r=e.reason; if(r && r.name==='AbortError') return; showErr(String(r && r.message || r)); });
+})();
+(function(){
+  'use strict';
+  const KEY = 'taxi-jazdy-v1';
+  const DEFAULT_FARE = 300;            // centy
+  const CHIPS = [300, 400, 500, 600, 800, 1000];
+  const $ = id => document.getElementById(id);
+
+  // ---------- stav (iba v telefóne) ----------
+  let S = readLocal() || { v:1, current:null, history:[], updatedAt:0 };
+  let pay = 'cash', openRide = null, openShift = null, confirmDel = null;
+
+  function readLocal(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+  function writeLocal(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch(e){ const b=$('errBar'); b.textContent='Údaje sa nepodarilo uložiť do telefónu. Uložte si zálohu.'; b.hidden=false; }
+  }
+  function commit(){ S.updatedAt = Date.now(); writeLocal(); render(); }
+  // Požiada Safari, aby údaje apky nemazal pri nedostatku miesta.
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+
+  // ---------- formátovanie ----------
+  const eur = c => (c/100).toLocaleString('sk-SK',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
+  const eurN = c => (c/100).toLocaleString('sk-SK',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const km = n => Number(n).toLocaleString('sk-SK') + ' km';
+  const hm = t => new Date(t).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
+  const day = t => new Date(t).toLocaleDateString('sk-SK',{weekday:'short',day:'numeric',month:'numeric',year:'numeric'});
+  function dur(ms){ const m = Math.max(0, Math.floor(ms/60000)); const h = Math.floor(m/60); return h ? h+' h '+(m%60)+' min' : (m%60)+' min'; }
+  function parseMoney(s){ s = String(s).replace(/\s/g,'').replace('€','').replace(',', '.'); if(!/^\d*\.?\d{0,2}$/.test(s) || s==='' || s==='.') return NaN; return Math.round(parseFloat(s)*100); }
+  function parseKm(s){ s = String(s).replace(/[\s.]/g,''); return /^\d{1,7}$/.test(s) ? parseInt(s,10) : NaN; }
+  const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+
+  function totals(sh){
+    let total=0, cash=0, card=0, cardCount=0;
+    for(const r of sh.rides){ total+=r.amt; if(r.pay==='card'){ card+=r.amt; cardCount++; } else cash+=r.amt; }
+    return { total, cash, card, cardCount, count: sh.rides.length, drawer: sh.float + cash };
+  }
+
+  // ---------- GPS ----------
+  // Poloha sa zisťuje na pozadí: jazda sa uloží hneď, súradnice sa doplnia, keď prídu.
+  let geoState = 'unknown';
+  function getPos(){
+    return new Promise(res => {
+      if(!('geolocation' in navigator)){ geoState = 'unavailable'; return res(null); }
+      let done = false; const fin = v => { if(!done){ done = true; res(v); } };
+      setTimeout(() => fin(null), 15000);
+      navigator.geolocation.getCurrentPosition(
+        p => { geoState = 'ok'; fin({ lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }); },
+        err => { geoState = err.code === 1 ? 'denied' : 'error'; fin(null); renderRideBtn(); },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 }
+      );
+    });
+  }
+  function attachPos(id, key, pos){
+    if(!pos) return;
+    const pools = [];
+    if(S.current){ if(S.current.ride) pools.push([S.current.ride]); pools.push(S.current.rides); }
+    S.history.slice(0, 2).forEach(h => pools.push(h.rides));
+    for(const p of pools){ const r = p.find(x => x.id === id); if(r){ r[key] = pos; commit(); return; } }
+  }
+  function distKm(a, b){
+    if(!a || !b) return null;
+    const R = 6371, rad = x => x * Math.PI / 180;
+    const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+    const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon/2)**2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  // ---------- vyúčtovanie zmeny ----------
+  // Réžia 5 km sa neúčtuje; majiteľovi 0,20 € za každý ďalší km; fond 2 € za zmenu; plyn platí šofér.
+  const KM_FREE = 5, RATE_CENTS_PER_KM = 20, FUND_CENTS = 200;
+  function settle(sh, kmEnd, gas){
+    const r = sh.rates || { free: KM_FREE, rate: RATE_CENTS_PER_KM, fund: FUND_CENTS };
+    const t = totals(sh);
+    const driven = Number.isFinite(kmEnd) && kmEnd >= sh.kmStart ? kmEnd - sh.kmStart : null;
+    const billed = driven == null ? null : Math.max(0, driven - r.free);
+    const owner = billed == null ? null : Math.round(billed * r.rate);
+    const g = Number.isFinite(gas) && gas >= 0 ? gas : 0;
+    const earn = owner == null ? null : t.total - owner - r.fund - g;
+    // Hotovosť z jázd po zaplatení majiteľa, fondu a plynu; spolu s kartou dáva čistý zárobok.
+    const cashLeft = owner == null ? null : t.cash - owner - r.fund - g;
+    return { r, driven, billed, owner, fund: r.fund, gas: g, earn, cashLeft };
+  }
+
+  // ---------- vykreslenie ----------
+  function render(){
+    const cur = S.current;
+    $('startView').hidden = !!cur;
+    $('shiftView').hidden = !cur;
+    if(cur) renderShift(cur); else renderStart();
+  }
+
+  function renderStart(){
+    const last = S.history[0];
+    if(last && !$('kmStart').value) $('kmStart').value = last.kmEnd != null ? last.kmEnd : '';
+    if(last && !$('float').value) $('float').value = eurN(last.float);
+    if(last && last.ecv && !$('ecv').value) $('ecv').value = last.ecv;
+    renderEcvRecent();
+    renderBackupInfo();
+    const box = $('hist'); box.textContent = '';
+    $('histWrap').hidden = !S.history.length;
+    $('exportWrap').hidden = !S.history.length;
+    S.history.forEach(sh => {
+      const t = totals(sh);
+      const b = document.createElement('button'); b.type='button'; b.className='hrow';
+      b.setAttribute('aria-expanded', openShift===sh.id);
+      const d = el('span','d', day(sh.startedAt)+' · '+hm(sh.startedAt)+'–'+hm(sh.endedAt));
+      const tt = el('span','t', eur(t.total));
+      const m = el('span','m', t.count+' '+jazdy(t.count)+' · '+(sh.kmEnd-sh.kmStart).toLocaleString('sk-SK')+' km'+(sh.ecv ? ' · '+sh.ecv : ''));
+      b.append(d, tt, m);
+      b.onclick = () => { openShift = openShift===sh.id ? null : sh.id; confirmDel=null; renderStart(); };
+      box.append(b);
+      if(openShift===sh.id){
+        const det = document.createElement('div'); det.className='hdetail';
+        det.append(summaryDl(sh, sh.kmEnd, sh.gas || 0));
+        const del = document.createElement('button'); del.type='button'; del.className='btn btn-danger';
+        del.textContent = confirmDel===sh.id ? 'Naozaj zmazať túto zmenu?' : 'Zmazať zmenu z histórie';
+        del.onclick = () => {
+          if(confirmDel!==sh.id){ confirmDel=sh.id; renderStart(); return; }
+          S.history = S.history.filter(x=>x.id!==sh.id); openShift=null; confirmDel=null; commit();
+        };
+        det.append(del); box.append(det);
+      }
+    });
+  }
+
+  // Posledné 3 rôzne EČV z histórie, najnovšie prvé.
+  function renderEcvRecent(){
+    const seen = []; for(const sh of S.history){ if(sh.ecv && !seen.includes(sh.ecv)) seen.push(sh.ecv); if(seen.length===3) break; }
+    const box = $('ecvRecent'); box.textContent = ''; box.hidden = !seen.length;
+    if(!seen.length) return;
+    box.append(el('span','lbl','Posledné:'));
+    seen.forEach(v => {
+      const b = el('button','chip',v); b.type='button'; b.dataset.ecv = v;
+      b.addEventListener('click', () => { $('ecv').value = v; markEcv(); $('kmStartErr').hidden = true; });
+      box.append(b);
+    });
+    markEcv();
+  }
+  function markEcv(){
+    const cur = $('ecv').value.toUpperCase().replace(/\s+/g,' ').trim();
+    document.querySelectorAll('#ecvRecent .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ecv === cur)));
+  }
+
+  function mapUrl(a, b){
+    if(a && b) return 'https://maps.apple.com/?saddr='+a.lat+','+a.lon+'&daddr='+b.lat+','+b.lon;
+    const p = a || b; return p ? 'https://maps.apple.com/?ll='+p.lat+','+p.lon+'&q=Jazda' : null;
+  }
+
+  function renderShift(cur){
+    const t = totals(cur);
+    const mt = $('mTotal'); mt.textContent = eurN(t.total); const sm=document.createElement('small'); sm.textContent='€'; mt.append(sm);
+    $('mCash').textContent = eur(t.drawer);
+    $('mCount').textContent = t.count;
+    $('mCard').textContent = eur(t.card);
+    $('mDur').textContent = 'zmena trvá ' + dur(Date.now()-cur.startedAt);
+    $('mFoot').textContent = (cur.ecv ? cur.ecv + ' · ' : '') + 'od ' + hm(cur.startedAt) + ' · ' + km(cur.kmStart) + ' · vklad ' + eur(cur.float);
+    const list = $('rides'); list.textContent='';
+    if(!cur.rides.length){ list.append(el('div','empty','Zatiaľ žiadna jazda. Pri nástupe ťuknite na „Štart“, po zaplatení zadajte sumu a ťuknite na tlačidlo pod ňou.')); }
+    cur.rides.map((r,i)=>({r,n:i+1})).reverse().forEach(({r,n}) => {
+      const b = document.createElement('button'); b.type='button'; b.className='ride'; b.setAttribute('aria-expanded', openRide===r.id);
+      const meta = el('span','meta', (r.startT ? hm(r.startT)+'–' : '') + hm(r.t));
+      meta.append(el('span','tag'+(r.pay==='card'?' card':''), r.pay==='card'?'Karta':'Hotov.'));
+      if(r.startPos || r.endPos) meta.append(el('span','tag gps','GPS'));
+      b.append(el('span','no','č. '+n), meta, el('span','amt', eur(r.amt)));
+      b.onclick = () => { openRide = openRide===r.id ? null : r.id; renderShift(S.current); };
+      list.append(b);
+      if(openRide===r.id){
+        const a = document.createElement('div'); a.className='ride-actions';
+        const sw = el('button','btn btn-ghost', r.pay==='card' ? 'Na hotovosť' : 'Na kartu'); sw.type='button';
+        sw.onclick = () => { r.pay = r.pay==='card'?'cash':'card'; commit(); };
+        a.append(sw);
+        const url = mapUrl(r.startPos, r.endPos);
+        if(url){ const m = el('a','btn btn-ghost','Mapa'); m.href = url; m.target = '_blank'; m.rel = 'noopener'; a.append(m); }
+        const del = el('button','btn btn-danger','Zmazať'); del.type='button';
+        del.onclick = () => {
+          const idx = S.current.rides.findIndex(x=>x.id===r.id); const removed = S.current.rides.splice(idx,1)[0];
+          openRide=null; commit();
+          toast('Jazda č. '+n+' zmazaná', () => { S.current.rides.splice(idx,0,removed); commit(); });
+        };
+        a.append(del); list.append(a);
+      }
+    });
+    renderRideBtn();
+    updateAddBtn();
+  }
+
+  function summaryDl(sh, kmEnd, gas){
+    const t = totals(sh); const dl = document.createElement('dl'); dl.className='sum';
+    const st = settle(sh, kmEnd, gas);
+    const minus = c => '− ' + eur(c);
+    const driven = st.driven;
+    const rows = [
+      ['EČV', sh.ecv || '–'],
+      ['Jazdy', String(t.count)],
+      ['Najazdené', driven==null ? '–' : km(driven)],
+      ['Tachometer', km(sh.kmStart) + ' → ' + (Number.isFinite(kmEnd) ? km(kmEnd) : '…')],
+      null,
+      ['Tržba', eur(t.total), true],
+      ['Hotovosť', eur(t.cash)],
+      ['Karta*', eur(t.card) + (t.cardCount ? ' ('+t.cardCount+'×)' : '')],
+      ['Tržba/km', driven ? eur(Math.round(t.total/driven)) : '–'],
+      null,
+      ['Vklad', eur(sh.float)],
+      ['Kasa', eur(t.drawer), true],
+      ['Účet*', eur(t.card), true],
+      null,
+      'Náklady',
+      ['Km (−'+st.r.free+')', st.billed == null ? '–' : km(st.billed)],
+      ['Majiteľovi', st.owner == null ? '–' : minus(st.owner), false, 'cost'],
+      ['Fond', minus(st.fund), false, 'cost'],
+      ['Plyn', minus(st.gas), false, 'cost'],
+      null,
+      'Rozdelenie',
+      ['Vklad späť', eur(sh.float)],
+      ['Hotovosť', eur(t.cash)],
+      ['− náklady', st.owner == null ? '–' : minus(st.owner + st.fund + st.gas), false, 'cost'],
+      st.cashLeft != null && st.cashLeft < 0
+        ? ['Chýba, doplniť z účtu', eur(-st.cashLeft), true, 'cost']
+        : ['V hotovosti', st.cashLeft == null ? '–' : eur(st.cashLeft), true, 'pos'],
+      ['+ účet*', eur(t.card)],
+      ['Čistý zárobok', st.earn == null ? 'zadajte tachometer' : eur(st.earn), true, 'earn'],
+    ];
+    rows.forEach(r => {
+      if(!r){ dl.append(document.createElement('hr')); return; }
+      if(typeof r === 'string'){ dl.append(el('dt','sec',r)); return; }
+      const c = r[3] || ''; dl.append(el('dt', c, r[0]), el('dd', ((r[2]?'big ':'')+c).trim(), r[1]));
+    });
+    if(st.earn != null && st.earn < 0) dl.querySelectorAll('.earn').forEach(e => e.classList.add('neg'));
+    return dl;
+  }
+
+  function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  function jazdy(n){ return n===1?'jazda':(n>=2&&n<=4?'jazdy':'jázd'); }
+
+  // ---------- jazda: Štart ----------
+  let cancelArm = 0;
+  function renderRideBtn(){
+    const b = $('rideBtn'), st = $('rideStatus'); if(!b) return;
+    const r = S.current && S.current.ride;
+    const arm = !!r && Date.now() - cancelArm < 3000;
+    b.classList.toggle('on', !!r && !arm); b.classList.toggle('warn', arm);
+    b.textContent = !r ? 'Štart' : arm ? 'Zrušiť?' : dur(Date.now() - r.startT);
+    b.setAttribute('aria-label', !r ? 'Štart jazdy' : arm ? 'Ťuknite znova na zrušenie jazdy' : 'Jazda prebieha, ťuknite pre zrušenie');
+    st.className = r ? 'on' : (geoState === 'denied' ? 'warn' : '');
+    st.textContent = r ? 'jazda od ' + hm(r.startT) + (r.startPos ? ' · GPS ✓' : '') : (geoState === 'denied' ? 'GPS nepovolené' : '');
+  }
+  function rideBtnTap(){
+    const cur = S.current; if(!cur) return;
+    if(!cur.ride){
+      const id = newId('r');
+      cur.ride = { id, startT: Date.now() };
+      commit();
+      getPos().then(p => attachPos(id, 'startPos', p));
+      return;
+    }
+    if(Date.now() - cancelArm < 3000){ cur.ride = null; cancelArm = 0; commit(); toast('Jazda zrušená'); return; }
+    cancelArm = Date.now(); renderRideBtn(); setTimeout(renderRideBtn, 3100);
+  }
+
+  // ---------- zadávanie sumy ----------
+  const amt = $('amt');
+  CHIPS.forEach(c => { const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=(c/100)+' €'; b.dataset.c=c; b.onclick=()=>{ amt.value=eurN(c); updateAddBtn(); }; $('chips').append(b); });
+  function updateAddBtn(){
+    const c = parseMoney(amt.value);
+    const verb = S.current && S.current.ride ? 'Koniec jazdy' : 'Pridať jazdu';
+    $('addBtn').textContent = verb + (pay==='card' ? ' kartou' : '') + ' · ' + (Number.isFinite(c) ? eur(c) : '—');
+    document.querySelectorAll('#chips .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.c===c)));
+  }
+  function stepAmt(d){ let c = parseMoney(amt.value); if(!Number.isFinite(c)) c = DEFAULT_FARE; c = Math.max(0, c + d); amt.value = eurN(c); updateAddBtn(); $('amtErr').hidden = true; }
+  $('minus').onclick = () => stepAmt(-50);
+  $('plus').onclick = () => stepAmt(50);
+  amt.addEventListener('input', () => { updateAddBtn(); $('amtErr').hidden = true; });
+  amt.addEventListener('focus', () => setTimeout(()=>amt.select(), 0));
+  function setPay(p){ pay=p; $('payCash').setAttribute('aria-pressed', p==='cash'); $('payCard').setAttribute('aria-pressed', p==='card'); updateAddBtn(); }
+  $('payCash').onclick = () => setPay('cash');
+  $('payCard').onclick = () => setPay('card');
+
+  // Tlačidlá reagujú na dotyk aj klik (bez dvojitého spustenia) a nespoliehajú na odoslanie formulára.
+  function onTap(node, fn){
+    let last = 0, sx = 0, sy = 0, moved = false;
+    const run = () => { const now = Date.now(); if(now - last < 700) return; last = now; fn(); };
+    node.addEventListener('touchstart', e => { const t=e.touches[0]; sx=t.clientX; sy=t.clientY; moved=false; }, {passive:true});
+    node.addEventListener('touchmove', e => { const t=e.touches[0]; if(Math.abs(t.clientX-sx)>10 || Math.abs(t.clientY-sy)>10) moved=true; }, {passive:true});
+    node.addEventListener('touchend', e => { if(moved) return; e.preventDefault(); run(); }, {passive:false});
+    node.addEventListener('click', e => { e.preventDefault(); run(); });
+  }
+  function bindAction(formId, btnId, fn){
+    $(formId).addEventListener('submit', e => e.preventDefault());
+    onTap($(btnId), fn);
+    $(formId).addEventListener('keydown', e => { if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); fn(); } });
+  }
+  onTap($('rideBtn'), rideBtnTap);
+
+  function addRide(){
+    if(!S.current) return;
+    const c = parseMoney(amt.value);
+    if(!Number.isFinite(c) || c <= 0){ const er=$('amtErr'); er.textContent='Zadajte sumu väčšiu ako 0, napríklad 3,50.'; er.hidden=false; return; }
+    if(c > 100000){ const er=$('amtErr'); er.textContent='Suma vyzerá príliš vysoká. Skontrolujte ju.'; er.hidden=false; return; }
+    const pend = S.current.ride;
+    const ride = { id: pend ? pend.id : newId('r'), t: Date.now(), amt: c, pay };
+    if(pend){ ride.startT = pend.startT; if(pend.startPos) ride.startPos = pend.startPos; }
+    S.current.ride = null;
+    S.current.rides.push(ride);
+    const n = S.current.rides.length;
+    amt.value = eurN(DEFAULT_FARE); setPay('cash'); amt.blur();
+    commit();
+    getPos().then(p => attachPos(ride.id, 'endPos', p));
+    const mt=$('mTotal'); mt.classList.remove('bump'); void mt.offsetWidth; mt.classList.add('bump');
+    toast('Jazda č. '+n+' · '+eur(c)+(ride.pay==='card' ? ' kartou' : '')+' pridaná', () => {
+      S.current.rides = S.current.rides.filter(x=>x.id!==ride.id);
+      if(pend) S.current.ride = pend;
+      commit();
+    });
+  }
+  bindAction('rideForm', 'addBtn', addRide);
+
+  // ---------- začiatok zmeny ----------
+  function startShift(){
+    const k = parseKm($('kmStart').value);
+    const fRaw = $('float').value.trim();
+    const f = fRaw==='' ? 0 : parseMoney(fRaw);
+    const er = $('kmStartErr');
+    const ecv = $('ecv').value.toUpperCase().replace(/[^A-Z0-9ÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ -]/g, '').replace(/\s+/g, ' ').trim();
+    if(!ecv){ er.textContent='Zadajte EČV vozidla, napríklad BA123AB.'; er.hidden=false; return; }
+    if(!Number.isFinite(k)){ er.textContent='Zadajte stav tachometra v celých kilometroch, napríklad 128450.'; er.hidden=false; return; }
+    if(!Number.isFinite(f)){ er.textContent='Vklad zadajte ako sumu, napríklad 20 alebo 20,50.'; er.hidden=false; return; }
+    er.hidden = true;
+    S.current = { id: newId('s'), startedAt: Date.now(), ecv, kmStart:k, float:f, rides:[], ride:null };
+    amt.value = eurN(DEFAULT_FARE); setPay('cash');
+    commit(); window.scrollTo(0,0);
+  }
+  bindAction('startForm', 'startBtn', startShift);
+
+  // ---------- koniec zmeny ----------
+  const kmEnd = $('kmEnd');
+  function gasVal(){ const v = $('gas').value.trim(); return v === '' ? 0 : parseMoney(v); }
+  function refreshEnd(){ if(!S.current) return; const sum=$('endSum'); sum.replaceWith(Object.assign(summaryDl(S.current, parseKm(kmEnd.value), gasVal()), {id:'endSum'})); }
+  $('gas').addEventListener('input', () => { $('kmEndErr').hidden=true; refreshEnd(); });
+  onTap($('endBtn'), () => {
+    if(!S.current) return;
+    kmEnd.value=''; $('gas').value=''; $('kmEndErr').hidden=true; refreshEnd();
+    $('endSheet').hidden=false; $('endBtn').hidden=true;
+    $('endSheet').scrollIntoView({block:'start'});
+  });
+  onTap($('endCancel'), () => { $('endSheet').hidden=true; $('endBtn').hidden=false; $('endBtn').scrollIntoView({block:'end'}); });
+  kmEnd.addEventListener('input', () => { $('kmEndErr').hidden=true; refreshEnd(); });
+  function endShift(){
+    if(!S.current){ $('endSheet').hidden = true; return; }
+    const k = parseKm(kmEnd.value); const er=$('kmEndErr');
+    if(S.current.ride){ er.textContent='Najprv ukončite alebo zrušte rozbehnutú jazdu.'; er.hidden=false; return; }
+    if(!Number.isFinite(k)){ er.textContent='Zadajte konečný stav tachometra v celých kilometroch.'; er.hidden=false; return; }
+    if(k < S.current.kmStart){ er.textContent='Konečný stav nemôže byť menší ako na začiatku ('+km(S.current.kmStart)+').'; er.hidden=false; return; }
+    const g = gasVal();
+    if(!Number.isFinite(g) || g < 0){ er.textContent='Plyn zadajte ako sumu, napríklad 25,40. Ak ste netankovali, nechajte pole prázdne.'; er.hidden=false; return; }
+    const done = Object.assign({}, S.current, { kmEnd:k, gas:g, rates:{ free: KM_FREE, rate: RATE_CENTS_PER_KM, fund: FUND_CENTS }, endedAt: Date.now() });
+    delete done.ride;
+    S.history.unshift(done); S.history = S.history.slice(0, 500);
+    S.current = null; openShift = done.id;
+    $('endSheet').hidden = true; $('endBtn').hidden = false;
+    $('kmStart').value = k; $('float').value = eurN(done.float);
+    commit(); window.scrollTo(0,0);
+  }
+  bindAction('endForm', 'endSave', endShift);
+
+  // ---------- súbory: CSV, záloha ----------
+  const dnum = c => (c/100).toFixed(2).replace('.', ',');
+  const dcomma = (x, d) => x == null ? '' : x.toFixed(d).replace('.', ',');
+  const settleCols = sh => { const s = settle(sh, sh.kmEnd, sh.gas || 0); return [s.billed, dnum(s.owner), dnum(s.fund), dnum(s.gas), dnum(s.cashLeft), dnum(s.earn)]; };
+  const dDate = t => { const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const gmap = p => p ? 'https://maps.google.com/?q='+p.lat+','+p.lon : '';
+  function csv(rows){ return '﻿' + rows.map(r => r.join(';')).join('\r\n') + '\r\n'; }
+  function shiftsCsv(){
+    const rows = [['Dátum','Začiatok','Koniec','EČV','Tachometer začiatok','Tachometer koniec','Najazdené km','Počet jázd','z toho kartou*','Tržba spolu €','Hotovosť €','Vklad €','Stav kasy €','Na účte (karta)* €','Účtované km (−5 km)','Pre majiteľa €','Fond €','Plyn €','Zostáva v hotovosti €','Môj čistý zárobok €']];
+    S.history.slice().reverse().forEach(sh => { const t=totals(sh);
+      rows.push([dDate(sh.startedAt), hm(sh.startedAt), hm(sh.endedAt), sh.ecv||'', sh.kmStart, sh.kmEnd, sh.kmEnd-sh.kmStart, t.count, t.cardCount, dnum(t.total), dnum(t.cash), dnum(sh.float), dnum(t.drawer), dnum(t.card), ...settleCols(sh)]); });
+    rows.push([], ['* platba kartou: suma je na účte, nie v kase'], ['Môj čistý zárobok = tržba spolu − pre majiteľa (0,20 € × (najazdené km − 5)) − fond 2 € za zmenu − plyn'], ['Zostáva v hotovosti = hotovosť z jázd − majiteľ − fond − plyn (vklad nie je zahrnutý; záporná suma = doplniť z účtu)']);
+    return csv(rows);
+  }
+  function ridesCsv(){
+    const rows = [['Dátum','Začiatok zmeny','EČV','Č. jazdy','Začiatok jazdy','Koniec jazdy','Trvanie min','Hotovosť €','Karta* €','Platba','Štart šírka','Štart dĺžka','Cieľ šírka','Cieľ dĺžka','Vzdušne km','Mapa štart','Mapa cieľ']];
+    S.history.slice().reverse().forEach(sh => sh.rides.forEach((r,i) => {
+      const a = r.startPos, b = r.endPos, dk = distKm(a, b);
+      rows.push([dDate(r.t), dDate(sh.startedAt)+' '+hm(sh.startedAt), sh.ecv||'', i+1,
+        r.startT ? hm(r.startT) : '', hm(r.t), r.startT ? Math.max(0, Math.round((r.t - r.startT)/60000)) : '',
+        r.pay==='card' ? '' : dnum(r.amt), r.pay==='card' ? dnum(r.amt) : '', r.pay==='card' ? 'Karta*' : 'Hotovosť',
+        a ? dcomma(a.lat, 6) : '', a ? dcomma(a.lon, 6) : '', b ? dcomma(b.lat, 6) : '', b ? dcomma(b.lon, 6) : '',
+        dcomma(dk, 2), gmap(a), gmap(b)]);
+    }));
+    rows.push([], ['* platba kartou: suma je na účte, nie v kase'], ['Vzdušne km = priama vzdialenosť medzi GPS štartu a cieľa, nie trasa']);
+    return csv(rows);
+  }
+  // iPhone: ponuka Zdieľať (AirDrop, Uložiť do Súborov). Inde: bežné stiahnutie súboru.
+  async function saveFile(filename, data, type){
+    const file = new File([data], filename, { type });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      try{ await navigator.share({ files: [file], title: filename }); return 'shared'; }
+      catch(e){ if(e && e.name === 'AbortError') return 'cancel'; }
+    }
+    const url = URL.createObjectURL(file); const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return 'downloaded';
+  }
+  async function exportFile(kind){
+    const msg = $('expMsg'); msg.hidden = false;
+    const filename = 'taxi-' + (kind==='shifts'?'zmeny':'jazdy') + '-' + dDate(Date.now()) + '.csv';
+    const res = await saveFile(filename, kind==='shifts' ? shiftsCsv() : ridesCsv(), 'text/csv');
+    msg.textContent = res === 'cancel' ? 'Export ste zrušili.' : 'Súbor ' + filename + ' je pripravený.';
+  }
+  $('expShifts').onclick = () => exportFile('shifts');
+  $('expRides').onclick = () => exportFile('rides');
+
+  function renderBackupInfo(){
+    $('lastBackup').textContent = S.lastBackup ? 'Posledná záloha: ' + day(S.lastBackup) + ' ' + hm(S.lastBackup) : 'Zatiaľ ste zálohu neuložili.';
+  }
+  $('backupBtn').onclick = async () => {
+    const msg = $('backupMsg'); msg.hidden = false;
+    const filename = 'taxi-zaloha-' + dDate(Date.now()) + '.json';
+    const data = JSON.stringify({ app: 'taxi-jazdy', v: 1, exportedAt: Date.now(), state: S }, null, 1);
+    const res = await saveFile(filename, data, 'application/json');
+    if(res === 'cancel'){ msg.textContent = 'Zálohu ste zrušili.'; return; }
+    S.lastBackup = Date.now(); commit();
+    msg.textContent = 'Záloha ' + filename + ' je pripravená.';
+  };
+  // Obnova pridá zmeny, ktoré v telefóne chýbajú; existujúce nič neprepíše.
+  $('restoreFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    const msg = $('backupMsg'); msg.hidden = false;
+    if(!f) return;
+    try{
+      const j = JSON.parse(await f.text());
+      const inc = j.state || (j.data && j.data.state) || j;
+      if(!inc || !Array.isArray(inc.history)) throw new Error('format');
+      const have = new Set(S.history.map(h => h.id)); let added = 0;
+      inc.history.forEach(h => { if(h && h.id && Array.isArray(h.rides) && !have.has(h.id)){ S.history.push(h); added++; } });
+      S.history.sort((a, b) => b.startedAt - a.startedAt);
+      let cur = false;
+      if(!S.current && inc.current && Array.isArray(inc.current.rides)){ S.current = inc.current; cur = true; }
+      commit();
+      msg.textContent = added || cur ? 'Obnovené: ' + added + ' ' + (added===1?'zmena':(added>=2&&added<=4?'zmeny':'zmien')) + (cur ? ' a rozbehnutá zmena' : '') + '.' : 'Všetky zmeny zo zálohy už v telefóne sú.';
+    }catch(err){ msg.textContent = 'Tento súbor nie je záloha Taxi Jazdy. Vyberte súbor taxi-zaloha-….json.'; }
+  });
+  $('ecv').addEventListener('input', markEcv);
+
+  // ---------- toast ----------
+  let tTimer=null, undoFn=null;
+  function toast(msg, undo){ $('toastMsg').textContent=msg; undoFn=undo||null; $('toastBtn').hidden=!undo; $('toast').hidden=false; clearTimeout(tTimer); tTimer=setTimeout(()=>{$('toast').hidden=true; undoFn=null;}, 5000); }
+  $('toastBtn').onclick = () => { if(undoFn){ const f=undoFn; undoFn=null; f(); } $('toast').hidden=true; };
+
+  // ---------- štart ----------
+  setInterval(() => { if(S.current){ $('mDur').textContent = 'zmena trvá ' + dur(Date.now()-S.current.startedAt); renderRideBtn(); } }, 15000);
+  render();
+  if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

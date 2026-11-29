@@ -146,6 +146,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .rp-est b{font-family:var(--f-display);font-size:25px;font-variant-numeric:tabular-nums;margin-right:auto;white-space:nowrap}
 .rp-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--rp-line);border-radius:9px;padding:3px;gap:3px;width:118px;flex:none}
 .rp-seg button{background:transparent;color:var(--rp-muted);border-radius:7px;min-height:32px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px}
+.rp-src{width:auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+.meter-label .when{text-transform:none;letter-spacing:0;font-weight:500}
 #shiftView.riding .meter-grid,#shiftView.riding .meter-foot{display:none}
 #shiftView.riding .meter-total{font-size:36px;padding-bottom:6px}
 #shiftView.summary #meter{display:none}
@@ -325,7 +327,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <!-- RUNNING SHIFT -->
   <section id="shiftView" class="stack" hidden>
     <div class="meter" id="meter" aria-live="polite">
-      <div class="meter-head"><span class="meter-label">Tržba smeny</span></div>
+      <div class="meter-head"><span class="meter-label">Tržba smeny<span class="when" id="mWhen"></span></span></div>
       <div class="meter-row">
         <div class="meter-total" id="mTotal">0,00<small>€</small></div>
         <button type="button" class="meter-profit" id="mProfit" hidden aria-label="Rozpis zisku"><span class="k">Zisk</span><span class="v" id="mProfitV"></span><span class="s" id="mProfitKm"></span></button>
@@ -355,6 +357,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div class="rp-est"><div class="rp-estv"><span>odhad</span><b id="rpEst">3,00 €</b></div>
         <div class="rp-seg" role="group" aria-label="Sadzba za km"><button type="button" id="rpBase">1,00 €</button><button type="button" id="rpHigh">1,20 €</button></div>
       </div>
+      <div class="rp-seg rp-src" role="group" aria-label="Nástup klienta"><button type="button" data-src="street">Ulica</button><button type="button" data-src="phone">Telefón</button><button type="button" data-src="driver">Od vodiča</button></div>
       <a class="rp-waze" id="rpWaze" href="https://waze.com/ul" target="_blank" rel="noopener">Navigovať vo Waze</a>
     </div>
     <button type="button" class="bigstart" id="rideEnd" hidden>Koniec jazdy<small>zastaví meranie a ukáže súhrn</small></button>
@@ -388,9 +391,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       </div>
       <div class="chips" id="chips"></div>
       <div class="seg three" role="group" aria-label="Nástup klienta">
-        <button type="button" id="srcStreet" aria-pressed="true">Ulica</button>
-        <button type="button" id="srcPhone" aria-pressed="false">Telefón</button>
-        <button type="button" id="srcDriver" aria-pressed="false">Od vodiča</button>
+        <button type="button" id="srcStreet" data-src="street" aria-pressed="true">Ulica</button>
+        <button type="button" id="srcPhone" data-src="phone" aria-pressed="false">Telefón</button>
+        <button type="button" id="srcDriver" data-src="driver" aria-pressed="false">Od vodiča</button>
       </div>
       <div class="payrow">
         <div class="seg" role="group" aria-label="Spôsob platby">
@@ -439,7 +442,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 22</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 23</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -705,6 +708,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('mCount').textContent = t.count;
     $('mCard').textContent = eur(t.card);
     $('mFoot').textContent = footText(cur);
+    $('mWhen').textContent = ' – ' + dur(Date.now() - cur.startedAt);
     renderProfit(cur);
     // Ťuknutie na panel rozmaže / zobrazí sumy.
     if(hidden === null) hidden = !!S.settings.hideTotals;
@@ -935,6 +939,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('rideBig').hidden = mode !== 'idle';
     $('noStartBtn').hidden = mode !== 'idle';
     $('ridePanel').hidden = mode !== 'riding';
+    if(mode === 'riding') showSrc(r.src || 'street');
     $('rideEnd').hidden = mode !== 'riding';
     $('sumView').hidden = mode !== 'summary';
     $('ridesWrap').hidden = mode === 'summary';
@@ -1110,11 +1115,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   function setPay(p){ pay=p; $('payCash').setAttribute('aria-pressed', p==='cash'); $('payCard').setAttribute('aria-pressed', p==='card'); updateAddBtn(); }
   // Nástup klienta: ulica (predvolené), telefón, odkázaný od iného vodiča. Uloží sa k rozbehnutej jazde.
   const SRC = { street: 'Ulica', phone: 'Telefón', driver: 'Od vodiča' };
-  function showSrc(v){ $('srcStreet').setAttribute('aria-pressed', v==='street'); $('srcPhone').setAttribute('aria-pressed', v==='phone'); $('srcDriver').setAttribute('aria-pressed', v==='driver'); }
+  function showSrc(v){ document.querySelectorAll('[data-src]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === v))); }
   function setSrc(v){ const r = S.current && S.current.ride; if(r){ r.src = v; writeLocal(); } showSrc(v); }
-  $('srcStreet').onclick = () => setSrc('street');
-  $('srcPhone').onclick = () => setSrc('phone');
-  $('srcDriver').onclick = () => setSrc('driver');
+  document.querySelectorAll('[data-src]').forEach(b => onTap(b, () => setSrc(b.dataset.src)));
   $('payCash').onclick = () => setPay('cash');
   $('payCard').onclick = () => setPay('card');
 
@@ -1374,7 +1377,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   $('toastBtn').onclick = () => { if(undoFn){ const f=undoFn; undoFn=null; f(); } $('toast').hidden=true; };
 
   // ---------- štart ----------
-  setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); renderProfit(S.current); } }, 30000);
+  setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); $('mWhen').textContent = ' – ' + dur(Date.now() - S.current.startedAt); renderProfit(S.current); } }, 30000);
   render();
   startTracking();   // rozbehnutá jazda pokračuje po znovuotvorení apky
   retryRoutes();     // nedopočítané úseky trasy sa skúsia znova

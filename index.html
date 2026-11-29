@@ -87,6 +87,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .meter-profit[hidden]{display:none}
 .meter-profit .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .meter-profit .v{font-family:var(--f-display);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter-profit{background:none;border:0;font:inherit;cursor:pointer;text-align:right}
+.meter-profit .s{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pdetail{display:flex;flex-direction:column;gap:10px;margin-top:-4px}
+.pdetail h2{margin:0}
+.pdetail .sum dt span{color:var(--muted);font-size:12px;font-weight:400}
+.pdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.pdrow .btn{min-height:0;padding:0 16px}
 .meter-grid{display:grid;grid-template-columns:1.15fr 1.15fr .7fr;border-top:1px solid var(--line)}
 .meter-grid>div{padding:6px 10px;min-width:0}
 .meter-grid>div+div{border-left:1px solid var(--line)}
@@ -142,6 +149,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 #shiftView.riding .meter-grid,#shiftView.riding .meter-foot{display:none}
 #shiftView.riding .meter-total{font-size:36px;padding-bottom:6px}
 #shiftView.summary #meter{display:none}
+#shiftView.summary #profitDetail,#shiftView.riding #profitDetail{display:none}
 .rp-estv{display:flex;flex-direction:column;margin-right:auto;line-height:1;gap:2px}
 .rp-estv span{font-size:11px;color:var(--rp-muted)}
 .rp-estv b{font-size:26px;margin:0}
@@ -320,7 +328,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div class="meter-head"><span class="meter-label">Tržba smeny</span></div>
       <div class="meter-row">
         <div class="meter-total" id="mTotal">0,00<small>€</small></div>
-        <div class="meter-profit" id="mProfit" hidden><span class="k">Zisk</span><span class="v" id="mProfitV"></span></div>
+        <button type="button" class="meter-profit" id="mProfit" hidden aria-label="Rozpis zisku"><span class="k">Zisk</span><span class="v" id="mProfitV"></span><span class="s" id="mProfitKm"></span></button>
       </div>
       <div class="meter-grid">
         <div><div class="k">V kase</div><div class="v" id="mCash">0,00 €</div></div>
@@ -328,6 +336,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         <div><div class="k">Jazdy</div><div class="v" id="mCount">0</div></div>
       </div>
       <div class="meter-foot num" id="mFoot"></div>
+    </div>
+    <div class="panel pdetail" id="profitDetail" hidden>
+      <h2>Ako sa počíta zisk</h2>
+      <dl class="sum" id="pdList"></dl>
+      <div class="hint" id="pdHow"></div>
+      <label for="pdKm" style="margin:0">Tachometer teraz</label>
+      <div class="pdrow"><div class="field"><input id="pdKm" inputmode="numeric" autocomplete="off" placeholder="napr. 350960"><span class="unit">km</span></div><button type="button" class="btn btn-primary" id="pdSet">Spresniť</button></div>
+      <div class="err" id="pdErr" hidden></div>
     </div>
 
     <button type="button" class="bigstart" id="rideBig">Štart jazdy<small>pri nástupe zákazníka</small></button>
@@ -423,7 +439,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 21</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 22</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -527,6 +543,74 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     for(const sh of S.history){ const st = settle(sh, sh.kmEnd, sh.gas || 0, sh.clean || 0); const t = totals(sh).total; if(st.earn != null && t > 0){ earn += st.earn; total += t; } }
     return total > 0 ? Math.max(0, earn / total) : null;
   }
+  // ---------- zisk počas smeny ----------
+  // Zisk = tržba − majiteľ ((km − réžia) × sadzba) − plyn (km × priemer na km) − fond.
+  // Km smeny: zadaný tachometer > GPS km so zákazníkom × pomer z min. 3 smien s GPS > dĺžka smeny × priemer km/h.
+  function shiftStats(){
+    let km = 0, h = 0, gasKm = 0, gas = 0, gpsAll = 0, gpsRide = 0, gpsN = 0;
+    for(const sh of S.history){
+      const d = shiftDriven(sh), hr = shiftHours(sh);
+      if(d > 0 && hr > 0.5){ km += d; h += hr; }
+      if(d > 0 && sh.gas > 0){ gasKm += d; gas += sh.gas; }
+      if(!sh.paper && d > 0 && shiftKind(sh) === 'gps'){
+        const rk = sh.rides.reduce((a, r) => a + (kmUsed(r) || 0), 0);
+        if(rk > 0){ gpsAll += d; gpsRide += rk; gpsN++; }
+      }
+    }
+    return { kmh: h > 0 ? km / h : null, gasPerKm: gasKm > 0 ? gas / gasKm : null, gpsRatio: gpsN >= 3 ? gpsAll / gpsRide : null };
+  }
+  function rideKmNow(cur, since){
+    let k = cur.rides.reduce((a, r) => a + (since == null || r.t > since ? (kmUsed(r) || 0) : 0), 0);
+    if(cur.ride && !cur.ride.noStart) k += cur.ride.kmManual != null ? cur.ride.kmManual : gpsKm(cur.ride);
+    return k;
+  }
+  function profitEstimate(cur){
+    const st = shiftStats(), s = S.settings, now = Date.now(), t = totals(cur).total;
+    const extra = since => st.gpsRatio != null
+      ? { km: rideKmNow(cur, since) * st.gpsRatio, how: 'gps' }
+      : st.kmh != null ? { km: (now - since) / 3600000 * st.kmh, how: 'time' } : null;
+    let km, how, base = null;
+    if(cur.kmNow){ const e = extra(cur.kmNow.t) || { km: 0, how: 'time' }; base = cur.kmNow.km - cur.kmStart; km = base + e.km; how = 'tacho'; }
+    else { const e = extra(cur.startedAt); if(!e) return null; km = e.km; how = e.how; }
+    km = Math.max(0, Math.round(km));   // celé km, ako na tachometri
+    const owner = Math.round(Math.max(0, km - s.kmFree) * s.ownerRate);
+    const gas = st.gasPerKm != null ? Math.round(km * st.gasPerKm) : 0;
+    return { t, km, how, base, st, owner, gas, fund: s.fund, profit: t - owner - gas - s.fund };
+  }
+  let profitOpen = false;
+  function renderProfit(cur){
+    const p = profitEstimate(cur), ratio = p ? null : profitRatio();
+    const pv = $('mProfit');
+    pv.hidden = !p && ratio == null;
+    if(p){ $('mProfitV').textContent = '≈ ' + Math.round(p.profit / 100).toLocaleString('sk-SK') + ' €'; $('mProfitKm').textContent = '~ ' + Math.round(p.km).toLocaleString('sk-SK') + ' km'; }
+    else if(ratio != null){ $('mProfitV').textContent = '≈ ' + Math.round(totals(cur).total * ratio / 100).toLocaleString('sk-SK') + ' €'; $('mProfitKm').textContent = ''; }
+    const box = $('profitDetail'); box.hidden = !profitOpen || pv.hidden;
+    if(box.hidden) return;
+    const dl = $('pdList'); dl.textContent = '';
+    const line = (k, v, cls, sub) => { const a = el('dt', cls || '', k); if(sub){ a.append(' '); a.append(el('span', 'muted', sub)); } dl.append(a, el('dd', cls || '', v)); };
+    const kmS = n => Math.round(n).toLocaleString('sk-SK');
+    if(!p){ line('Tržba', eur(totals(cur).total)); line('Zisk', '≈ ' + eur(Math.round(totals(cur).total * ratio)), 'earn', Math.round(ratio * 100) + ' % z tržby'); $('pdHow').textContent = 'Zatiaľ nie sú známe km ani hodiny z ukončených smien.'; return; }
+    const s = S.settings;
+    line('Tržba', eur(p.t));
+    line('Km smeny', '~ ' + kmS(p.km) + ' km', '', p.how === 'tacho' ? 'tachometer' : 'odhad');
+    const hrs = (Date.now() - (cur.kmNow ? cur.kmNow.t : cur.startedAt)) / 3600000;
+    const durTxt = Math.floor(hrs) + ' h ' + String(Math.round((hrs % 1) * 60)).padStart(2, '0') + ' min';
+    $('pdHow').textContent = p.how === 'tacho'
+      ? 'Tachometer ' + km(cur.kmNow.km) + ' o ' + hm(cur.kmNow.t) + (p.km - p.base >= 0.5 ? ' + odhad ' + kmS(p.km - p.base) + ' km odvtedy' : '') + '.'
+      : p.how === 'gps' ? 'Km so zákazníkom ' + kmS(rideKmNow(cur)) + ' × ' + p.st.gpsRatio.toLocaleString('sk-SK', { maximumFractionDigits: 2 }) + ' (pomer z vašich smien s GPS).'
+      : durTxt + ' × ' + p.st.kmh.toLocaleString('sk-SK', { maximumFractionDigits: 1 }) + ' km/h (priemer vašich smien).';
+    line('Majiteľovi', '− ' + eur(p.owner), 'cost', '(' + kmS(p.km) + ' − ' + s.kmFree + ') × ' + eurN(s.ownerRate));
+    line('Plyn', '− ' + eur(p.gas), 'cost', p.st.gasPerKm != null ? kmS(p.km) + ' × ' + eurN(Math.round(p.st.gasPerKm)) : 'bez údajov');
+    line('Fond', '− ' + eur(p.fund), 'cost');
+    line('Zisk', '≈ ' + eur(p.profit), 'earn');
+  }
+  function setKmNow(){
+    const cur = S.current; if(!cur) return;
+    const er = $('pdErr'), k = parseKm($('pdKm').value);
+    if(!Number.isFinite(k)){ er.textContent = 'Zadajte stav tachometra v celých kilometroch.'; er.hidden = false; return; }
+    if(k < cur.kmStart){ er.textContent = 'Stav nemôže byť menší ako na začiatku smeny (' + km(cur.kmStart) + ').'; er.hidden = false; return; }
+    er.hidden = true; cur.kmNow = { km: k, t: Date.now() }; $('pdKm').value = ''; $('pdKm').blur(); commit();
+  }
   // Druh smeny pre skupiny v histórii: papier, apka bez GPS, apka s GPS.
   const shiftKind = sh => sh.paper ? 'paper' : (sh.rides.some(r => r.dist != null || r.startPos || r.endPos) ? 'gps' : 'app');
   const shiftHours = sh => sh.paper ? sh.hours : (sh.endedAt && sh.startedAt ? (sh.endedAt - sh.startedAt) / 3600000 : null);
@@ -621,10 +705,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('mCount').textContent = t.count;
     $('mCard').textContent = eur(t.card);
     $('mFoot').textContent = footText(cur);
-    // Zisk: tržba × podiel čistého zárobku z doterajších smien. Ťuknutie na panel rozmaže / zobrazí sumy.
-    const ratio = profitRatio(), pv = $('mProfit');
-    pv.hidden = ratio == null;
-    if(ratio != null) $('mProfitV').textContent = '≈ ' + Math.round(t.total * ratio / 100).toLocaleString('sk-SK') + ' €';
+    renderProfit(cur);
+    // Ťuknutie na panel rozmaže / zobrazí sumy.
     if(hidden === null) hidden = !!S.settings.hideTotals;
     ['mTotal','mCash','mCard','mProfit'].forEach(id => $(id).classList.toggle('secret', hidden));
     const list = $('rides'); list.textContent='';
@@ -1067,7 +1149,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   holdRepeat($('kmPlus'), () => stepKm(0.1));
   onTap($('sumBase'), () => setSumRate('base'));
   onTap($('sumHigh'), () => setSumRate('high'));
-  $('meter').addEventListener('click', () => { hidden = !hidden; render(); });
+  $('meter').addEventListener('click', () => { hidden = !hidden; if(hidden) profitOpen = false; render(); });
+  $('mProfit').addEventListener('click', e => { e.stopPropagation(); if(hidden){ hidden = false; } else profitOpen = !profitOpen; render(); });
+  onTap($('pdSet'), setKmNow);
+  $('pdKm').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); setKmNow(); } });
+  $('pdKm').addEventListener('input', () => { $('pdErr').hidden = true; });
 
   // Jazda sa uloží až po potvrdení v súhrne.
   function addRide(){
@@ -1288,7 +1374,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   $('toastBtn').onclick = () => { if(undoFn){ const f=undoFn; undoFn=null; f(); } $('toast').hidden=true; };
 
   // ---------- štart ----------
-  setInterval(() => { if(S.current && view === 'main') $('mFoot').textContent = footText(S.current); }, 30000);
+  setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); renderProfit(S.current); } }, 30000);
   render();
   startTracking();   // rozbehnutá jazda pokračuje po znovuotvorení apky
   retryRoutes();     // nedopočítané úseky trasy sa skúsia znova

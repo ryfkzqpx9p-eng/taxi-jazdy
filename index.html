@@ -246,6 +246,21 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .setrow .field input{font-size:18px;padding:8px 0;text-align:right}
 .setrow .seg{width:150px;flex:none}
 .setrow .seg button{min-height:32px;font-size:14px}
+.marr{display:flex;align-items:center;gap:7px;padding:6px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.marr .mt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.marr b{white-space:nowrap}
+.marr.soon{background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--accent-fg)}
+.marr.soon .mt{color:var(--accent-fg)}
+#shiftView.riding .marr{display:none}
+.arrpop{background:var(--accent);color:var(--accent-ink);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.arrpop .h{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:16px}
+.arrpop .h span{font-weight:500;font-size:13px}
+.arrpop .b{display:grid;grid-template-columns:1fr 1.6fr;gap:6px}
+.arrpop .b button{min-height:40px;border-radius:10px;font-weight:700;font-size:15px;background:var(--accent-ink);color:var(--accent)}
+.arrpop .b button+button{background:transparent;color:var(--accent-ink);border:1.5px solid var(--accent-ink);font-weight:600;font-size:14px}
+.leadrow{display:flex;align-items:center;gap:8px}
+.leadrow button{width:36px;height:34px;border:1px solid var(--line);border-radius:9px;font-size:20px;background:var(--surface-2)}
+.leadrow b{min-width:52px;text-align:center}
 .switch{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
 .switch[aria-checked="true"]{background:var(--good)}
@@ -340,6 +355,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div class="setrow"><label for="sGoal">Cieľ zisku za smenu</label><div class="field"><input id="sGoal" inputmode="decimal" autocomplete="off" placeholder="0 = bez cieľa"><span class="unit">€</span></div></div>
     </div>
     <div class="panel">
+      <h2>Príchody na stanicu</h2>
+      <div id="arrSet"></div>
+      <div class="setrow"><span>Upozorniť vopred</span><div class="leadrow"><button type="button" id="arrLeadM" aria-label="Menej minút">−</button><b id="arrLeadV"></b><button type="button" id="arrLeadP" aria-label="Viac minút">+</button></div></div>
+      <div class="setrow"><span id="sBeepLbl">Pípnutie</span><button type="button" class="switch" id="sBeep" role="switch" aria-labelledby="sBeepLbl"></button></div>
+      <div class="hint" id="arrMutedInfo" style="margin:0"></div>
+      <p class="hint" style="margin:0">Podľa cestovného poriadku na cp.sk (december 2026). Upozornenie sa ukáže, keď je apka otvorená a práve nejazdíš.</p>
+    </div>
+    <div class="panel">
       <h2>Zobrazenie</h2>
       <div class="setrow"><span id="sHideLbl">Po otvorení apky skryť tržbu</span><button type="button" class="switch" id="sHide" role="switch" aria-labelledby="sHideLbl"></button></div>
     </div>
@@ -404,12 +427,18 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
   <!-- RUNNING SHIFT -->
   <section id="shiftView" class="stack" hidden>
+    <div class="arrpop" id="arrPop" hidden role="alert">
+      <div class="h"><span id="arrPopH" style="font-weight:700;font-size:16px"></span><span id="arrPopNow"></span></div>
+      <div id="arrPopT"></div>
+      <div class="b"><button type="button" id="arrOk">OK</button><button type="button" id="arrMute">Tento spoj nesledovať</button></div>
+    </div>
     <div class="meter" id="meter" aria-live="polite">
       <div class="meter-head"><span class="meter-label">Tržba smeny<span class="when" id="mWhen"></span></span></div>
       <div class="meter-row">
         <div class="meter-total" id="mTotal">0,00<small>€</small></div>
         <button type="button" class="meter-profit" id="mProfit" hidden aria-label="Rozpis zisku"><span class="k">Zisk</span><span class="v" id="mProfitV"></span><span class="s" id="mProfitKm"></span></button>
       </div>
+      <div class="marr" id="mArr" hidden><span id="mArrI"></span><span class="mt" id="mArrT"></span><b id="mArrW"></b></div>
       <div class="meter-goal" id="mGoal" hidden><div class="gl"><span id="mGoalL"></span><span id="mGoalR"></span></div><div class="gbar"><i id="mGoalBar"></i></div></div>
       <div class="meter-grid">
         <div><div class="k">V kase</div><div class="v" id="mCash">0,00 €</div></div>
@@ -538,7 +567,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 25</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 26</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -839,6 +868,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('mFoot').textContent = footText(cur);
     $('mWhen').textContent = ' – ' + (cur.pauseStart ? 'pauza' : dur(workMs(cur)));
     renderProfit(cur);
+    renderArr(cur);
     // Ťuknutie na panel rozmaže / zobrazí sumy.
     if(hidden === null) hidden = !!S.settings.hideTotals;
     ['mTotal','mCash','mCard','mProfit','mGoal'].forEach(id => $(id).classList.toggle('secret', hidden));
@@ -1665,6 +1695,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('sRound50').setAttribute('aria-pressed', String(s.round === 50));
     $('sHide').setAttribute('aria-checked', String(!!s.hideTotals));
     $('setErr').hidden = true;
+    fillArrSettings();
   }
   function saveSettings(){ S.updatedAt = Date.now(); writeLocal(); }
   SET_FIELDS.forEach(f => $(f.id).addEventListener('change', () => {
@@ -1742,13 +1773,92 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     toast('Jazda č. ' + (idx + 1) + ' zmazaná', () => { sh.rides.splice(idx, 0, r); commit(); });
   });
 
+  // ---------- príchody vlakov a autobusov na stanicu ----------
+  // Časy z cp.sk (december 2026). wd = pracovné dni, we = sobota a nedeľa, fri/sat/sun = len v ten deň, all = denne.
+  const ARR = [
+    { key: 'trK', label: 'Vlaky z Kraľovian', icon: '🚆', name: 'vlak z Kraľovian', def: true, t: { wd: '5:12 6:10 7:26 9:49 11:49 13:46 14:46 15:46 16:46 17:45 19:46 21:46', we: '5:12 7:26 9:49 11:49 13:46 15:46 17:45 19:46 21:46' } },
+    { key: 'trT', label: 'Vlaky z Trstenej', icon: '🚆', name: 'vlak z Trstenej', def: false, t: { wd: '4:40 5:37 6:54 8:14 10:14 12:14 14:14 15:14 16:14 17:12 18:14 20:12', we: '4:40 6:54 8:14 10:14 12:14 15:14 17:12 18:14 20:12' } },
+    { key: 'b431', label: 'Bus 431 z B. Bystrice', icon: '🚌', name: 'bus 431 z B. Bystrice', def: true, t: { wd: '14:22 16:01 16:51', sat: '12:14', sun: '12:14 19:28 20:15' } },
+    { key: 'b622', label: 'Bus 622 zo Žiliny', icon: '🚌', name: 'bus 622 zo Žiliny', def: true, t: { wd: '11:28 15:52' } },
+    { key: 'b620', label: 'Bus 620 (piatok, nedeľa)', icon: '🚌', name: 'bus 620', def: true, t: { fri: '11:41 15:20', sun: '17:40 20:25' } },
+    { key: 'b421', label: 'Bus 421 z Ružomberka po 19:00', icon: '🚌', name: 'bus 421 z Ružomberka', def: true, t: { wd: '19:15 20:14 21:28', we: '19:03 20:13 21:27' } },
+    { key: 'flix', label: 'FlixBus (2:05, 3:37, 13:45, 16:25)', icon: '🚌', name: 'FlixBus', def: false, t: { all: '2:05 3:37 13:45 16:25' }, names: { '2:05': 'FlixBus z Krakova', '3:37': 'FlixBus z Budapešti', '13:45': 'FlixBus z Budapešti', '16:25': 'FlixBus z Varšavy' } },
+  ];
+  const arrOn = g => { const a = S.settings.arr || {}; return a[g.key] != null ? a[g.key] : g.def; };
+  const arrLead = () => S.settings.arrLead || 10;
+  function arrDay(d){
+    const dow = d.getDay(), keys = ['all'];
+    if(dow >= 1 && dow <= 5) keys.push('wd'); if(dow === 5) keys.push('fri');
+    if(dow === 6 || dow === 0) keys.push('we'); if(dow === 6) keys.push('sat'); if(dow === 0) keys.push('sun');
+    const out = [];
+    ARR.forEach(g => { if(!arrOn(g)) return; keys.forEach(k => (g.t[k] || '').split(' ').filter(Boolean).forEach(tm => {
+      if((S.settings.arrMuted || []).includes(g.key + '|' + tm)) return;
+      const [h, m] = tm.split(':').map(Number); const at = new Date(d); at.setHours(h, m, 0, 0);
+      out.push({ g, tm, at: at.getTime(), name: (g.names && g.names[tm]) || g.name, id: dDate(at) + '|' + g.key + '|' + tm });
+    })); });
+    return out;
+  }
+  function nextArrival(now){
+    const today = new Date(now), tom = new Date(now + 86400000);
+    return arrDay(today).concat(arrDay(tom)).filter(a => a.at >= now - 5 * 60000).sort((a, b) => a.at - b.at)[0] || null;
+  }
+  const arrAcked = new Set(); let arrShown = null, actx = null;
+  function beep(){
+    if(!S.settings.arrBeep && S.settings.arrBeep !== undefined) return;
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.22].forEach(d => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.14); });
+    }catch(e){}
+  }
+  // iPhone pustí zvuk až po prvom dotyku; zvuk sa „odomkne“ pri prvom ťuknutí kamkoľvek
+  document.addEventListener('touchend', () => { try{ if(!actx){ actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } }catch(e){} }, { once: true });
+  function renderArr(cur){
+    const now = Date.now(), a = nextArrival(now), box = $('mArr');
+    box.hidden = !a;
+    if(!a){ $('arrPop').hidden = true; return; }
+    const min = Math.round((a.at - now) / 60000), lead = arrLead();
+    $('mArrI').textContent = a.g.icon;
+    $('mArrT').textContent = a.tm + ' ' + a.name;
+    $('mArrW').textContent = min <= 0 ? 'práve prišiel' : min < 60 ? 'o ' + min + ' min' : 'o ' + Math.floor(min / 60) + ' h ' + (min % 60) + ' min';
+    box.classList.toggle('soon', min <= lead);
+    // upozornenie: len keď nejazdíš, raz pre každý spoj
+    const show = min > 0 && min <= lead && rideMode() === 'idle' && !missOpen && !arrAcked.has(a.id);
+    $('arrPop').hidden = !show;
+    if(show){
+      $('arrPopH').textContent = 'O ' + min + ' min na stanici';
+      $('arrPopNow').textContent = hm(now);
+      $('arrPopT').textContent = a.name.charAt(0).toUpperCase() + a.name.slice(1) + ' · príchod ' + a.tm;
+      if(arrShown !== a.id){ arrShown = a.id; beep(); }
+      $('arrPop').dataset.id = a.id; $('arrPop').dataset.mute = a.g.key + '|' + a.tm;
+    }
+  }
+  onTap($('arrOk'), () => { arrAcked.add($('arrPop').dataset.id); render(); });
+  onTap($('arrMute'), () => { (S.settings.arrMuted = S.settings.arrMuted || []).push($('arrPop').dataset.mute); arrAcked.add($('arrPop').dataset.id); saveSettings(); render(); toast('Spoj ' + $('arrPop').dataset.mute.split('|')[1] + ' sa už nebude sledovať'); });
+  function fillArrSettings(){
+    const box = $('arrSet'); box.textContent = '';
+    ARR.forEach(g => {
+      const row = el('div', 'setrow'); const lb = el('span', '', g.label); lb.id = 'arrL_' + g.key;
+      const sw = el('button', 'switch'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-labelledby', lb.id); sw.setAttribute('aria-checked', String(arrOn(g)));
+      sw.onclick = () => { S.settings.arr = Object.assign({}, S.settings.arr, { [g.key]: !arrOn(g) }); saveSettings(); fillArrSettings(); };
+      row.append(lb, sw); box.append(row);
+    });
+    $('arrLeadV').textContent = arrLead() + ' min';
+    $('sBeep').setAttribute('aria-checked', String(S.settings.arrBeep !== false));
+    const mu = S.settings.arrMuted || [];
+    const info = $('arrMutedInfo'); info.textContent = '';
+    if(mu.length){ info.append('Nesledované spoje: ' + mu.map(x => x.split('|')[1]).join(', ') + ' · '); const r = el('button', 'linkbtn', 'obnoviť'); r.type = 'button'; r.onclick = () => { S.settings.arrMuted = []; saveSettings(); fillArrSettings(); }; info.append(r); }
+  }
+  $('arrLeadM').onclick = () => { S.settings.arrLead = Math.max(5, arrLead() - 5); saveSettings(); fillArrSettings(); };
+  $('arrLeadP').onclick = () => { S.settings.arrLead = Math.min(30, arrLead() + 5); saveSettings(); fillArrSettings(); };
+  $('sBeep').onclick = () => { S.settings.arrBeep = S.settings.arrBeep === false; saveSettings(); fillArrSettings(); if(S.settings.arrBeep) beep(); };
+
   // ---------- toast ----------
   let tTimer=null, undoFn=null;
   function toast(msg, undo){ $('toastMsg').textContent=msg; undoFn=undo||null; $('toastBtn').hidden=!undo; $('toast').hidden=false; clearTimeout(tTimer); tTimer=setTimeout(()=>{$('toast').hidden=true; undoFn=null;}, 5000); }
   $('toastBtn').onclick = () => { if(undoFn){ const f=undoFn; undoFn=null; f(); } $('toast').hidden=true; };
 
   // ---------- štart ----------
-  setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); $('mWhen').textContent = ' – ' + (S.current.pauseStart ? 'pauza' : dur(workMs(S.current))); renderProfit(S.current); } }, 30000);
+  setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); $('mWhen').textContent = ' – ' + (S.current.pauseStart ? 'pauza' : dur(workMs(S.current))); renderProfit(S.current); renderArr(S.current); } }, 30000);
   setInterval(() => { if(S.current && S.current.pauseStart && view === 'main') $('pauseTime').textContent = fmtClock(Date.now() - S.current.pauseStart); }, 1000);
   render();
   startTracking();   // rozbehnutá jazda alebo cesta k zákazníkovi pokračuje po znovuotvorení apky

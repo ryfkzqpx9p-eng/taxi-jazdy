@@ -98,7 +98,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .step{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;font-size:28px;font-weight:600;min-height:52px}
 .step:active{background:var(--line)}
 .amount-row .field input{font-family:var(--f-display);font-size:34px;font-weight:700;text-align:center;padding:6px 0}
-.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.chips{display:flex;gap:5px}
+.chips .chip{flex:1;min-width:0}
 .chip{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;min-height:40px;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px}
 .chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-fg)}
 .ecv-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
@@ -132,6 +133,17 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .rp-seg button{background:transparent;color:var(--rp-muted);border-radius:7px;min-height:32px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px}
 #shiftView.riding .meter-grid,#shiftView.riding .meter-foot{display:none}
 #shiftView.riding .meter-total{font-size:36px;padding-bottom:6px}
+#shiftView.summary #meter{display:none}
+.rp-estv{display:flex;flex-direction:column;margin-right:auto;line-height:1;gap:2px}
+.rp-estv span{font-size:11px;color:var(--rp-muted)}
+.rp-estv b{font-size:26px;margin:0}
+.rp-gap{font-size:11px;color:#97c459}
+.rp-waze{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:1.5px solid var(--rp-line);border-radius:10px;color:var(--rp-fg);font-weight:600;font-size:14px;text-decoration:none}
+#sumTitle{font-size:22px;color:var(--fg);text-transform:none;letter-spacing:0;font-weight:700}
+#sumCard{padding:12px 14px}
+.sum dd.sub{grid-column:1/-1;text-align:left;font-size:12px;color:var(--muted);font-weight:500;margin-top:-4px}
+.sumrow{display:flex;gap:8px}
+.sumrow .btn{flex:1;min-height:46px;font-size:15px}
 .rp-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 #amtSrc{font-size:12px;color:var(--accent-fg);font-weight:600;white-space:nowrap}
 #addBtn.secondary{background:transparent;border:1.5px solid var(--line);color:var(--fg);font-size:16px;min-height:48px}
@@ -284,13 +296,22 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div class="rp-top"><span class="rp-lbl">JAZDA PREBIEHA</span><button type="button" class="rp-cancel" id="rpCancel">Zrušiť ✕</button></div>
       <div class="rp-main"><span class="rp-time" id="rpTime">00:00</span><span class="rp-km" id="rpKm">0,0 km</span></div>
       <div class="rp-sub" id="rpSub"></div>
-      <div class="rp-est"><span>Odhad</span><b id="rpEst">3,00 €</b>
+      <div class="rp-gap" id="rpGap" hidden></div>
+      <div class="rp-est"><div class="rp-estv"><span>odhad</span><b id="rpEst">3,00 €</b></div>
         <div class="rp-seg" role="group" aria-label="Sadzba za km"><button type="button" id="rpBase">1,00 €</button><button type="button" id="rpHigh">1,20 €</button></div>
       </div>
+      <a class="rp-waze" id="rpWaze" href="https://waze.com/ul" target="_blank" rel="noopener">Navigovať vo Waze</a>
     </div>
+    <button type="button" class="bigstart" id="rideEnd" hidden>Koniec jazdy<small>zastaví meranie a ukáže súhrn</small></button>
+    <button type="button" class="btn btn-ghost" id="noStartBtn">Jazda bez štartu</button>
+    <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="toastBtn">Späť</button></div>
 
+    <!-- SÚHRN JAZDY: suma sa potvrdí alebo zmení, až potom sa jazda uloží -->
+    <section class="stack" id="sumView" hidden>
+      <h2 id="sumTitle">Súhrn jazdy</h2>
+      <dl class="sum panel" id="sumCard"></dl>
     <form class="panel stack" id="rideForm" novalidate>
-      <div class="labelrow"><label for="amt">Suma za jazdu</label><span id="amtSrc" aria-live="polite"></span></div>
+      <div class="labelrow"><label for="amt">Zaplatená suma</label><span id="amtSrc" aria-live="polite"></span></div>
       <div class="amount-row">
         <button type="button" class="step" id="minus" aria-label="Znížiť o 0,50 €">−</button>
         <div class="field"><input id="amt" inputmode="decimal" autocomplete="off" value="3,00" aria-describedby="amtErr"><span class="unit">€</span></div>
@@ -304,11 +325,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         </div>
       </div>
       <div class="err" id="amtErr" hidden></div>
-      <button class="btn btn-primary" type="button" id="addBtn">Pridať jazdu · 3,00 €</button>
-      <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="toastBtn">Späť</button></div>
+      <button class="btn btn-primary" type="button" id="addBtn">Uložiť jazdu · 3,00 €</button>
+      <div class="sumrow">
+        <button type="button" class="btn btn-ghost" id="sumResume">Pokračovať v jazde</button>
+        <button type="button" class="btn btn-danger" id="sumCancel">Zrušiť jazdu</button>
+      </div>
     </form>
+    </section>
 
-    <section class="panel stack">
+    <section class="panel stack" id="ridesWrap">
       <h2>Jazdy tejto zmeny</h2>
       <div class="list" id="rides"></div>
     </section>
@@ -336,10 +361,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v zmene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 16</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 17</p>
 <script>
 (function(){
-  function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 16): '+m; b.hidden=false; }
+  function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 17): '+m; b.hidden=false; }
   window.addEventListener('error', e => showErr((e.message||'neznáma chyba') + (e.lineno ? ' · riadok '+e.lineno : '')));
   window.addEventListener('unhandledrejection', e => { const r=e.reason; if(r && r.name==='AbortError') return; showErr(String(r && r.message || r)); });
 })();
@@ -347,7 +372,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   'use strict';
   const KEY = 'taxi-jazdy-v1';
   const DEFAULT_FARE = 300;            // centy
-  const CHIPS = [300, 400, 500, 600, 800, 1000];
+  const CHIPS = [300, 500, 600, 800, 1000];
   const $ = id => document.getElementById(id);
 
   // ---------- stav (iba v telefóne) ----------
@@ -591,8 +616,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
   function jazdy(n){ return n===1?'jazda':(n>=2&&n<=4?'jazdy':'jázd'); }
 
-  // ---------- jazda: Štart, meranie km, odhad ----------
+  // ---------- jazda: Štart, meranie km, odhad, súhrn ----------
   // Poloha sa sleduje len počas jazdy a len kým je apka otvorená (obmedzenie webových apiek na iPhone).
+  // Keď apka GPS stratí (napr. je na obrazovke Waze), chýbajúci úsek sa dopočíta po cestách cez OSRM.
   let cancelArm = 0, watchId = null, wakeLock = null, tick = null, lastSave = 0;
   const fmtKm = k => k.toLocaleString('sk-SK', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
   function fmtClock(ms){
@@ -607,33 +633,82 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     const s = S.settings, rate = rideHigh(r) ? s.rateHigh : s.rate;
     return Math.max(s.minFare, Math.round(rideKm(r) * rate / s.round) * s.round);
   }
+  // Stav jazdy: žiadna, prebieha, alebo zastavená a čaká na potvrdenie v súhrne.
+  const rideMode = () => { const r = S.current && S.current.ride; return !r ? 'idle' : r.endT ? 'summary' : 'riding'; };
+  // Km jazdy = namerané GPS + dopočítané po cestách + úseky zatiaľ len priamou čiarou.
+  const recalc = r => { r.dist = (r.gps || 0) + (r.route || 0) + (r.line || 0); };
+  function findRide(id){
+    const pools = [];
+    if(S.current){ if(S.current.ride) pools.push([S.current.ride]); pools.push(S.current.rides); }
+    S.history.slice(0, 2).forEach(h => pools.push(h.rides));
+    for(const p of pools){ const r = p.find(x => x.id === id); if(r) return r; }
+    return null;
+  }
 
+  // ---------- dopočítanie trasy po cestách ----------
+  const routing = new Set();
+  async function routeGap(rideId, gapId){
+    const key = rideId + ':' + gapId;
+    if(routing.has(key) || !navigator.onLine) return;
+    const r0 = findRide(rideId), g0 = r0 && (r0.gaps || []).find(g => g.id === gapId);
+    if(!g0 || g0.done) return;
+    routing.add(key);
+    try{
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 10000);
+      const url = 'https://router.project-osrm.org/route/v1/driving/' + g0.a.lon + ',' + g0.a.lat + ';' + g0.b.lon + ',' + g0.b.lat + '?overview=false';
+      const res = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
+      const j = await res.json();
+      const m = j && j.code === 'Ok' && j.routes && j.routes[0] ? j.routes[0].distance : NaN;
+      if(!(m > 0)) throw new Error('route');
+      const r = findRide(rideId), g = r && (r.gaps || []).find(x => x.id === gapId);
+      if(!g || g.done) return;
+      g.done = true; g.route = Math.round(Math.max(m, g.line));   // cesta nie je kratšia ako priama čiara
+      r.line = Math.max(0, (r.line || 0) - g.line); r.route = (r.route || 0) + g.route; recalc(r);
+      if('amt' in r) r.approx = r.line > 0;
+      commit();
+    }catch(e){ /* zostane priama čiara; skúsi sa znova po pripojení */ }
+    finally{ routing.delete(key); }
+  }
+  function retryRoutes(){
+    if(!S.current) return;
+    [S.current.ride, ...S.current.rides].filter(Boolean)
+      .forEach(r => (r.gaps || []).forEach(g => { if(!g.done) routeGap(r.id, g.id); }));
+  }
+  window.addEventListener('online', retryRoutes);
+
+  // ---------- GPS počas jazdy ----------
   function onFix(p){
     geoState = 'ok';
-    const r = S.current && S.current.ride; if(!r) return;
+    const r = S.current && S.current.ride; if(!r || r.endT) return;
     const c = p.coords;
     const pt = { lat: +c.latitude.toFixed(6), lon: +c.longitude.toFixed(6), acc: Math.round(c.accuracy), t: p.timestamp || Date.now() };
     r.acc = pt.acc;
     if(!r.startPos && pt.acc <= 100) r.startPos = { lat: pt.lat, lon: pt.lon, acc: pt.acc };
-    if(pt.acc > 50){ renderRidePanel(); return; }                       // nepresný bod sa nezapočíta
+    if(pt.acc > 50){ renderRide(); return; }                          // nepresný bod sa nezapočíta
     if(r.last){
       const d = distKm(r.last, pt) * 1000, dt = Math.max(1, (pt.t - r.last.t) / 1000);
-      if(d / dt > 70){ renderRidePanel(); return; }                     // nereálny skok
-      if(d < Math.max(8, pt.acc)){ renderRidePanel(); return; }        // chvenie GPS na mieste
-      if(dt > 30) r.approx = true;                                     // výpadok: úsek priamou čiarou
-      r.dist = (r.dist || 0) + d;
+      if(d / dt > 70){ renderRide(); return; }                        // nereálny skok
+      if(d < Math.max(8, pt.acc)){ renderRide(); return; }           // chvenie GPS na mieste
+      if(dt > 30 && d > 150){
+        // výpadok GPS: zatiaľ priama čiara, potom trasa po cestách
+        const g = { id: newId('g'), a: { lat: r.last.lat, lon: r.last.lon }, b: { lat: pt.lat, lon: pt.lon }, line: Math.round(d), ms: Math.round(dt * 1000) };
+        (r.gaps = r.gaps || []).push(g);
+        r.line = (r.line || 0) + g.line; r.gapMs = (r.gapMs || 0) + g.ms;
+        setTimeout(() => routeGap(r.id, g.id), 0);
+      } else r.gps = (r.gps || 0) + d;
+      recalc(r);
     }
     r.last = pt;
     if(Date.now() - lastSave > 5000){ lastSave = Date.now(); S.updatedAt = Date.now(); writeLocal(); }
-    renderRidePanel();
+    renderRide();
   }
   async function requestWake(){
     try{ if('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible'){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } }catch(e){}
   }
   function startTracking(){
-    if(!(S.current && S.current.ride)) return;
+    if(rideMode() !== 'riding') return;
     if('geolocation' in navigator && watchId == null){
-      watchId = navigator.geolocation.watchPosition(onFix, err => { geoState = err.code === 1 ? 'denied' : 'error'; renderRidePanel(); },
+      watchId = navigator.geolocation.watchPosition(onFix, err => { geoState = err.code === 1 ? 'denied' : 'error'; renderRide(); },
         { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
     }
     requestWake();
@@ -644,69 +719,130 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(tick){ clearInterval(tick); tick = null; }
     try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock = null;
   }
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && S.current && S.current.ride) requestWake(); });
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && rideMode() === 'riding') requestWake(); });
+  function rideTick(){ if(rideMode() !== 'riding'){ stopTracking(); return; } renderRide(); }
 
-  // Suma za jazdu sleduje odhad, kým ju vodič ručne nezmení.
-  function rideTick(){
-    const r = S.current && S.current.ride; if(!r){ stopTracking(); return; }
-    renderRidePanel();
-    if(!r.amtEdited && document.activeElement !== amt){
-      const e = estimate(r);
-      if(parseMoney(amt.value) !== e){ amt.value = eurN(e); updateAddBtn(); }
+  // ---------- vykreslenie jazdy a súhrnu ----------
+  function gapText(r){
+    if(!r.gapMs) return '';
+    const min = Math.max(1, Math.round(r.gapMs / 60000));
+    return 'GPS bolo ' + min + ' min prerušené · ' + (r.line > 0
+      ? fmtKm(r.line / 1000) + ' zatiaľ priamou čiarou' + (navigator.onLine ? '' : ', dopočíta sa po pripojení')
+      : fmtKm((r.route || 0) / 1000) + ' dopočítané po cestách');
+  }
+  function renderRidePanel(){ renderRide(); }
+  function renderRide(){
+    if(!$('ridePanel') || !S.current) return;
+    const mode = rideMode(), r = S.current.ride;
+    $('shiftView').classList.toggle('riding', mode === 'riding');
+    $('shiftView').classList.toggle('summary', mode === 'summary');
+    $('rideBig').hidden = mode !== 'idle';
+    $('noStartBtn').hidden = mode !== 'idle';
+    $('ridePanel').hidden = mode !== 'riding';
+    $('rideEnd').hidden = mode !== 'riding';
+    $('sumView').hidden = mode !== 'summary';
+    $('ridesWrap').hidden = mode === 'summary';
+    $('endBtn').hidden = mode === 'summary' || !$('endSheet').hidden;
+    const arm = Date.now() - cancelArm < 3000;
+    if(mode === 'riding'){
+      $('rpTime').textContent = fmtClock(Date.now() - r.startT);
+      $('rpKm').textContent = fmtKm(rideKm(r));
+      $('rpEst').textContent = eur(estimate(r));
+      const hi = rideHigh(r);
+      $('rpBase').textContent = eurN(S.settings.rate) + ' €';
+      $('rpHigh').textContent = eurN(S.settings.rateHigh) + ' €';
+      $('rpBase').setAttribute('aria-label', 'Sadzba ' + eurN(S.settings.rate) + ' € za km');
+      $('rpHigh').setAttribute('aria-label', 'Sadzba ' + eurN(S.settings.rateHigh) + ' € za km');
+      $('rpBase').setAttribute('aria-pressed', String(!hi));
+      $('rpHigh').setAttribute('aria-pressed', String(hi));
+      const cb = $('rpCancel'); cb.textContent = arm ? 'Naozaj zrušiť?' : 'Zrušiť ✕'; cb.classList.toggle('warn', arm);
+      $('rpSub').textContent = 'od ' + hm(r.startT)
+        + (geoState === 'denied' ? ' · GPS nepovolené' : r.acc != null ? ' · GPS ' + r.acc + ' m' : ' · hľadám GPS…')
+        + (r.rateManual ? ' · sadzba ručne' : '');
+      const gt = gapText(r); $('rpGap').hidden = !gt; $('rpGap').textContent = gt;
     }
+    if(mode === 'summary') renderSummary(r, arm);
   }
-  function markAmtEdited(){ const r = S.current && S.current.ride; if(r && !r.amtEdited){ r.amtEdited = true; writeLocal(); updateAddBtn(); } }
-
-  function renderRidePanel(){
-    if(!$('ridePanel')) return;
-    const r = S.current && S.current.ride;
-    $('rideBig').hidden = !S.current || !!r;
-    $('ridePanel').hidden = !r;
-    $('chips').hidden = !!r;
-    $('shiftView').classList.toggle('riding', !!r);
-    if(!r) return;
-    $('rpTime').textContent = fmtClock(Date.now() - r.startT);
-    $('rpKm').textContent = fmtKm(rideKm(r));
-    $('rpEst').textContent = eur(estimate(r));
-    const hi = rideHigh(r);
-    $('rpBase').textContent = eurN(S.settings.rate) + ' €';
-    $('rpHigh').textContent = eurN(S.settings.rateHigh) + ' €';
-    $('rpBase').setAttribute('aria-label', 'Sadzba ' + eurN(S.settings.rate) + ' € za km');
-    $('rpHigh').setAttribute('aria-label', 'Sadzba ' + eurN(S.settings.rateHigh) + ' € za km');
-    $('rpBase').setAttribute('aria-pressed', String(!hi));
-    $('rpHigh').setAttribute('aria-pressed', String(hi));
-    const arm = Date.now() - cancelArm < 3000, cb = $('rpCancel');
-    cb.textContent = arm ? 'Naozaj zrušiť?' : 'Zrušiť ✕'; cb.classList.toggle('warn', arm);
-    $('rpSub').textContent = 'od ' + hm(r.startT)
-      + (geoState === 'denied' ? ' · GPS nepovolené' : r.acc != null ? ' · GPS ' + r.acc + ' m' : ' · hľadám GPS…')
-      + (r.approx ? ' · km čiastočne odhadom' : '')
-      + (r.rateManual ? ' · sadzba ručne' : '');
+  function renderSummary(r, arm){
+    $('sumTitle').textContent = 'Súhrn jazdy č. ' + (S.current.rides.length + 1);
+    const dl = $('sumCard'); dl.textContent = '';
+    const row = (k, v, sub) => { dl.append(el('dt', '', k), el('dd', '', v)); if(sub) dl.append(el('dd', 'sub', sub)); };
+    if(r.noStart){
+      row('Jazda', 'bez štartu');
+      row('Čas', hm(r.endT));
+    } else {
+      row('Čas', hm(r.startT) + ' – ' + hm(r.endT) + ' · ' + fmtClock(r.endT - r.startT));
+      const parts = [];
+      if(r.gapMs){
+        parts.push('GPS ' + fmtKm((r.gps || 0) / 1000));
+        if(r.route) parts.push('po cestách ' + fmtKm(r.route / 1000));
+        if(r.line > 0) parts.push('priamou čiarou ' + fmtKm(r.line / 1000) + (navigator.onLine ? '' : ', dopočíta sa po pripojení'));
+      }
+      row('Prejdené', fmtKm(rideKm(r)), parts.join(' · '));
+      row('Sadzba', eurN(rideHigh(r) ? S.settings.rateHigh : S.settings.rate) + ' €/km');
+      row('Odhad', eur(estimate(r)));
+      // suma sleduje odhad (napr. po dopočítaní trasy), kým ju vodič ručne nezmení
+      if(!r.amtEdited && document.activeElement !== amt){ const e = estimate(r); if(parseMoney(amt.value) !== e) amt.value = eurN(e); }
+    }
+    const ec = $('estChip');
+    ec.hidden = !!r.noStart;
+    if(!r.noStart){ const e = estimate(r); ec.textContent = eurN(e); ec.dataset.c = e; }
+    $('sumResume').textContent = r.noStart ? 'Späť' : 'Pokračovať';
+    $('sumResume').setAttribute('aria-label', r.noStart ? 'Späť bez uloženia' : 'Pokračovať v jazde');
+    $('sumCancel').hidden = !!r.noStart;
+    $('sumCancel').textContent = arm ? 'Naozaj zrušiť?' : 'Zrušiť jazdu';
+    updateAddBtn();
   }
 
+  // ---------- akcie jazdy ----------
   function startRide(){
     const cur = S.current; if(!cur || cur.ride) return;
-    cur.ride = { id: newId('r'), startT: Date.now(), dist: 0 };
-    amt.value = eurN(S.settings.minFare);
+    cur.ride = { id: newId('r'), startT: Date.now(), dist: 0, gps: 0, route: 0, line: 0 };
     commit();
     startTracking();
+  }
+  function endRide(){
+    const r = S.current && S.current.ride; if(!r || r.endT) return;
+    r.endT = Date.now();
+    stopTracking();
+    setPay('cash'); $('amtErr').hidden = true;
+    if(!r.amtEdited) amt.value = eurN(estimate(r));
+    commit(); window.scrollTo(0, 0);
+    retryRoutes();
+  }
+  function noStartRide(){
+    const cur = S.current; if(!cur || cur.ride) return;
+    cur.ride = { id: newId('r'), noStart: true, endT: Date.now() };
+    amt.value = eurN(DEFAULT_FARE); setPay('cash'); $('amtErr').hidden = true;
+    commit(); window.scrollTo(0, 0);
+  }
+  function resumeRide(){
+    const r = S.current && S.current.ride; if(!r) return;
+    if(r.noStart){ S.current.ride = null; commit(); return; }
+    delete r.endT; commit(); startTracking();
   }
   function cancelRide(){
     const cur = S.current; if(!cur || !cur.ride) return;
     if(Date.now() - cancelArm < 3000){ cur.ride = null; cancelArm = 0; stopTracking(); amt.value = eurN(DEFAULT_FARE); commit(); toast('Jazda zrušená'); return; }
-    cancelArm = Date.now(); renderRidePanel(); setTimeout(renderRidePanel, 3100);
+    cancelArm = Date.now(); renderRide(); setTimeout(renderRide, 3100);
   }
-  function setRate(mode){ const r = S.current && S.current.ride; if(!r) return; r.rateManual = mode; writeLocal(); rideTick(); }
+  function setRate(mode){ const r = S.current && S.current.ride; if(!r) return; r.rateManual = mode; writeLocal(); renderRide(); }
 
-  // ---------- zadávanie sumy ----------
+  // ---------- zadávanie sumy v súhrne ----------
   const amt = $('amt');
-  CHIPS.forEach(c => { const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=(c/100)+' €'; b.dataset.c=c; b.onclick=()=>{ amt.value=eurN(c); markAmtEdited(); updateAddBtn(); }; $('chips').append(b); });
+  function markAmtEdited(){ const r = S.current && S.current.ride; if(r && !r.amtEdited){ r.amtEdited = true; writeLocal(); } }
+  (function buildChips(){
+    const ec = document.createElement('button'); ec.type = 'button'; ec.className = 'chip'; ec.id = 'estChip'; ec.hidden = true;
+    ec.setAttribute('aria-label', 'Suma podľa odhadu');
+    ec.onclick = () => { const r = S.current && S.current.ride; amt.value = eurN(+ec.dataset.c); if(r){ r.amtEdited = false; writeLocal(); } updateAddBtn(); };
+    $('chips').append(ec);
+    CHIPS.forEach(c => { const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=(c/100)+' €'; b.dataset.c=c; b.onclick=()=>{ amt.value=eurN(c); markAmtEdited(); updateAddBtn(); }; $('chips').append(b); });
+  })();
   function updateAddBtn(){
     const c = parseMoney(amt.value);
     const r = S.current && S.current.ride;
-    const btn = $('addBtn');
-    btn.classList.toggle('btn-primary', !!r); btn.classList.toggle('secondary', !r);
-    btn.textContent = (r ? 'Koniec jazdy' : 'Jazda bez štartu') + (pay==='card' ? ' kartou' : '') + ' · ' + (Number.isFinite(c) ? eur(c) : '—');
-    $('amtSrc').textContent = r ? (r.amtEdited ? 'upravené ručne' : 'podľa odhadu') : '';
+    $('addBtn').textContent = 'Uložiť jazdu' + (pay==='card' ? ' kartou' : '') + ' · ' + (Number.isFinite(c) ? eur(c) : '—');
+    $('amtSrc').textContent = r && !r.noStart ? (r.amtEdited ? 'upravené ručne' : 'podľa odhadu') : '';
     document.querySelectorAll('#chips .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.c===c)));
   }
   function stepAmt(d){ let c = parseMoney(amt.value); if(!Number.isFinite(c)) c = DEFAULT_FARE; c = Math.max(0, c + d); amt.value = eurN(c); markAmtEdited(); updateAddBtn(); $('amtErr').hidden = true; }
@@ -733,7 +869,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $(formId).addEventListener('keydown', e => { if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); fn(); } });
   }
   onTap($('rideBig'), startRide);
+  onTap($('rideEnd'), endRide);
+  onTap($('noStartBtn'), noStartRide);
   onTap($('rpCancel'), cancelRide);
+  onTap($('sumCancel'), cancelRide);
+  onTap($('sumResume'), resumeRide);
   onTap($('rpBase'), () => setRate('base'));
   onTap($('rpHigh'), () => setRate('high'));
   $('meter').addEventListener('click', () => {
@@ -742,35 +882,37 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     setTimeout(() => { if(view === 'main') render(); }, 10100);
   });
 
+  // Jazda sa uloží až po potvrdení v súhrne.
   function addRide(){
-    if(!S.current) return;
+    const pend = S.current && S.current.ride; if(!pend || !pend.endT) return;
     const c = parseMoney(amt.value);
     if(!Number.isFinite(c) || c <= 0){ const er=$('amtErr'); er.textContent='Zadajte sumu väčšiu ako 0, napríklad 3,50.'; er.hidden=false; return; }
     if(c > 100000){ const er=$('amtErr'); er.textContent='Suma vyzerá príliš vysoká. Skontrolujte ju.'; er.hidden=false; return; }
-    const pend = S.current.ride;
-    const ride = { id: pend ? pend.id : newId('r'), t: Date.now(), amt: c, pay };
-    let freshEnd = null;
-    if(pend){
+    const ride = { id: pend.id, t: pend.endT, amt: c, pay };
+    if(!pend.noStart){
       ride.startT = pend.startT;
       if(pend.startPos) ride.startPos = pend.startPos;
       ride.dist = Math.round(pend.dist || 0);
-      if(pend.approx) ride.approx = true;
+      ride.gps = Math.round(pend.gps || 0); ride.route = Math.round(pend.route || 0); ride.line = Math.round(pend.line || 0);
+      if(pend.gaps && pend.gaps.length){ ride.gaps = pend.gaps; ride.gapMs = pend.gapMs; }
+      ride.approx = ride.line > 0;
       ride.rate = rideHigh(pend) ? S.settings.rateHigh : S.settings.rate;
       ride.est = estimate(pend);
-      if(pend.last && Date.now() - pend.last.t < 20000) freshEnd = { lat: pend.last.lat, lon: pend.last.lon, acc: pend.last.acc };
-      stopTracking();
+      if(pend.last && pend.endT - pend.last.t < 20000) ride.endPos = { lat: pend.last.lat, lon: pend.last.lon, acc: pend.last.acc };
     }
-    if(freshEnd) ride.endPos = freshEnd;
     S.current.ride = null;
     S.current.rides.push(ride);
     const n = S.current.rides.length;
     amt.value = eurN(DEFAULT_FARE); setPay('cash'); amt.blur();
     commit();
-    if(!freshEnd) getPos().then(p => attachPos(ride.id, 'endPos', p));
+    if(!ride.endPos) getPos().then(p => attachPos(ride.id, 'endPos', p));
+    retryRoutes();
     const mt=$('mTotal'); mt.classList.remove('bump'); void mt.offsetWidth; mt.classList.add('bump');
-    toast('Jazda č. '+n+' · '+eur(c)+(ride.pay==='card' ? ' kartou' : '')+' pridaná', () => {
+    toast('Jazda č. '+n+' · '+eur(c)+(ride.pay==='card' ? ' kartou' : '')+' uložená', () => {
       S.current.rides = S.current.rides.filter(x=>x.id!==ride.id);
-      if(pend){ S.current.ride = pend; startTracking(); }
+      S.current.ride = pend;
+      pend.amtEdited = true;                  // vráti sa presne zadaná suma, odhad ju neprepíše
+      amt.value = eurN(c); setPay(ride.pay);
       commit();
     });
   }
@@ -839,7 +981,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     return csv(rows);
   }
   function ridesCsv(){
-    const rows = [['Dátum','Začiatok zmeny','EČV','Č. jazdy','Začiatok jazdy','Koniec jazdy','Trvanie min','Hotovosť €','Karta* €','Platba','Štart šírka','Štart dĺžka','Cieľ šírka','Cieľ dĺžka','Vzdušne km','Mapa štart','Mapa cieľ','Prejdené km (GPS)','km čiastočne odhadom','Sadzba €/km','Odhad €']];
+    const rows = [['Dátum','Začiatok zmeny','EČV','Č. jazdy','Začiatok jazdy','Koniec jazdy','Trvanie min','Hotovosť €','Karta* €','Platba','Štart šírka','Štart dĺžka','Cieľ šírka','Cieľ dĺžka','Vzdušne km','Mapa štart','Mapa cieľ','Prejdené km','z toho dopočítané po cestách km','km čiastočne priamou čiarou','Sadzba €/km','Odhad €']];
     S.history.slice().reverse().forEach(sh => sh.rides.forEach((r,i) => {
       const a = r.startPos, b = r.endPos, dk = distKm(a, b);
       rows.push([dDate(r.t), dDate(sh.startedAt)+' '+hm(sh.startedAt), sh.ecv||'', i+1,
@@ -847,10 +989,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         r.pay==='card' ? '' : dnum(r.amt), r.pay==='card' ? dnum(r.amt) : '', r.pay==='card' ? 'Karta*' : 'Hotovosť',
         a ? dcomma(a.lat, 6) : '', a ? dcomma(a.lon, 6) : '', b ? dcomma(b.lat, 6) : '', b ? dcomma(b.lon, 6) : '',
         dcomma(dk, 2), gmap(a), gmap(b),
-        r.dist != null ? dcomma(r.dist / 1000, 2) : '', r.dist != null ? (r.approx ? 'áno' : 'nie') : '',
+        r.dist != null ? dcomma(r.dist / 1000, 2) : '', r.dist != null ? dcomma((r.route || 0) / 1000, 2) : '', r.dist != null ? (r.approx ? 'áno' : 'nie') : '',
         r.rate != null ? dnum(r.rate) : '', r.est != null ? dnum(r.est) : '']);
     }));
-    rows.push([], ['* platba kartou: suma je na účte, nie v kase'], ['Vzdušne km = priama vzdialenosť medzi GPS štartu a cieľa, nie trasa'], ['Prejdené km (GPS) = súčet trasy počas jazdy; pri výpadku GPS doplnené priamou čiarou (km čiastočne odhadom = áno)']);
+    rows.push([], ['* platba kartou: suma je na účte, nie v kase'], ['Vzdušne km = priama vzdialenosť medzi GPS štartu a cieľa, nie trasa'], ['Prejdené km = trasa z GPS počas jazdy; úseky bez GPS (napr. Waze na obrazovke) dopočítané po cestách, bez internetu dočasne priamou čiarou']);
     return csv(rows);
   }
   // iPhone: ponuka Zdieľať (AirDrop, Uložiť do Súborov). Inde: bežné stiahnutie súboru.
@@ -947,7 +1089,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   // ---------- štart ----------
   setInterval(() => { if(S.current && view === 'main') $('mFoot').textContent = footText(S.current); }, 30000);
   render();
-  if(S.current && S.current.ride) startTracking();   // jazda pokračuje po znovuotvorení apky
+  startTracking();   // rozbehnutá jazda pokračuje po znovuotvorení apky
+  retryRoutes();     // nedopočítané úseky trasy sa skúsia znova
   if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>

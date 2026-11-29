@@ -147,7 +147,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 #sumTime{font-size:13px;color:var(--muted)}
 .sumkm{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sumkm>label{margin:0;color:var(--fg);font-size:15px;font-weight:500}
-.kmf{display:flex;align-items:center;gap:4px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:10px;padding:0 10px;width:124px;flex:none}
+.kmgrp{display:flex;align-items:center;gap:6px;min-width:0}
+.kmstep{width:40px;height:40px;min-height:40px;font-size:22px;padding:0;flex:none;user-select:none;-webkit-user-select:none}
+.kmf{display:flex;align-items:center;gap:4px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:10px;padding:0 8px;width:96px;flex:none}
 .kmf.manual{border-color:var(--accent)}
 .kmf:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
 .kmf input{width:100%;min-width:0;border:0;background:transparent;color:var(--fg);font:700 20px/1 var(--f-body);padding:8px 0;text-align:right;outline:none;font-variant-numeric:tabular-nums}
@@ -331,7 +333,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <section class="stack" id="sumView" hidden>
       <div class="sumhead"><h2 id="sumTitle">Súhrn jazdy</h2><div id="sumTime" class="num"></div></div>
       <div class="panel" id="sumCard">
-        <div class="sumkm"><label for="sumKm">Prejdené</label><div class="kmf" id="sumKmBox"><input id="sumKm" inputmode="decimal" autocomplete="off" placeholder="–"><span>km</span></div></div>
+        <div class="sumkm"><label for="sumKm">Prejdené</label>
+          <div class="kmgrp">
+            <button type="button" class="step kmstep" id="kmMinus" aria-label="Znížiť o 0,1 km">−</button>
+            <div class="kmf" id="sumKmBox"><input id="sumKm" inputmode="decimal" autocomplete="off" placeholder="–"><span>km</span></div>
+            <button type="button" class="step kmstep" id="kmPlus" aria-label="Zvýšiť o 0,1 km">+</button>
+          </div>
+        </div>
         <div class="sumnote"><span id="sumKmNote"></span><button type="button" class="linkbtn" id="sumKmReset" hidden>Vrátiť GPS</button></div>
         <div class="sumrate">
           <div class="seg" role="group" aria-label="Sadzba za km"><button type="button" id="sumBase">1,00 €</button><button type="button" id="sumHigh">1,20 €</button></div>
@@ -390,10 +398,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v zmene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 18</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 19</p>
 <script>
 (function(){
-  function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 18): '+m; b.hidden=false; }
+  function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
   window.addEventListener('error', e => showErr((e.message||'neznáma chyba') + (e.lineno ? ' · riadok '+e.lineno : '')));
   window.addEventListener('unhandledrejection', e => { const r=e.reason; if(r && r.name==='AbortError') return; showErr(String(r && r.message || r)); });
 })();
@@ -811,7 +819,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       if(r.route) parts.push('po cestách ' + fmtKm(r.route / 1000));
       if(r.line > 0) parts.push('priamou čiarou ' + fmtKm(r.line / 1000));
       note.append(document.createTextNode(parts.join(' · ')));
-      if(r.kmManual != null){ note.append(document.createTextNode(' · ')); note.append(el('span', 'man', 'upravené ručne')); }
+      if(r.kmManual != null){
+        const diff = Math.round((r.kmManual - round1(gpsKm(r))) * 10) / 10;
+        note.append(document.createTextNode(' · '));
+        note.append(el('span', 'man', (diff >= 0 ? '+' : '−') + fmtKmNum(Math.abs(diff)) + ' km ručne'));
+      }
     }
     if(kmBad){ note.textContent = ''; note.append(el('span', 'bad', 'Zadajte km ako číslo, napríklad 5,1.')); }
     $('sumKmReset').hidden = r.noStart || r.kmManual == null;
@@ -856,6 +868,29 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       r.kmManual = (!r.noStart && Math.abs(v - Math.round(gpsKm(r) * 10) / 10) < 0.05) ? null : v;
     }
     writeLocal(); renderSummary(r, false);
+  }
+  const round1 = x => Math.round(x * 10) / 10;
+  // Tlačidlá − / + menia km po 0,1; výsledok rovnaký ako GPS sa nepovažuje za ručnú úpravu.
+  function stepKm(d){
+    const r = S.current && S.current.ride; if(!r || !r.endT) return;
+    const base = r.kmManual != null ? r.kmManual : (r.noStart ? 0 : round1(gpsKm(r)));
+    const v = Math.max(0, round1(base + d));
+    kmBad = false;
+    r.kmManual = (!r.noStart && Math.abs(v - round1(gpsKm(r))) < 0.05) ? null : v;
+    if(r.noStart && v === 0) r.kmManual = null;
+    if(document.activeElement === $('sumKm')) $('sumKm').blur();
+    writeLocal(); renderSummary(r, false);
+  }
+  // Podržanie tlačidla mení km opakovane.
+  function holdRepeat(btn, fn){
+    let t1 = null, t2 = null;
+    const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; };
+    const start = e => { e.preventDefault(); stop(); fn(); t1 = setTimeout(() => { t2 = setInterval(fn, 110); }, 450); };
+    btn.addEventListener('touchstart', start, { passive: false });
+    btn.addEventListener('mousedown', start);
+    ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(ev => btn.addEventListener(ev, stop));
+    btn.addEventListener('click', e => e.preventDefault());
+    btn.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fn(); } });
   }
   function resetKm(){ const r = S.current && S.current.ride; if(!r) return; r.kmManual = null; kmBad = false; $('sumKm').blur(); writeLocal(); renderSummary(r, false); }
   function setSumRate(mode){ const r = S.current && S.current.ride; if(!r) return; r.rateManual = mode; writeLocal(); renderSummary(r, false); }
@@ -947,6 +982,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   $('sumKm').addEventListener('blur', () => { const r = S.current && S.current.ride; if(r && r.endT && !kmBad) renderSummary(r, false); });
   $('sumKm').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('sumKm').blur(); } });
   onTap($('sumKmReset'), resetKm);
+  holdRepeat($('kmMinus'), () => stepKm(-0.1));
+  holdRepeat($('kmPlus'), () => stepKm(0.1));
   onTap($('sumBase'), () => setSumRate('base'));
   onTap($('sumHigh'), () => setSumRate('high'));
   $('meter').addEventListener('click', () => {

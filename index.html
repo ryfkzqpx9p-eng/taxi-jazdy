@@ -16,6 +16,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<script>
+/* farebný režim hneď pri načítaní, aby stránka nezablikla inou farbou */
+try{ var ts = (JSON.parse(localStorage.getItem('taxi-jazdy-v1')) || {}).settings; if(ts && ts.theme && ts.theme !== 'auto') document.documentElement.setAttribute('data-theme', ts.theme); }catch(e){}
+</script>
 <style>
 /* Layout: one-column driver console — taxameter panel on top, ride entry under the thumb, ride log below. Night-first. */
 :root{
@@ -29,7 +33,7 @@
   color-scheme:dark;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+@media (prefers-color-scheme: light){ :root:not([data-theme]){
   --bg:#f3f3ef; --surface:#ffffff; --surface-2:#ecebe5; --line:#dcdad2;
   --fg:#16161a; --muted:#66666d; --accent:#f5b800; --accent-fg:#8a6300; --accent-ink:#1b1500;
   --good:#1d8a4f; --bad:#c43626; --check-a:#16161a; --check-b:#f5b800; color-scheme:light } }
@@ -37,6 +41,29 @@
   --bg:#f3f3ef; --surface:#ffffff; --surface-2:#ecebe5; --line:#dcdad2;
   --fg:#16161a; --muted:#66666d; --accent:#f5b800; --accent-fg:#8a6300; --accent-ink:#1b1500;
   --good:#1d8a4f; --bad:#c43626; --check-a:#16161a; --check-b:#f5b800; color-scheme:light }
+/* Nočný: čierna a tlmená červeno-oranžová, nič neoslňuje */
+:root[data-theme="night"]{
+  --bg:#000; --surface:#0b0504; --surface-2:#160a07; --line:#2a120d;
+  --fg:#e09a84; --muted:#8a5040; --accent:#c9532e; --accent-fg:#e2603a; --accent-ink:#000;
+  --good:#b98a4a; --bad:#d0503c; --check-a:#c9532e; --check-b:#000;
+  --rp-bg:#000; --rp-fg:#e09a84; --rp-muted:#9a5a4a; --rp-line:#2a120d; --warn:#d0503c; --gap:#b98a4a; --knob:#e09a84; color-scheme:dark }
+:root[data-theme="night"] .bigstart,:root[data-theme="night"] .btn-primary{background:#2a0c05;color:#ff8a5c;border:2px solid #b8441f}
+:root[data-theme="night"] .arrpop{background:#2a0c05;color:#ff8a5c;border:2px solid #b8441f}
+:root[data-theme="night"] .arrpop .b button{background:#b8441f;color:#000}
+:root[data-theme="night"] .arrpop .b button+button{background:transparent;color:#ff8a5c;border-color:#b8441f}
+:root[data-theme="night"] .leaflet-tile-pane{filter:brightness(.55) sepia(.4)}
+/* Pastelový: tmavá slivkovo-sivá, levanduľa, broskyňa, šalvia */
+:root[data-theme="pastel"]{
+  --bg:#221f29; --surface:#2d2936; --surface-2:#362f45; --line:#403a4d;
+  --fg:#ece6f3; --muted:#a49cb5; --accent:#f4bda6; --accent-fg:#cdb8f2; --accent-ink:#4a2416;
+  --good:#a9dcbc; --bad:#f0948a; --check-a:#f4bda6; --check-b:#221f29;
+  --rp-bg:#1b1922; --rp-fg:#ece6f3; --rp-muted:#a49cb5; --rp-line:#403a4d; color-scheme:dark }
+/* Modrý: tmavomodrá a tyrkysová */
+:root[data-theme="blue"]{
+  --bg:#0c1a28; --surface:#132639; --surface-2:#1a3047; --line:#24405d;
+  --fg:#e4eef8; --muted:#8aa4bf; --accent:#35d0e0; --accent-fg:#35d0e0; --accent-ink:#03262b;
+  --good:#62d68e; --bad:#ff7a6b; --check-a:#35d0e0; --check-b:#0c1a28;
+  --rp-bg:#081420; --rp-fg:#e4eef8; --rp-muted:#8aa4bf; --rp-line:#24405d; color-scheme:dark }
 html{background:var(--bg)}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -196,7 +223,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .rp-top{display:flex;justify-content:space-between;align-items:center}
 .rp-lbl{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:600}
 .rp-cancel{background:none;color:var(--rp-muted);font-size:13px;padding:4px 0 4px 10px;font-weight:600}
-.rp-cancel.warn{color:#ff6d5e}
+.rp-cancel.warn{color:var(--warn,#ff6d5e)}
 .rp-main{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-display);font-weight:700;font-variant-numeric:tabular-nums}
 .rp-time{font-size:34px;line-height:1}
 .rp-km{font-size:28px;line-height:1;color:var(--accent)}
@@ -215,7 +242,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .rp-estv{display:flex;flex-direction:column;margin-right:auto;line-height:1;gap:2px}
 .rp-estv span{font-size:11px;color:var(--rp-muted)}
 .rp-estv b{font-size:26px;margin:0}
-.rp-gap{font-size:11px;color:#97c459}
+.rp-gap{font-size:11px;color:var(--gap,#97c459)}
 .rp-waze{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:1.5px solid var(--rp-line);border-radius:10px;color:var(--rp-fg);font-weight:600;font-size:14px;text-decoration:none}
 #sumTitle{font-size:20px;color:var(--fg);text-transform:none;letter-spacing:0;font-weight:700;white-space:nowrap}
 .sumhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
@@ -296,8 +323,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .standrow .acts{display:flex;gap:4px;flex:none}
 .standrow .acts button{border:1px solid var(--line);border-radius:9px;min-height:32px;padding:0 9px;font-size:13px;font-weight:600;background:var(--surface-2)}
 .standrow small{color:var(--muted);font-size:12px}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 4px}
+.themes button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--fg);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 2px}
+.themes button i{width:14px;height:14px;border-radius:50%;display:block}
+.themes button[aria-pressed="true"]{border:2px solid var(--accent);color:var(--accent-fg)}
 .switch{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--knob,#fff);transition:left .15s}
 .switch[aria-checked="true"]{background:var(--good)}
 .switch[aria-checked="true"]::after{left:23px}
 
@@ -407,7 +438,18 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <p class="hint" style="margin:0">Pridávajú sa samé z GPS: miesto, kde aspoň 3-krát začala jazda alebo cesta po zákazníka. Použijú sa pri jazde bez štartu.</p>
     </div>
     <div class="panel">
-      <h2>Zobrazenie</h2>
+      <h2>Vzhľad</h2>
+      <div class="themes" id="themeSet" role="group" aria-label="Farebný režim">
+        <button type="button" data-th="auto"><i style="background:linear-gradient(90deg,#f3f3ef 50%,#111214 50%)"></i>Automaticky</button>
+        <button type="button" data-th="dark"><i style="background:#ffc61a;box-shadow:0 0 0 3px #111214"></i>Tmavý</button>
+        <button type="button" data-th="light"><i style="background:#f5b800;box-shadow:0 0 0 3px #f3f3ef"></i>Svetlý</button>
+        <button type="button" data-th="night"><i style="background:#c9532e;box-shadow:0 0 0 3px #000"></i>Nočný</button>
+        <button type="button" data-th="pastel"><i style="background:#f4bda6;box-shadow:0 0 0 3px #2d2936"></i>Pastelový</button>
+        <button type="button" data-th="blue"><i style="background:#35d0e0;box-shadow:0 0 0 3px #132639"></i>Modrý</button>
+      </div>
+      <div class="setrow"><span id="sNightLbl">Nočný režim sám po západe slnka</span><button type="button" class="switch" id="sNight" role="switch" aria-labelledby="sNightLbl"></button></div>
+      <div class="hint" id="sNightInfo" style="margin:0 0 6px"></div>
+      <h2 style="margin-top:8px">Zobrazenie</h2>
       <div class="setrow"><span id="sHideLbl">Po otvorení apky skryť tržbu</span><button type="button" class="switch" id="sHide" role="switch" aria-labelledby="sHideLbl"></button></div>
     </div>
     <div class="err" id="setErr" hidden style="margin:0"></div>
@@ -629,7 +671,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 27</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 28</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -2033,6 +2075,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('setErr').hidden = true;
     fillArrSettings();
     fillStands();
+    fillTheme();
   }
   function saveSettings(){ S.updatedAt = Date.now(); writeLocal(); }
   SET_FIELDS.forEach(f => $(f.id).addEventListener('change', () => {
@@ -2197,6 +2240,41 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   $('arrLeadM').onclick = () => { S.settings.arrLead = Math.max(5, arrLead() - 5); saveSettings(); fillArrSettings(); };
   $('arrLeadP').onclick = () => { S.settings.arrLead = Math.min(30, arrLead() + 5); saveSettings(); fillArrSettings(); };
   $('sBeep').onclick = () => { S.settings.arrBeep = S.settings.arrBeep === false; saveSettings(); fillArrSettings(); if(S.settings.arrBeep) beep(); };
+
+  // ---------- farebný režim ----------
+  // Automaticky = svetlý alebo tmavý podľa iPhonu. „Po západe slnka“ prepne na Nočný od západu do východu slnka v Dolnom Kubíne.
+  function sunTimes(d, lat, lon){
+    const r = Math.PI / 180, j0 = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12) / 86400000 + 2440587.5;
+    const n = Math.round(j0 - 2451545 + 0.0008), js = n - lon / 360;
+    const M = (357.5291 + 0.98560028 * js) % 360, C = 1.9148 * Math.sin(M * r) + 0.02 * Math.sin(2 * M * r) + 0.0003 * Math.sin(3 * M * r);
+    const L = (M + C + 180 + 102.9372) % 360, jt = 2451545 + js + 0.0053 * Math.sin(M * r) - 0.0069 * Math.sin(2 * L * r);
+    const sd = Math.sin(L * r) * Math.sin(23.4397 * r), cd = Math.cos(Math.asin(sd));
+    const w = Math.acos((Math.sin(-0.833 * r) - Math.sin(lat * r) * sd) / (Math.cos(lat * r) * cd)) / r;
+    const ms = j => (j - 2440587.5) * 86400000;
+    return { rise: ms(jt - w / 360), set: ms(jt + w / 360) };
+  }
+  function themeNow(){
+    const s = S.settings;
+    if(s.autoNight){ const now = Date.now(), t = sunTimes(new Date(), DK.lat, DK.lon); if(now < t.rise || now > t.set) return 'night'; }
+    return s.theme || 'auto';
+  }
+  function applyTheme(){
+    const th = themeNow(), root = document.documentElement;
+    if(th === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', th);
+    const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { if(!m.dataset.orig) m.dataset.orig = m.content; m.content = th === 'auto' ? m.dataset.orig : bg; });
+  }
+  function fillTheme(){
+    const cur = S.settings.theme || 'auto';
+    document.querySelectorAll('[data-th]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.th === cur)));
+    $('sNight').setAttribute('aria-checked', String(!!S.settings.autoNight));
+    const t = sunTimes(new Date(), DK.lat, DK.lon);
+    $('sNightInfo').textContent = S.settings.autoNight ? 'Dnes Nočný od ' + hm(t.set) + ', ráno sa vráti o ' + hm(sunTimes(new Date(Date.now() + 86400000), DK.lat, DK.lon).rise) + '.' : 'Dnes zapadá slnko o ' + hm(t.set) + '.';
+  }
+  document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.settings.theme = b.dataset.th; saveSettings(); applyTheme(); fillTheme(); });
+  $('sNight').onclick = () => { S.settings.autoNight = !S.settings.autoNight; saveSettings(); applyTheme(); fillTheme(); };
+  applyTheme();
+  setInterval(applyTheme, 60000);
 
   // ---------- toast ----------
   let tTimer=null, undoFn=null;

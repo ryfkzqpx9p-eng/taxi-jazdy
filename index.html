@@ -332,6 +332,62 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .switch[aria-checked="true"]{background:var(--good)}
 .switch[aria-checked="true"]::after{left:23px}
 
+/* Ďalšia jazda */
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.row2 .btn{min-height:44px;font-size:15px;padding:0 4px}
+#shiftView.nxopen>:not(#nxView),#shiftView.plopen>:not(#plView){display:none!important}
+#nxView,#plView{padding:10px 12px;gap:7px}
+.nxraw input{font-size:16px;padding:9px 0}
+.nxl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px;align-items:start}
+.nxl>span{font-size:13px;color:var(--muted);padding-top:7px}
+.nxchips,.plchips{display:flex;flex-wrap:wrap;gap:4px}
+.nxchips button,.plchips button{min-height:31px;padding:0 7px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.nxchips button.on,.plchips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nxchips button.more{background:none;color:var(--accent-fg)}
+#nxWhenChips{flex-wrap:nowrap}
+#nxWhenChips button{flex:1 1 auto;padding:0 4px;min-width:0}
+.plchips{gap:5px;margin-bottom:8px}
+.plchips button{min-height:36px;padding:0 10px;font-size:15px}
+.nxtime{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:4px;align-items:center}
+.nxtime .step{min-height:34px;font-size:22px;border-radius:10px}
+.nxt{min-height:34px;border-radius:10px;background:none;font-family:var(--f-display);font-size:26px;font-weight:700;color:var(--accent-fg);font-variant-numeric:tabular-nums}
+.nxpair{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px}
+.nxpair .field input{font-size:16px;padding:8px 0}
+.nxinfo{font-size:13px;line-height:1.3;min-height:17px}
+.nxinfo b{color:var(--accent-fg)}
+.nxinfo small{display:block;color:var(--muted);font-size:12px}
+#nxView .sumrow .btn{min-height:48px;font-size:16px}
+#nxView .sumrow .btn-primary{flex:1.5}
+.nxcard{padding:10px 12px;display:flex;flex-direction:column;gap:3px;border:1px solid var(--accent)}
+.nxcard.soon{border-width:2px;background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.nxc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nxc-h b{font-family:var(--f-display);font-size:28px;color:var(--accent-fg);line-height:1;font-variant-numeric:tabular-nums}
+.nxc-h span{font-size:13px;color:var(--muted);white-space:nowrap}
+.nxcard.soon .nxc-h span{color:var(--accent-fg);font-weight:700}
+.nxc-r{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.nxc-s{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.nxcard .btn-primary{min-height:46px;font-size:17px;margin-top:5px}
+.nxc-b{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-top:3px}
+.nxc-b>*{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--fg);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 2px;white-space:nowrap}
+.nxmore{border-top:1px solid var(--line);margin-top:6px}
+.nxmore button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:7px 0;background:none;color:var(--fg);font-size:14px;text-align:left;border-bottom:1px solid var(--line)}
+.nxmore button:last-child{border-bottom:0}
+.nxmore button span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxrow{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--fg);border-radius:12px;padding:5px 10px;text-align:left}
+.nxrow>span{display:flex;flex-direction:column;min-width:0;flex:1}
+.nxrow .k{font-size:12px;font-weight:700;color:var(--accent-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxrow .v{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxrow b{font-size:22px;color:var(--accent-fg)}
+.nxrow.soon{background:var(--accent);color:var(--accent-ink)}
+.nxrow.soon .k,.nxrow.soon b{color:var(--accent-ink)}
+.rp-dest{display:flex;align-items:center;gap:6px;min-height:32px;border:1.5px dashed var(--rp-line);border-radius:10px;background:none;color:var(--rp-fg);font-size:13px;padding:0 10px;text-align:left;min-width:0}
+.rp-dest.set{border-style:solid}
+.rp-dest .k{color:var(--accent);font-weight:700;flex:none}
+.rp-dest .v{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rp-muted)}
+.rp-dest.set .v{color:var(--rp-fg)}
+.rp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.rp-next{min-height:38px;border:1.5px solid var(--rp-line);border-radius:10px;background:none;color:var(--rp-fg);font-weight:600;font-size:14px;padding:0 10px;white-space:nowrap}
+
 /* Ride list */
 .list{display:flex;flex-direction:column}
 .ride{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line);background:none;text-align:left;width:100%;font-size:16px}
@@ -518,6 +574,30 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div id="arrPopT"></div>
       <div class="b"><button type="button" id="arrOk">OK</button><button type="button" id="arrMute">Tento spoj nesledovať</button></div>
     </div>
+    <!-- ĎALŠIA JAZDA: objednávka z taxi mobilu (hlasom cez diktovanie alebo ťuknutím) -->
+    <section class="panel stack" id="nxView" hidden>
+      <div class="pkhead"><span id="nxTitle">Ďalšia jazda</span><button type="button" class="linkbtn" id="nxClose">Zrušiť ✕</button></div>
+      <div class="field nxraw"><input id="nxRaw" autocomplete="off" enterkeyhint="done" placeholder="🎤 Kaufland o pol tretej do nemocnice" aria-label="Objednávka – napíš alebo nadiktuj"></div>
+      <div class="nxl"><span>Odkiaľ</span><div class="nxchips" id="nxFrom"></div></div>
+      <div class="nxl"><span>Kedy</span><div class="nxchips" id="nxWhenChips"></div></div>
+      <div class="nxtime"><span></span><button type="button" class="step" id="nxTm" aria-label="O 5 minút skôr">−</button><button type="button" class="nxt" id="nxTime" aria-label="Zadať presný čas">hneď</button><button type="button" class="step" id="nxTp" aria-label="O 5 minút neskôr">+</button></div>
+      <div class="nxl"><span>Kam</span><div class="nxchips" id="nxTo"></div></div>
+      <div class="nxpair"><div class="field"><input id="nxWho" autocomplete="off" maxlength="60" placeholder="osoba (nepovinné)" aria-label="Osoba"></div><div class="field"><input id="nxTel" autocomplete="off" inputmode="tel" maxlength="20" placeholder="tel." aria-label="Telefón zákazníka"></div></div>
+      <div class="nxinfo" id="nxInfo"></div>
+      <div class="err" id="nxErr" hidden></div>
+      <div class="sumrow"><button type="button" class="btn btn-primary" id="nxSave">Uložiť</button><button type="button" class="btn btn-ghost" id="nxGo">Ísť hneď</button></div>
+      <button type="button" class="btn btn-danger" id="nxDel" hidden>Zmazať túto jazdu</button>
+    </section>
+    <!-- VÝBER MIESTA: časté miesta, časti mesta, obce, adresa -->
+    <section class="panel stack" id="plView" hidden>
+      <div class="pkhead"><span id="plTitle">Odkiaľ</span><button type="button" class="linkbtn" id="plClose">Späť ✕</button></div>
+      <div class="pkq"><div class="field"><input id="plQ" autocomplete="off" enterkeyhint="search" placeholder="adresa, napr. Radlinského 12" aria-label="Hľadať adresu"></div><button type="button" class="btn btn-ghost" id="plGo">Hľadať</button></div>
+      <div class="hint" id="plNote" hidden style="margin:0"></div>
+      <div class="pklist" id="plRes" hidden></div>
+      <div id="plGroups"></div>
+      <button type="button" class="btn btn-ghost" id="plNone" hidden>Bez cieľa</button>
+    </section>
+    <div class="panel nxcard" id="nxCard" hidden></div>
     <div class="meter" id="meter" aria-live="polite">
       <div class="meter-head"><span class="meter-label">Tržba smeny<span class="when" id="mWhen"></span></span></div>
       <div class="meter-row">
@@ -552,12 +632,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         <div class="rp-seg" role="group" aria-label="Sadzba za km"><button type="button" id="rpBase">1,00 €</button><button type="button" id="rpHigh">1,20 €</button></div>
       </div>
       <div class="rp-seg rp-src" role="group" aria-label="Nástup klienta"><button type="button" data-src="street">Ulica</button><button type="button" data-src="phone">Telefón</button><button type="button" data-src="driver">Od vodiča</button></div>
-      <a class="rp-waze" id="rpWaze" href="https://waze.com/ul" target="_blank" rel="noopener">Navigovať vo Waze</a>
+      <button type="button" class="rp-dest" id="rpDest" hidden><span class="k" id="rpDestK">+ Cieľ</span><span class="v" id="rpDestV"></span></button>
+      <div class="rp-row"><a class="rp-waze" id="rpWaze" href="https://waze.com/ul" target="_blank" rel="noopener">Navigovať vo Waze</a><button type="button" class="rp-next" id="rpNextAdd">+ Ďalšia</button></div>
     </div>
+    <button type="button" class="nxrow" id="nxRow" hidden><span><span class="k" id="nxRowK"></span><span class="v" id="nxRowV"></span></span><b aria-hidden="true">›</b></button>
     <button type="button" class="bigstart" id="rideEnd" hidden><span id="rideEndT">Koniec jazdy</span><small id="rideEndS">zastaví meranie a ukáže súhrn</small></button>
     <button type="button" class="btn btn-ghost noshow" id="noShowBtn" hidden>Zákazník nečakal</button>
     <div class="row3" id="extraBtns"><button type="button" class="btn btn-ghost" id="approachBtn">Po zákazníka</button><button type="button" class="btn btn-ghost" id="missBtn">Ušlá jazda</button><button type="button" class="btn btn-ghost" id="pauseBtn">Pauza</button></div>
-    <button type="button" class="btn btn-ghost" id="noStartBtn">Jazda bez štartu</button>
+    <div class="row2" id="nsRow"><button type="button" class="btn btn-ghost" id="noStartBtn">Jazda bez štartu</button><button type="button" class="btn btn-ghost" id="nxAddBtn">+ Ďalšia jazda</button></div>
     <div class="panel pausepanel" id="pauseView" hidden><div class="lbl">Pauza</div><div class="ptime" id="pauseTime">00:00</div><div class="hint">čas smeny a odhad km stoja</div><button type="button" class="bigstart" id="pauseEnd">Pokračovať v práci</button></div>
     <div class="panel stack" id="missView" hidden>
       <h2 id="missTitle">Ušlá jazda</h2>
@@ -666,12 +748,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div class="hint" id="wxHint" hidden>Dážď, Sneh a Mráz sú predvyplnené podľa počasia pri jazdách.</div>
       <div class="err" id="kmEndErr" hidden></div>
     </div>
+    <div id="endNext" hidden>
+      <div class="mlbl" id="endNextT">Čakajúce ďalšie jazdy</div>
+      <div class="seg" role="group" aria-label="Čo s čakajúcimi jazdami"><button type="button" data-enx="miss" aria-pressed="true">Zapísať ako ušlé</button><button type="button" data-enx="del" aria-pressed="false">Zmazať</button></div>
+    </div>
     <dl class="sum" id="endSum"></dl>
     <button class="btn btn-primary" type="button" id="endSave">Uložiť a ukončiť</button>
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 28</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 29</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -964,6 +1050,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   }
 
   function renderShift(cur){
+    settleAfter(); renderOverlays();
     const t = totals(cur);
     const mt = $('mTotal'); mt.textContent = eurN(t.total); const sm=document.createElement('small'); sm.textContent='€'; mt.append(sm);
     $('mCash').textContent = eur(t.drawer);
@@ -1000,7 +1087,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       const b = document.createElement('button'); b.type='button'; b.className='ride'; b.setAttribute('aria-expanded', openRide===r.id);
       const meta = el('span','meta', (r.startT ? hm(r.startT)+'–' : '') + hm(r.t) + (kmUsed(r) != null ? ' · ' + fmtKm(kmUsed(r)) + (r.kmManual != null ? '*' : '') : ''));
       meta.append(el('span','tag'+(r.pay==='card'?' card':''), r.pay==='card'?'Karta':'Hotov.'));
-      if(r.src === 'phone' || r.src === 'driver') meta.append(el('span','tag src', r.src === 'phone' ? 'telefón' : 'od vodiča'));
+      if(r.src === 'phone' || r.src === 'driver') meta.append(el('span','tag src', r.pre ? 'vopred' : r.src === 'phone' ? 'telefón' : 'od vodiča'));
       if(r.tip) meta.append(el('span','tag tip', '+' + eurN(r.tip)));
       if(r.startPos || r.endPos) meta.append(el('span','tag gps','GPS'));
       b.append(el('span','no','č. '+n), meta, el('span','amt', eur(r.amt)));
@@ -1025,6 +1112,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     });
     renderRidePanel();
     updateAddBtn();
+    renderNxCard(); checkAlerts();
   }
   function footText(cur){
     return (cur.ecv ? cur.ecv + ' · ' : '') + 'od ' + hm(cur.startedAt) + ' (' + dur(workMs(cur)) + ') · vklad ' + eur(cur.float);
@@ -1188,6 +1276,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     const c = p.coords;
     const pt = { lat: +c.latitude.toFixed(6), lon: +c.longitude.toFixed(6), acc: Math.round(c.accuracy), t: p.timestamp || Date.now() };
     r.acc = pt.acc;
+    noteHere(pt);
     if(!r.startPos && pt.acc <= 100) r.startPos = { lat: pt.lat, lon: pt.lon, acc: pt.acc };
     if(r.approach && !r.apPos && pt.acc <= 100) r.apPos = { lat: pt.lat, lon: pt.lon };   // odkiaľ vodič vyrazil po zákazníka (stanovište)
     if(pt.acc > 50){ renderRide(); return; }                          // nepresný bod sa nezapočíta
@@ -1244,7 +1333,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('shiftView').classList.toggle('riding', mv);
     $('shiftView').classList.toggle('summary', mode === 'summary');
     $('rideBig').hidden = !idleMain;
-    $('noStartBtn').hidden = !idleMain;
+    $('nsRow').hidden = !idleMain;
     $('extraBtns').hidden = !idleMain;
     $('pauseView').hidden = !(mode === 'idle' && paused);
     if(paused) $('pauseTime').textContent = fmtClock(Date.now() - S.current.pauseStart);
@@ -1278,7 +1367,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         + (geoState === 'denied' ? ' · GPS nepovolené' : r.acc != null ? ' · GPS ' + r.acc + ' m' : ' · hľadám GPS…')
         + (r.rateManual ? ' · sadzba ručne' : '');
       const gt = gapText(r); $('rpGap').hidden = !gt; $('rpGap').textContent = gt;
+      renderDest(mode, r);
+      const wt = mode === 'approach' ? r.pre && r.pre.from : r.dest;   // Waze: k zákazníkovi alebo do cieľa
+      $('rpWaze').href = wt ? wazeUrl(wt) : 'https://waze.com/ul';
+      $('rpWaze').textContent = wt ? 'Waze → ' + wt.name : 'Navigovať vo Waze';
     }
+    renderNxRow(mode);
     if(mode === 'summary'){ $('toast').hidden = true; renderSummary(r, arm); }   // oznámenie nesmie odsunúť súhrn
   }
   function renderSummary(r, arm){
@@ -1414,6 +1508,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     r.gps = 0; r.route = 0; r.line = 0; r.dist = 0; r.gaps = []; r.gapMs = 0;
     if(r.last) r.startPos = { lat: r.last.lat, lon: r.last.lon, acc: r.last.acc }; else delete r.startPos;
     r.startT = now; delete r.approach;
+    if(r.pre && r.pre.to && !r.dest) r.dest = r.pre.to;   // cieľ z objednávky
     commit();
   }
   function noShow(){
@@ -1421,6 +1516,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     const m = { id: newId('m'), t: Date.now(), reason: 'Nečakal', src: r.src || 'phone', approachM: Math.round(r.dist || 0), approachMs: Date.now() - r.approachT };
     if(r.last) m.pos = { lat: r.last.lat, lon: r.last.lon };
     if(r.apPos) m.apPos = r.apPos;
+    if(r.pre) m.pre = true;
     (cur.missed = cur.missed || []).push(m);
     cur.ride = null; stopTracking(); commit();
     toast('Ušlá jazda zapísaná', () => { cur.missed = cur.missed.filter(x => x.id !== m.id); commit(); });
@@ -1474,7 +1570,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   }
   function cancelRide(){
     const cur = S.current; if(!cur || !cur.ride) return;
-    if(Date.now() - cancelArm < 3000){ cur.ride = null; cancelArm = 0; stopTracking(); amt.value = eurN(DEFAULT_FARE); commit(); toast('Jazda zrušená'); return; }
+    if(Date.now() - cancelArm < 3000){ if(cur.ride.approach && cur.ride.pre) (cur.next = cur.next || []).push(cur.ride.pre);   // objednávka sa vráti medzi čakajúce
+      cur.ride = null; cancelArm = 0; stopTracking(); amt.value = eurN(DEFAULT_FARE); commit(); toast('Jazda zrušená'); return; }
     cancelArm = Date.now(); renderRide(); setTimeout(renderRide, 3100);
   }
   function setRate(mode){ const r = S.current && S.current.ride; if(!r) return; r.rateManual = mode; writeLocal(); renderRide(); }
@@ -1605,6 +1702,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       box.hidden = !addrRes.length;
     }
   }
+  // Hľadanie adresy v okolí Dolného Kubína (OpenStreetMap); spoločné pre nástup aj ďalšiu jazdu.
+  async function nominatim(q){
+    const j = await fetchJson('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=sk&countrycodes=sk&viewbox=19.10,49.32,19.50,49.10&bounded=1&q=' + encodeURIComponent(q), 10000);
+    return (Array.isArray(j) ? j : []).map(x => {
+      const a = x.address || {}, st = [a.road || a.pedestrian || a.square, a.house_number].filter(Boolean).join(' ');
+      const town = a.town || a.city || a.village || a.suburb || '';
+      const nm = x.name && x.name !== (a.road || '') ? x.name : (st || String(x.display_name || '').split(',')[0]);
+      return { name: nm, sub: [nm !== st ? st : '', town].filter(Boolean).join(', '), lat: +(+x.lat).toFixed(6), lon: +(+x.lon).toFixed(6) };
+    });
+  }
   async function searchAddr(){
     const q = $('pkQ').value.trim(), note = $('pkAddrNote');
     if(q.length < 3){ note.textContent = 'Napíš aspoň 3 znaky, napríklad Radlinského 12.'; return; }
@@ -1612,13 +1719,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(addrBusy) return;
     addrBusy = true; note.textContent = 'Hľadám…'; $('pkQ').blur();
     try{
-      const j = await fetchJson('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=sk&countrycodes=sk&viewbox=19.10,49.32,19.50,49.10&bounded=1&q=' + encodeURIComponent(q), 10000);
-      addrRes = (Array.isArray(j) ? j : []).map(x => {
-        const a = x.address || {}, st = [a.road || a.pedestrian || a.square, a.house_number].filter(Boolean).join(' ');
-        const town = a.town || a.city || a.village || a.suburb || '';
-        const nm = x.name && x.name !== (a.road || '') ? x.name : (st || String(x.display_name || '').split(',')[0]);
-        return { name: nm, sub: [nm !== st ? st : '', town].filter(Boolean).join(', '), lat: +(+x.lat).toFixed(6), lon: +(+x.lon).toFixed(6) };
-      });
+      addrRes = await nominatim(q);
       note.textContent = addrRes.length ? 'Ťukni na správnu adresu.' : 'Nič som nenašiel. Skús len ulicu alebo názov miesta.';
     }catch(e){ addrRes = []; note.textContent = 'Hľadanie zlyhalo. Skús znova.'; }
     finally{ addrBusy = false; reSum(); }
@@ -1708,6 +1809,502 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       ['Pridať', () => { const nm = revName(c); const v = prompt('Názov stanovišťa', nm || ''); if(v === null) return; (S.settings.stands = stands().slice()).push({ id: newId('s'), name: (v.trim() || nm || 'Stanovište ' + (stands().length + 1)).slice(0, 40), lat: +c.lat.toFixed(6), lon: +c.lon.toFixed(6) }); saveSettings(); fillStands(); }],
       ['Nie', () => { (S.settings.standsNo = S.settings.standsNo || []).push({ lat: +c.lat.toFixed(6), lon: +c.lon.toFixed(6) }); saveSettings(); fillStands(); }],
     ]));
+  }
+
+  // ---------- ďalšia jazda: objednávka z taxi mobilu ----------
+  // Po hovore na taxi mobile sa objednávka zadá sem – nadiktuje (mikrofón na klávesnici iPhonu) alebo naťuká.
+  // Apka ju drží v zozname, pripomenie ju vopred a jedným ťuknutím spustí Po zákazníka.
+  // Miesta: g = p (časté), c (časti mesta), o (mimo mesta); re = tvary slova bez diakritiky (začiatok slova).
+  const P = (k, name, g, lat, lon, re) => ({ k, name, g, lat, lon, re });
+  const PLACES = [
+    P('stanica', 'Stanica', 'p', 49.21695, 19.29692, 'zeleznicn\\w* stanic|vlakov\\w* stanic|stanic|zeleznick'),
+    P('autobusy', 'Aut. st.', 'p', 49.21719, 19.29583, 'autobusov\\w* stanic|autobus'),
+    P('kaufland', 'Kaufland', 'p', 49.21551, 19.29958, 'kaufl'),
+    P('lidl', 'Lidl', 'p', 49.21323, 19.29833, 'lidl|lidel'),
+    P('nemocnica', 'Nemocnica', 'p', 49.21377, 19.30196, 'nemocnic|poliklinik|nemock'),
+    P('namestie', 'Námestie', 'p', 49.20769, 19.29666, 'hviezdoslavov\\w* namest|namest'),
+    P('brezovec', 'Brezovec', 'c', 49.22869, 19.28645, 'brezov'),
+    P('bysterec', 'Bysterec', 'c', 49.21119, 19.28498, 'velk\\w* bysterc|bysterc|bysterec'),
+    P('malybysterec', 'Malý Bysterec', 'c', 49.21466, 19.27082, 'mal\\w* bysterc|mal\\w* bysterec'),
+    P('knazia', 'Kňažia', 'c', 49.23388, 19.31813, 'knaz'),
+    P('banisko', 'Banisko', 'c', 49.19919, 19.30536, 'banisk'),
+    P('medzihradne', 'Medzihradné', 'c', 49.20439, 19.30892, 'medzihradn'),
+    P('zaskalie', 'Záskalie', 'c', 49.22445, 19.29671, 'zaskal'),
+    P('mokrad', 'Mokraď', 'c', 49.23099, 19.30578, 'mokrad'),
+    P('centrum', 'Centrum', 'c', 49.2093, 19.2962, 'centr'),
+    P('jasenova', 'Jasenová', 'c', 49.17610, 19.29470, 'jasenov'),
+    P('vysnykubin', 'Vyšný Kubín', 'c', 49.18260, 19.31596, 'vysn\\w* kubin|vysnokubin'),
+    P('parnica', 'Párnica', 'o', 49.19469, 19.19683, 'parnic'),
+    P('velicna', 'Veličná', 'o', 49.20505, 19.24511, 'velicn'),
+    P('poruba', 'O. Poruba', 'o', 49.19588, 19.26122, 'oravsk\\w* porub|porub'),
+    P('bziny', 'Bziny', 'o', 49.22729, 19.32263, 'bzin'),
+    P('podzamok', 'Oravský Podzámok', 'o', 49.26110, 19.35705, 'oravsk\\w* podzam|podzam'),
+    P('istebne', 'Istebné', 'o', 49.21234, 19.22232, 'istebn'),
+    P('zaskov', 'Žaškov', 'o', 49.17082, 19.21788, 'zaskov'),
+    P('ruzomberok', 'Ružomberok', 'o', 49.08157, 19.30342, 'ruzomber'),
+  ];
+  const placeOf = p => p ? { name: p.name, lat: p.lat, lon: p.lon } : null;
+  // malé písmená bez diakritiky, dĺžka textu ostane rovnaká (pozície sedia s pôvodným textom)
+  const normKeep = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9:.]/g, ' ');
+  // vlastné miesta: stanovištia (v27) a adresy, ktoré si vodič vybral pri ďalšej jazde
+  function userPlaces(){
+    return standCounts().map(x => ({ name: x.s.name, lat: x.s.lat, lon: x.s.lon, g: 's' })).concat((S.settings.places || []).map(p => ({ name: p.name, lat: p.lat, lon: p.lon, g: 'u' })));
+  }
+  function allPlaces(){
+    const out = [], seen = new Set();
+    userPlaces().concat(PLACES).forEach(p => { if(seen.has(p.name)) return; seen.add(p.name); out.push(p); });
+    return out;
+  }
+  function stemRe(name){
+    const n = normKeep(name).trim().replace(/\s+/g, ' ');
+    if(n.length < 4) return null;
+    return n.slice(0, Math.max(4, n.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  function rememberPlace(a){
+    const list = (S.settings.places || []).filter(p => p.name !== a.name);
+    list.unshift({ id: newId('p'), name: String(a.name).slice(0, 40), lat: a.lat, lon: a.lon });
+    S.settings.places = list.slice(0, 10); saveSettings();
+  }
+
+  // --- rozpoznanie diktovaného textu: čas, odkiaľ, kam, telefón, osoba ---
+  const HW = { jednej: 1, druhej: 2, tretej: 3, stvrtej: 4, piatej: 5, siestej: 6, siedmej: 7, osmej: 8, deviatej: 9, desiatej: 10, jedenastej: 11, dvanastej: 12, polnoci: 24, poludnia: 12,
+    jednu: 1, dve: 2, tri: 3, styri: 4, pat: 5, sest: 6, sedem: 7, osem: 8, devat: 9, desat: 10, jedenast: 11, dvanast: 12 };   // „štvrť na štyri“
+  const hourW = w => HW[w] || (/^\d{1,2}$/.test(w) && +w >= 1 && +w <= 24 ? +w : 0);
+  // „o druhej“ = najbližšia budúca 2:00 alebo 14:00
+  function clockAt(h, mi, now){
+    const c = [];
+    [0, 1].forEach(dd => [h, h < 12 ? h + 12 : null].forEach(hh => { if(hh == null) return; const d = new Date(now); d.setDate(d.getDate() + dd); d.setHours(hh % 24, mi, 0, 0); c.push(d.getTime()); }));
+    return c.filter(x => x >= now - 10 * 60000).sort((a, b) => a - b)[0];
+  }
+  const ceilMin = t => Math.ceil(t / 60000) * 60000;
+  function parseWhenText(t, now){
+    const tries = [
+      [/\b(hned|teraz|okamzite|ihned)\b/g, () => ({ mode: 'now' })],
+      [/\bpo\s+(tejto\s+|tej\s+|mojej\s+)?jazde\b|\bked\s+(skoncim|dojdem|dovezem)\b/g, () => ({ mode: 'after' })],
+      [/\bo\s+(\d{1,3})\s*min\w*/g, m => ({ mode: 'at', when: ceilMin(now) + m[1] * 60000 })],
+      [/\bo\s+(pol|stvrt)\s+hodin\w*/g, m => ({ mode: 'at', when: ceilMin(now) + (m[1] === 'pol' ? 30 : 15) * 60000 })],
+      [/\bo\s+hodin\w*/g, () => ({ mode: 'at', when: ceilMin(now) + 3600000 })],
+      [/\b(?:o\s+)?(\d{1,2})[:.](\d{2})\b/g, m => +m[1] <= 24 && +m[2] < 60 ? { mode: 'at', when: clockAt(+m[1], +m[2], now) } : null],
+      [/\bo\s+(\d{1,2})\s+(\d{2})\b/g, m => +m[1] <= 24 && +m[2] < 60 ? { mode: 'at', when: clockAt(+m[1], +m[2], now) } : null],
+      [/\b(?:o\s+)?(pol|stvrt\s+na|tri\s*stvrte\s+na)\s+(\w+)/g, m => { const h = hourW(m[2]); if(!h) return null; const mi = m[1] === 'pol' ? 30 : m[1].startsWith('stvrt') ? 15 : 45; return { mode: 'at', when: clockAt(h - 1 || 12, mi, now) }; }],
+      [/\bo\s+(\w+)(\s+hod\w*)?/g, m => { const h = hourW(m[1]); return h ? { mode: 'at', when: clockAt(h, 0, now) } : null; }],
+    ];
+    for(const [rx, fn] of tries){
+      rx.lastIndex = 0; let m;
+      while((m = rx.exec(t))){ const r = fn(m); if(r && (r.mode !== 'at' || r.when)) return Object.assign(r, { i: m.index, len: m[0].length }); }
+    }
+    return null;
+  }
+  const PREP_TO = ['do', 'k', 'ku'], PREP_FROM = ['z', 'zo', 'od', 'pri', 'v', 'vo', 'pred', 'spred'];
+  const STOP = new Set(['o', 'do', 'na', 'k', 'ku', 'z', 'zo', 'od', 'pri', 'v', 'vo', 'a', 'je', 'tam', 'ide', 'pojde', 'treba', 'prosim', 'pred', 'spred', 'cca', 'asi', 'tel', 'telefon', 'cislo']);
+  function parseOrder(raw, now){
+    const t = normKeep(raw), out = { from: null, to: null, when: null, tel: '', who: '' }, spans = [];
+    const cut = (a, len) => spans.push([a, a + len]);
+    const tm = /(\+?421|0)\s?9\d{2}\s?\d{3}\s?\d{3}/.exec(raw);
+    if(tm){ out.tel = tm[0].replace(/\s/g, ''); cut(tm.index, tm[0].length); }
+    const tt = tm ? t.slice(0, tm.index) + ' '.repeat(tm[0].length) + t.slice(tm.index + tm[0].length) : t;
+    const w = parseWhenText(tt, now); if(w){ out.when = w; cut(w.i, w.len); }
+    const found = [];
+    allPlaces().forEach(p => {
+      const re = p.re || stemRe(p.name); if(!re) return;
+      const rx = new RegExp('(?:^|\\s)((?:' + re.replace(/ /g, '\\s+') + ')\\w*)', 'g'); let m;
+      while((m = rx.exec(tt))) found.push({ p, i: m.index + m[0].length - m[1].length, len: m[1].length });
+    });
+    found.sort((a, b) => b.len - a.len);
+    const acc = [];
+    found.forEach(f => { if(spans.concat(acc.map(a => [a.i, a.i + a.len])).some(([a, b]) => f.i < b && a < f.i + f.len)) return; acc.push(f); });
+    acc.sort((a, b) => a.i - b.i);
+    const unk = [];
+    acc.forEach(f => {
+      cut(f.i, f.len);
+      const pm = /(\S+)\s*$/.exec(tt.slice(0, f.i)), prep = pm ? pm[1] : '';
+      if(pm && (PREP_TO.includes(prep) || PREP_FROM.includes(prep) || prep === 'na')) cut(pm.index, prep.length);
+      // „na“: na Kaufland / na stanicu = kam; na Kauflande / na stanici / na Banisku = odkiaľ
+      const base = normKeep(f.p.name).trim().split(/\s+/).pop(), word = tt.slice(f.i, f.i + f.len).trim().split(/\s+/).pop();
+      const naTo = word === base || (/u$/.test(word) && !/o$/.test(base)) || !/[iue]$/.test(word);
+      const dir = PREP_TO.includes(prep) ? 'to' : PREP_FROM.includes(prep) ? 'from' : prep === 'na' ? (naTo ? 'to' : 'from') : '';
+      if(dir === 'to' && !out.to) out.to = f.p; else if(dir === 'from' && !out.from) out.from = f.p; else unk.push(f.p);
+    });
+    unk.forEach(p => { if(!out.from) out.from = p; else if(!out.to && p !== out.from) out.to = p; });
+    const rest = raw.split('');
+    spans.forEach(([a, b]) => { for(let i = a; i < b && i < rest.length; i++) rest[i] = ' '; });
+    out.who = rest.join('').split(/[\s,;!?]+/).map(x => x.replace(/^[.:]+|[.:]+$/g, '')).filter(x => x && !STOP.has(normKeep(x).trim())).join(' ').trim();
+    return out;
+  }
+
+  // --- trasy a časy (OSRM), poloha vodiča ---
+  let hereSnap = null;   // posledná poloha; mení sa až po 300 m alebo 2 min, aby sa trasa nepočítala pri každom kroku
+  function noteHere(p){
+    if(!p || (p.acc && p.acc > 150)) return;
+    if(!hereSnap || distKm(hereSnap, p) > 0.3 || Date.now() - hereSnap.t > 120000) hereSnap = { lat: +(+p.lat).toFixed(5), lon: +(+p.lon).toFixed(5), t: Date.now() };
+  }
+  const hereFresh = () => hereSnap && Date.now() - hereSnap.t < 180000;
+  const rtCache = new Map(), rtBusy = new Set();
+  // Trasa po cestách; kým nepríde z OSRM (alebo bez internetu), odhad zo vzdušnej vzdialenosti.
+  function route(a, b){
+    const k = [a.lat, a.lon, b.lat, b.lon].map(x => (+x).toFixed(4)).join(','), c = rtCache.get(k);
+    if(c) return c;
+    const line = distKm(a, b);
+    if(!rtBusy.has(k) && navigator.onLine && line > 0.02){
+      rtBusy.add(k);
+      fetchJson('https://router.project-osrm.org/route/v1/driving/' + a.lon + ',' + a.lat + ';' + b.lon + ',' + b.lat + '?overview=false', 10000)
+        .then(j => { const r = j && j.code === 'Ok' && j.routes && j.routes[0]; if(r){ rtCache.set(k, { m: Math.max(r.distance, line * 1000), s: r.duration }); nxRefresh(); } })
+        .catch(() => {})
+        .finally(() => setTimeout(() => rtBusy.delete(k), 60000));
+    }
+    return { m: line * 1350, s: line * 1.35 / 35 * 3600 + (line > 0.02 ? 60 : 0), approx: true };
+  }
+  const legTxt = x => fmtKm(round1(x.m / 1000)) + ' · ~' + Math.max(1, Math.round(x.s / 60)) + ' min';
+  function fareFor(k){
+    const s = S.settings, rate = k > s.highFromKm ? s.rateHigh : s.rate;
+    return Math.max(s.minFare, Math.round(round1(k) * rate / s.round) * s.round);
+  }
+  const wazeUrl = p => 'https://waze.com/ul?ll=' + p.lat + ',' + p.lon + '&navigate=yes';
+  // bežná dĺžka jazdy (medián) – na odhad konca jazdy bez zadaného cieľa
+  let medMemo = null;
+  function medianRideMs(){
+    if(medMemo && Date.now() - medMemo.t < 60000) return medMemo.v;
+    const ds = [];
+    appShifts().forEach(sh => (sh.rides || []).forEach(r => { if(r.startT && !r.startEst && r.t > r.startT){ const d = r.t - r.startT; if(d > 60000 && d < 5400000) ds.push(d); } }));
+    ds.sort((a, b) => a - b);
+    medMemo = { t: Date.now(), v: ds.length >= 3 ? ds[Math.floor(ds.length / 2)] : 10 * 60000 };
+    return medMemo.v;
+  }
+  // kedy asi skončí rozbehnutá jazda (alebo cesta k zákazníkovi + jeho jazda)
+  function rideEndAt(){
+    const r = S.current && S.current.ride, now = Date.now();
+    if(!r || r.endT) return now;
+    if(r.approach){
+      const f = r.pre && r.pre.from, to = r.pre && r.pre.to;
+      const toP = f && hereSnap ? route(hereSnap, f).s * 1000 : 3 * 60000;
+      return now + toP + 60000 + (f && to ? route(f, to).s * 1000 : medianRideMs());
+    }
+    if(r.dest && hereSnap) return now + route(hereSnap, r.dest).s * 1000;
+    return now + Math.max(2 * 60000, medianRideMs() - (now - r.startT));
+  }
+  // Po jazde: koniec jazdy + vystúpenie a platba (2 min) + cesta od cieľa k zákazníkovi
+  function afterEta(it){
+    const r = S.current && S.current.ride;
+    const end = rideEndAt();
+    const at = r && !r.endT ? (r.approach ? r.pre && r.pre.to : r.dest) : null;
+    const from = at || hereSnap;
+    const tr = it.from && from ? route(from, it.from).s * 1000 : 5 * 60000;
+    return ceilMin(end + (r && !r.endT ? 2 * 60000 : 0) + tr);
+  }
+  const nxAt = it => it.after ? afterEta(it) : it.when;
+  const hmD = t => (new Date(t).toDateString() !== new Date().toDateString() ? 'zajtra ' : '') + hm(t);   // čas na zajtra sa označí
+  const nextList = () => ((S.current && S.current.next) || []).slice().sort((a, b) => nxAt(a) - nxAt(b));
+  const nxRoute = it => (it.from ? it.from.name : (it.raw || it.who || 'Ďalšia jazda').slice(0, 40)) + (it.to ? ' → ' + it.to.name : '');
+  const fmtMin = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  function nxWhenTxt(it){
+    const min = Math.round((nxAt(it) - Date.now()) / 60000);
+    return min > 1 ? 'o ' + fmtMin(min) : min >= -1 ? 'teraz' : 'mešká ' + fmtMin(-min);
+  }
+  // Po skončení jazdy sa „po jazde“ zmení na pevný čas (teraz + cesta k zákazníkovi) a hneď sa ozve.
+  function settleAfter(){
+    const cur = S.current; if(!cur || !cur.next || !cur.next.length) return;
+    if(rideMode() !== 'idle') return;
+    let ch = false;
+    cur.next.forEach(it => { if(it.after){ it.after = false; it.when = ceilMin(Date.now() + (it.from && hereSnap ? route(hereSnap, it.from).s * 1000 : 0)); it.alertAt = Date.now(); it.alerted = false; ch = true; } });
+    if(ch) writeLocal();
+  }
+  // Pripomienka: pípne raz, keď príde čas upozornenia (10 min vopred, ako pri spojoch); „O 5 min“ ho posunie.
+  const isSoon = it => it.alertAt != null && Date.now() >= it.alertAt;
+  function checkAlerts(){
+    const cur = S.current; if(!cur || !cur.next) return;
+    if(rideMode() === 'summary') return;
+    let fire = false;
+    cur.next.forEach(it => { if(!it.after && it.alertAt == null) it.alertAt = it.when - arrLead() * 60000; if(isSoon(it) && !it.alerted){ it.alerted = true; fire = true; } });
+    if(fire){ beep(); writeLocal(); }
+  }
+
+  // --- obrazovka zadania ---
+  let nxDraft = null, plCtx = null, plRes = [], plBusy = false;
+  const defMode = () => moving() ? 'after' : 'now';
+  function renderOverlays(){
+    const sv = $('shiftView');
+    sv.classList.toggle('nxopen', !!nxDraft && !plCtx); sv.classList.toggle('plopen', !!plCtx);
+    $('nxView').hidden = !nxDraft || !!plCtx; $('plView').hidden = !plCtx;
+  }
+  function openNx(it){
+    if(!S.current) return;
+    missOpen = false;
+    nxDraft = it
+      ? { id: it.id, t: it.t, raw: it.raw || '', from: it.from, to: it.to, who: it.who || '', tel: it.tel || '', mode: it.after ? 'after' : 'at', when: it.when, man: { from: 1, to: 1, when: 1, who: 1, tel: 1 } }
+      : { raw: '', from: null, to: null, who: '', tel: '', mode: defMode(), when: null, man: {} };
+    if(nxDraft.mode === 'after' && !moving()){ nxDraft.mode = 'at'; nxDraft.when = ceilMin(Date.now()); }
+    $('nxErr').hidden = true; $('nxDel').textContent = 'Zmazať túto jazdu'; nxDraft.delArm = 0;
+    renderOverlays(); renderNx(); window.scrollTo(0, 0);
+    if(!hereFresh() && !moving()) getPos().then(p => { noteHere(p); nxRefresh(); });
+  }
+  function closeNx(){ nxDraft = null; plCtx = null; render(); }
+  function applyParse(){
+    const d = nxDraft; if(!d) return;
+    const p = parseOrder(d.raw, Date.now());
+    if(!d.man.from) d.from = placeOf(p.from);
+    if(!d.man.to) d.to = placeOf(p.to);
+    if(!d.man.when){ if(p.when){ d.mode = p.when.mode; d.when = p.when.when || null; if(d.mode === 'after' && !moving()) d.mode = 'now'; } else { d.mode = defMode(); d.when = null; } d.plus = null; }
+    if(!d.man.who) d.who = p.who;
+    if(!d.man.tel) d.tel = p.tel;
+  }
+  function quickPlaces(){
+    const out = [], seen = new Set();
+    const add = p => { if(p && !seen.has(p.name) && out.length < 5){ seen.add(p.name); out.push(p); } };   // 5 + Viac… = 2 riadky
+    standCounts().slice(0, 2).forEach(x => add({ name: x.s.name, lat: x.s.lat, lon: x.s.lon }));
+    (S.settings.places || []).slice(0, 2).forEach(add);
+    PLACES.filter(p => p.g === 'p').forEach(add);
+    return out;
+  }
+  function placeChips(box, sel, field){
+    box.textContent = '';
+    const list = quickPlaces();
+    if(sel && !list.some(p => p.name === sel.name)){ list.unshift(sel); list.pop(); }   // vybraté miesto vpredu, stále 2 riadky
+    list.forEach(p => {
+      const on = !!sel && p.name === sel.name, b = el('button', on ? 'on' : '', p.name); b.type = 'button';
+      onTap(b, () => pickNxPlace(field, on ? null : placeOf(p))); box.append(b);
+    });
+    const m = el('button', 'more', 'Viac…'); m.type = 'button';
+    onTap(m, () => openPlaces(field === 'from' ? 'Odkiaľ' : 'Kam', sel, p => pickNxPlace(field, p), false));
+    box.append(m);
+  }
+  function pickNxPlace(field, p){ if(!nxDraft) return; nxDraft[field] = p; nxDraft.man[field] = 1; $('nxErr').hidden = true; renderNx(); }
+  function setWhen(v){
+    const d = nxDraft; if(!d) return;
+    d.man.when = 1; d.plus = null;
+    if(v === 'after' || v === 'now') d.mode = v;
+    else { d.mode = 'at'; d.plus = v; d.when = ceilMin(Date.now()) + v * 60000; }
+    renderNx();
+  }
+  function stepWhen(dir){
+    const d = nxDraft; if(!d) return;
+    const base = d.mode === 'at' && d.when ? d.when : d.mode === 'after' ? afterEta(d) : Date.now();
+    const st = 5 * 60000;
+    let v = dir > 0 ? Math.floor(base / st) * st + st : Math.ceil(base / st) * st - st;
+    v = Math.max(ceilMin(Date.now()), v);
+    d.mode = 'at'; d.when = v; d.plus = null; d.man.when = 1; renderNx();
+  }
+  function renderNx(){
+    const d = nxDraft; if(!d) return;
+    $('nxTitle').textContent = d.id ? 'Upraviť ďalšiu jazdu' : 'Ďalšia jazda';
+    if(document.activeElement !== $('nxRaw')) $('nxRaw').value = d.raw;
+    if(document.activeElement !== $('nxWho')) $('nxWho').value = d.who || '';
+    if(document.activeElement !== $('nxTel')) $('nxTel').value = d.tel || '';
+    placeChips($('nxFrom'), d.from, 'from');
+    placeChips($('nxTo'), d.to, 'to');
+    const wc = $('nxWhenChips'); wc.textContent = '';
+    // jeden riadok; ostatné časy cez − / + po 5 min
+    const opts = moving() ? [['after', 'Po jazde'], ['now', 'Hneď'], [10, '+10'], [15, '+15'], [30, '+30']] : [['now', 'Hneď'], [5, '+5'], [10, '+10'], [15, '+15'], [20, '+20'], [30, '+30']];
+    opts.forEach(([v, lbl]) => { const b = el('button', v === d.mode || (d.mode === 'at' && d.plus === v) ? 'on' : '', lbl); b.type = 'button'; onTap(b, () => setWhen(v)); wc.append(b); });
+    const canGo = rideMode() === 'idle';
+    const goFirst = canGo && d.mode === 'now';
+    $('nxGo').hidden = !canGo;
+    $('nxGo').className = 'btn ' + (goFirst ? 'btn-primary' : 'btn-ghost');
+    $('nxSave').className = 'btn ' + (goFirst ? 'btn-ghost' : 'btn-primary');
+    $('nxGo').style.order = goFirst ? '-1' : '';
+    $('nxDel').hidden = !d.id;
+    renderNxInfo();
+  }
+  function renderNxInfo(){
+    const d = nxDraft; if(!d) return;
+    $('nxTime').textContent = d.mode === 'at' && d.when ? hmD(d.when) : d.mode === 'after' ? '~' + hm(afterEta(d)) : 'hneď';
+    $('nxSave').textContent = d.mode === 'at' && d.when ? 'Uložiť na ' + hmD(d.when) : d.mode === 'after' ? 'Uložiť · po jazde' : 'Uložiť';
+    const box = $('nxInfo'); box.textContent = '';
+    if(d.from){
+      const l = el('div', '', d.from.name + (d.to ? ' → ' + d.to.name : ''));
+      if(d.to){ const rt = route(d.from, d.to); l.append(' · ' + fmtKm(round1(rt.m / 1000)) + ' · '); l.append(el('b', '', 'odhad ' + eur(fareFor(rt.m / 1000)))); }
+      box.append(l);
+    }
+    const r = S.current && S.current.ride;
+    if(d.mode === 'after' && r && !r.endT){
+      const tr = d.from ? Math.max(1, Math.round(route((r.approach ? r.pre && r.pre.to : r.dest) || hereSnap || d.from, d.from).s / 60)) : 5;
+      box.append(el('small', '', 'koniec jazdy ~' + hm(rideEndAt()) + (r.dest || r.approach ? '' : ' (bez cieľa – odhad)') + ' · +2 min · k zákazníkovi ~' + tr + ' min'));
+    } else if(d.from && hereSnap) box.append(el('small', '', 'od teba ' + legTxt(route(hereSnap, d.from))));
+  }
+  function nxItem(){
+    const d = nxDraft, now = Date.now();
+    const it = { id: d.id || newId('n'), t: d.t || now, raw: d.raw.trim(), from: d.from, to: d.to, who: (d.who || '').trim(), tel: (d.tel || '').trim(),
+      after: d.mode === 'after', when: d.mode === 'at' && d.when ? d.when : d.mode === 'after' ? null : ceilMin(now) };
+    if(!it.after){ it.alertAt = it.when - arrLead() * 60000; it.alerted = it.alertAt <= now; }   // čerstvo zadanú jazdu netreba pípať
+    return it;
+  }
+  function nxValid(){
+    const d = nxDraft;
+    if(!d.from && !d.raw.trim() && !(d.who || '').trim()){ const e = $('nxErr'); e.textContent = 'Vyber, odkiaľ, alebo napíš objednávku.'; e.hidden = false; return false; }
+    return true;
+  }
+  function saveNx(){
+    if(!nxDraft || !nxValid()) return;
+    const cur = S.current, it = nxItem();
+    cur.next = (cur.next || []).filter(x => x.id !== it.id); cur.next.push(it);
+    const edited = !!nxDraft.id;
+    nxDraft = null; plCtx = null; commit(); window.scrollTo(0, 0);
+    toast(edited ? 'Ďalšia jazda upravená' : 'Ďalšia jazda uložená' + (it.after ? ' · po jazde' : ' · ' + hmD(it.when)));
+  }
+  function goNx(){
+    if(!nxDraft || !nxValid() || rideMode() !== 'idle') return;
+    const it = nxItem(); nxDraft = null; plCtx = null;
+    takeNext(it);
+  }
+  // Po zákazníka pre objednávku: cesta k zákazníkovi s miestom nástupu a cieľom
+  function takeNext(it){
+    const cur = S.current; if(!cur || cur.ride) return;
+    if(cur.pauseStart){ cur.pausedMs = (cur.pausedMs || 0) + Date.now() - cur.pauseStart; cur.pauseStart = null; }
+    missOpen = false;
+    cur.next = (cur.next || []).filter(x => x.id !== it.id);
+    const now = Date.now(), pre = Object.assign({}, it); delete pre.alertAt; delete pre.alerted;
+    cur.ride = { id: newId('r'), approach: true, approachT: now, startT: now, dist: 0, gps: 0, route: 0, line: 0, src: 'phone', pre };
+    commit(); startTracking(); window.scrollTo(0, 0);
+  }
+  function missNext(it){
+    const cur = S.current; if(!cur) return;
+    cur.next = (cur.next || []).filter(x => x.id !== it.id);
+    const m = { id: newId('m'), t: Date.now(), reason: 'Nestihol', src: 'phone', pre: true };
+    if(it.from) m.pos = { lat: it.from.lat, lon: it.from.lon };
+    (cur.missed = cur.missed || []).push(m);
+    commit();
+    toast('Zapísaná ako ušlá', () => { cur.missed = cur.missed.filter(x => x.id !== m.id); cur.next.push(it); commit(); });
+  }
+  function delNx(){
+    const d = nxDraft; if(!d || !d.id) return;
+    if(Date.now() - (d.delArm || 0) > 3000){ d.delArm = Date.now(); $('nxDel').textContent = 'Naozaj zmazať?'; setTimeout(() => { if(nxDraft === d) $('nxDel').textContent = 'Zmazať túto jazdu'; }, 3000); return; }
+    const cur = S.current, it = (cur.next || []).find(x => x.id === d.id);
+    cur.next = (cur.next || []).filter(x => x.id !== d.id);
+    nxDraft = null; commit();
+    if(it) toast('Ďalšia jazda zmazaná', () => { cur.next.push(it); commit(); });
+  }
+  $('nxRaw').addEventListener('input', () => { if(!nxDraft) return; nxDraft.raw = $('nxRaw').value; $('nxErr').hidden = true; applyParse(); renderNx(); });
+  $('nxRaw').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('nxRaw').blur(); } });
+  $('nxWho').addEventListener('input', () => { if(!nxDraft) return; nxDraft.who = $('nxWho').value; nxDraft.man.who = 1; $('nxErr').hidden = true; });
+  $('nxTel').addEventListener('input', () => { if(!nxDraft) return; nxDraft.tel = $('nxTel').value; nxDraft.man.tel = 1; });
+  ['nxWho', 'nxTel'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $(id).blur(); } }));
+  holdRepeat($('nxTm'), () => stepWhen(-1));
+  holdRepeat($('nxTp'), () => stepWhen(1));
+  onTap($('nxTime'), () => {
+    const d = nxDraft; if(!d) return;
+    const v = prompt('Čas vyzdvihnutia, napríklad 14:30', d.mode === 'at' && d.when ? hm(d.when) : '');
+    if(v == null) return;
+    const m = /^\s*(\d{1,2})(?:[:., ](\d{2}))?\s*$/.exec(v);
+    if(!m || +m[1] > 24 || +(m[2] || 0) > 59){ const e = $('nxErr'); e.textContent = 'Čas zadaj ako 14:30.'; e.hidden = false; return; }
+    d.mode = 'at'; d.when = clockAt(+m[1], +(m[2] || 0), Date.now()); d.plus = null; d.man.when = 1; $('nxErr').hidden = true; renderNx();
+  });
+  onTap($('nxSave'), saveNx);
+  onTap($('nxGo'), goNx);
+  onTap($('nxDel'), delNx);
+  onTap($('nxClose'), closeNx);
+  onTap($('nxAddBtn'), () => openNx(null));
+  onTap($('rpNextAdd'), () => openNx(null));
+  onTap($('nxRow'), () => { const it = nextList()[0]; if(it) openNx(it); });
+
+  // --- výber miesta (pre ďalšiu jazdu aj cieľ rozbehnutej jazdy) ---
+  function openPlaces(title, sel, cb, none){
+    plCtx = { cb, sel, none }; plRes = [];
+    $('plTitle').textContent = title; $('plQ').value = ''; $('plNote').hidden = true;
+    renderPl(); renderOverlays(); window.scrollTo(0, 0);
+  }
+  function renderPl(){
+    if(!plCtx) return;
+    const g = $('plGroups'); g.textContent = '';
+    const user = userPlaces();
+    [['Časté', user.concat(PLACES.filter(p => p.g === 'p'))], ['Časti mesta', PLACES.filter(p => p.g === 'c')], ['Mimo mesta', PLACES.filter(p => p.g === 'o')]].forEach(([lbl, list]) => {
+      const seen = new Set(); list = list.filter(p => !seen.has(p.name) && seen.add(p.name));
+      if(!list.length) return;
+      g.append(el('div', 'mlbl', lbl));
+      const box = el('div', 'plchips');
+      list.forEach(p => { const b = el('button', plCtx.sel && plCtx.sel.name === p.name ? 'on' : '', p.name); b.type = 'button'; onTap(b, () => plChoose(placeOf(p))); box.append(b); });
+      g.append(box);
+    });
+    const r = $('plRes'); r.textContent = '';
+    plRes.forEach(a => pickItem(r, a.name, a.sub, () => { rememberPlace(a); plChoose({ name: a.name, lat: a.lat, lon: a.lon }); }));
+    r.hidden = !plRes.length;
+    $('plNone').hidden = !plCtx.none;
+  }
+  function plChoose(p){ const c = plCtx; if(!c) return; plCtx = null; renderOverlays(); c.cb(p); }
+  async function plSearch(){
+    const q = $('plQ').value.trim(), note = $('plNote'); note.hidden = false;
+    if(q.length < 3){ note.textContent = 'Napíš aspoň 3 znaky, napríklad Radlinského 12.'; return; }
+    if(!navigator.onLine){ note.textContent = 'Hľadanie adresy potrebuje internet. Vyber miesto zo zoznamu.'; return; }
+    if(plBusy) return;
+    plBusy = true; note.textContent = 'Hľadám…'; $('plQ').blur();
+    try{ plRes = await nominatim(q); note.textContent = plRes.length ? 'Ťukni na správnu adresu. Zapamätá sa medzi častými.' : 'Nič som nenašiel. Skús len ulicu alebo názov miesta.'; }
+    catch(e){ plRes = []; note.textContent = 'Hľadanie zlyhalo. Skús znova.'; }
+    finally{ plBusy = false; renderPl(); }
+  }
+  onTap($('plGo'), plSearch);
+  $('plQ').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); plSearch(); } });
+  onTap($('plClose'), () => { plCtx = null; renderOverlays(); if(nxDraft) renderNx(); else render(); });
+  onTap($('plNone'), () => plChoose(null));
+  // Cieľ rozbehnutej jazdy: nepovinný, stačí približne – na odhad konca jazdy
+  onTap($('rpDest'), () => {
+    const r = S.current && S.current.ride; if(!r || r.endT || r.approach) return;
+    openPlaces('Cieľ jazdy', r.dest || null, p => { const x = S.current && S.current.ride; if(!x) return; if(p) x.dest = p; else delete x.dest; commit(); }, !!r.dest);
+  });
+
+  // --- karta ďalšej jazdy (hlavná obrazovka) a riadok Ďalej (počas jazdy) ---
+  let nxSig = '';
+  function nxDistTxt(it){
+    const parts = [];
+    if(it.from && hereSnap) parts.push('od teba ' + legTxt(route(hereSnap, it.from)));
+    if(it.from && it.to) parts.push('odhad ' + eur(fareFor(route(it.from, it.to).m / 1000)));
+    return parts.join(' · ');
+  }
+  function renderNxCard(){
+    const box = $('nxCard'), list = S.current ? nextList() : [];
+    const show = !!list.length && rideMode() === 'idle' && !missOpen && !nxDraft && !plCtx;
+    box.hidden = !show;
+    if(!show){ nxSig = ''; return; }
+    const it = list[0], soon = isSoon(it);
+    const sig = JSON.stringify([list.map(x => [x.id, hm(nxAt(x)), nxWhenTxt(x), nxRoute(x)]), it.who, it.tel, nxDistTxt(it), soon]);
+    if(sig === nxSig) return;   // prestavuje sa len pri zmene (ťuknutie nesmie trafiť do prestavovaného tlačidla)
+    nxSig = sig;
+    box.classList.toggle('soon', soon); box.textContent = '';
+    const h = el('div', 'nxc-h'); h.append(el('b', '', hmD(nxAt(it))), el('span', '', nxWhenTxt(it))); box.append(h);
+    box.append(el('div', 'nxc-r', nxRoute(it)));
+    const s1 = [it.who, it.tel].filter(Boolean).join(' · '); if(s1) box.append(el('div', 'nxc-s', s1));
+    const s2 = nxDistTxt(it); if(s2) box.append(el('div', 'nxc-s', s2));
+    const go = el('button', 'btn btn-primary', 'Po zákazníka'); go.type = 'button'; onTap(go, () => takeNext(it)); box.append(go);
+    const bs = el('div', 'nxc-b');
+    if(it.from){ const a = el('a', '', 'Navigovať'); a.href = wazeUrl(it.from); a.target = '_blank'; a.rel = 'noopener'; bs.append(a); }
+    if(soon){ const z = el('button', '', 'O 5 min'); z.type = 'button'; onTap(z, () => { it.alertAt = Date.now() + 5 * 60000; it.alerted = false; commit(); }); bs.append(z); }
+    const e = el('button', '', 'Upraviť'); e.type = 'button'; onTap(e, () => openNx(it)); bs.append(e);
+    const u = el('button', '', 'Ušlá'); u.type = 'button'; onTap(u, () => missNext(it)); bs.append(u);
+    box.append(bs);
+    if(list.length > 1){
+      const mo = el('div', 'nxmore');
+      list.slice(1).forEach(x => { const b = el('button'); b.type = 'button'; b.append(el('span', '', hmD(nxAt(x)) + ' · ' + nxRoute(x)), el('span', 'muted', nxWhenTxt(x))); onTap(b, () => openNx(x)); mo.append(b); });
+      box.append(mo);
+    }
+  }
+  function renderNxRow(mode){
+    const row = $('nxRow'), list = (mode === 'riding' || mode === 'approach') ? nextList() : [];
+    row.hidden = !list.length; if(!list.length) return;
+    const it = list[0];
+    row.classList.toggle('soon', isSoon(it));
+    $('nxRowK').textContent = 'Ďalej · ' + (it.after ? 'po jazde ~' + hm(afterEta(it)) : hmD(it.when) + ' · ' + nxWhenTxt(it)) + (list.length > 1 ? ' · +' + (list.length - 1) : '');
+    $('nxRowV').textContent = nxRoute(it) + (it.who ? ' · ' + it.who : '');
+  }
+  function renderDest(mode, r){
+    const b = $('rpDest');
+    if(mode === 'approach'){
+      const f = r.pre && r.pre.from; b.hidden = !f; if(!f) return;
+      b.classList.add('set'); $('rpDestK').textContent = 'K zákazníkovi';
+      $('rpDestV').textContent = f.name + (hereSnap ? ' · ' + legTxt(route(hereSnap, f)) : '') + (r.pre.who ? ' · ' + r.pre.who : '');
+      return;
+    }
+    b.hidden = mode !== 'riding'; if(b.hidden) return;
+    b.classList.toggle('set', !!r.dest);
+    $('rpDestK').textContent = r.dest ? 'Cieľ' : '+ Cieľ';
+    $('rpDestV').textContent = r.dest ? r.dest.name + (hereSnap ? ' · ešte ' + legTxt(route(hereSnap, r.dest)) : '') : 'pre odhad konca jazdy';
+  }
+  function nxRefresh(){
+    if(!S.current || view !== 'main') return;
+    if(nxDraft && !plCtx) renderNxInfo();
+    renderNxCard();
+    if(moving()) renderRide();
+  }
+  function nxTick(){
+    const cur = S.current; if(!cur || view !== 'main') return;
+    if((cur.next || []).length && !moving() && !hereFresh()) getPos().then(p => { noteHere(p); nxRefresh(); });
+    settleAfter(); checkAlerts(); nxRefresh();
   }
 
   // ---------- zadávanie sumy v súhrne ----------
@@ -1823,6 +2420,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       }
       if(pend.here) ride.endPos = pend.here;
     }
+    // vopred zadaná jazda (objednávka) a cieľ
+    if(pend.pre){
+      ride.pre = true;
+      if(pend.pre.when) ride.preWhen = pend.pre.when;
+      if(pend.pre.from && !ride.startName) ride.startName = pend.pre.from.name;
+      if(pend.pre.who) ride.who = pend.pre.who;
+    }
+    if(pend.dest) ride.dest = pend.dest;
     if(!pend.noStart){
       ride.startT = pend.startT;
       if(pend.startPos) ride.startPos = pend.startPos;
@@ -1914,12 +2519,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     kmEnd.value = S.current.kmNow ? S.current.kmNow.km : ''; $('gas').value=''; $('kmEndErr').hidden=true;
     endCosts = []; renderCosts();
     endTags = new Set(wxTagsOf(S.current.rides)); renderTags(); $('wxHint').hidden = !endTags.size; $('shiftNote').value = '';
+    const nw = (S.current.next || []).length;
+    $('endNext').hidden = !nw; endNx = 'miss'; renderEndNx();
+    if(nw) $('endNextT').textContent = 'Čakajúce ďalšie jazdy (' + nw + '): ' + nextList().map(x => hm(nxAt(x)) + ' ' + nxRoute(x)).join(', ');
     refreshEnd();
     $('endSheet').hidden=false; $('endBtn').hidden=true;
     $('endSheet').scrollIntoView({block:'start'});
   });
   onTap($('endCancel'), () => { $('endSheet').hidden=true; $('endBtn').hidden=false; $('endBtn').scrollIntoView({block:'end'}); });
   kmEnd.addEventListener('input', () => { $('kmEndErr').hidden=true; refreshEnd(); });
+  // čakajúce ďalšie jazdy pri konci smeny: zapísať ako ušlé alebo zmazať
+  let endNx = 'miss';
+  function renderEndNx(){ document.querySelectorAll('[data-enx]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.enx === endNx))); }
+  document.querySelectorAll('[data-enx]').forEach(b => onTap(b, () => { endNx = b.dataset.enx; renderEndNx(); }));
   function endShift(){
     if(!S.current){ $('endSheet').hidden = true; return; }
     const k = parseKm(kmEnd.value); const er=$('kmEndErr');
@@ -1933,9 +2545,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     const cur0 = S.current;
     if(cur0.pauseStart){ cur0.pausedMs = (cur0.pausedMs || 0) + Date.now() - cur0.pauseStart; cur0.pauseStart = null; }
     const note = $('shiftNote').value.trim();
-    const done = Object.assign({}, cur0, { kmEnd:k, gas:g, costs: cv.items, tags: [...endTags], rates: shiftRates(), endedAt: Date.now() });
+    if((cur0.next || []).length && endNx === 'miss') cur0.next.forEach(it => (cur0.missed = cur0.missed || []).push({ id: newId('m'), t: Date.now(), reason: 'Nestihol', src: 'phone', pre: true }));
+    const done =Object.assign({}, cur0, { kmEnd:k, gas:g, costs: cv.items, tags: [...endTags], rates: shiftRates(), endedAt: Date.now() });
     if(note) done.note = note;
-    delete done.kmNow; delete done.pauseStart;
+    delete done.kmNow; delete done.pauseStart; delete done.next;
     delete done.ride;
     S.history.unshift(done); S.history = S.history.slice(0, 500);
     S.current = null; openShift = done.id;
@@ -1966,7 +2579,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     return csv(rows);
   }
   function ridesCsv(){
-    const rows = [['Dátum','Začiatok smeny','EČV','Č. jazdy','Začiatok jazdy','Koniec jazdy','Trvanie min','Hotovosť €','Karta* €','Platba','Štart šírka','Štart dĺžka','Cieľ šírka','Cieľ dĺžka','Vzdušne km','Mapa štart','Mapa cieľ','km z GPS','z toho dopočítané po cestách km','km čiastočne priamou čiarou','km zadané ručne','km použité','Sadzba €/km','Odhad €','Nástup','Prepitné €','Cesta k zákazníkovi km','Cesta k zákazníkovi min','Teplota °C','Počasie','Typ','Dôvod']];
+    const rows = [['Dátum','Začiatok smeny','EČV','Č. jazdy','Začiatok jazdy','Koniec jazdy','Trvanie min','Hotovosť €','Karta* €','Platba','Štart šírka','Štart dĺžka','Cieľ šírka','Cieľ dĺžka','Vzdušne km','Mapa štart','Mapa cieľ','km z GPS','z toho dopočítané po cestách km','km čiastočne priamou čiarou','km zadané ručne','km použité','Sadzba €/km','Odhad €','Nástup','Prepitné €','Cesta k zákazníkovi km','Cesta k zákazníkovi min','Teplota °C','Počasie','Typ','Dôvod','Vopred zadaná','Cieľ']];
     S.history.slice().reverse().forEach(sh => sh.rides.forEach((r,i) => {
       const a = r.startPos, b = r.endPos, dk = distKm(a, b);
       rows.push([dDate(r.t), dDate(sh.startedAt)+' '+hm(sh.startedAt), sh.ecv||'', i+1,
@@ -1978,14 +2591,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         r.kmManual != null ? dcomma(r.kmManual, 1) : '', kmUsed(r) != null ? dcomma(kmUsed(r), 2) : '',
         r.rate != null ? dnum(r.rate) : '', r.est != null ? dnum(r.est) : '', r.src ? SRC[r.src] : '',
         r.tip ? dnum(r.tip) : '', r.approachM != null ? dcomma(r.approachM / 1000, 2) : '', r.approachMs != null ? Math.round(r.approachMs / 60000) : '',
-        r.wx ? dcomma(r.wx.temp, 1) : '', r.wx ? (wxKind(r.wx) || 'sucho') + (r.wx.temp < 0 ? ', mráz' : '') : '', 'jazda', '']);
+        r.wx ? dcomma(r.wx.temp, 1) : '', r.wx ? (wxKind(r.wx) || 'sucho') + (r.wx.temp < 0 ? ', mráz' : '') : '', 'jazda', '', r.pre ? 'áno' : '', r.dest ? r.dest.name : '']);
     }));
     // ušlé jazdy: čas, poloha, odkiaľ a dôvod
     S.history.slice().reverse().forEach(sh => (sh.missed || []).forEach(m => {
       const p = m.pos;
       rows.push([dDate(m.t), dDate(sh.startedAt)+' '+hm(sh.startedAt), sh.ecv||'', '', '', hm(m.t), '', '', '', '',
         '', '', p ? dcomma(p.lat, 6) : '', p ? dcomma(p.lon, 6) : '', '', '', gmap(p), '', '', '', '', '', '', '', m.src ? SRC[m.src] : '',
-        '', m.approachM != null ? dcomma(m.approachM / 1000, 2) : '', m.approachMs != null ? Math.round(m.approachMs / 60000) : '', '', '', 'ušlá', m.reason]);
+        '', m.approachM != null ? dcomma(m.approachM / 1000, 2) : '', m.approachMs != null ? Math.round(m.approachMs / 60000) : '', '', '', 'ušlá', m.reason, m.pre ? 'áno' : '', '']);
     }));
     rows.push([], ['* platba kartou: suma je na účte, nie v kase'], ['Vzdušne km = priama vzdialenosť medzi GPS štartu a cieľa, nie trasa'], ['km z GPS = trasa z GPS počas jazdy; úseky bez GPS (napr. Waze na obrazovke) dopočítané po cestách, bez internetu dočasne priamou čiarou'], ['km použité = km zadané ručne (z tachometra či taxametra), ak sú zadané, inak km z GPS']);
     return csv(rows);
@@ -2282,7 +2895,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   $('toastBtn').onclick = () => { if(undoFn){ const f=undoFn; undoFn=null; f(); } $('toast').hidden=true; };
 
   // ---------- štart ----------
-  setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); $('mWhen').textContent = ' – ' + (S.current.pauseStart ? 'pauza' : dur(workMs(S.current))); renderProfit(S.current); renderArr(S.current); } }, 30000);
+  setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); $('mWhen').textContent = ' – ' + (S.current.pauseStart ? 'pauza' : dur(workMs(S.current))); renderProfit(S.current); renderArr(S.current); nxTick(); } }, 30000);
   setInterval(() => { if(S.current && S.current.pauseStart && view === 'main') $('pauseTime').textContent = fmtClock(Date.now() - S.current.pauseStart); }, 1000);
   render();
   startTracking();   // rozbehnutá jazda alebo cesta k zákazníkovi pokračuje po znovuotvorení apky

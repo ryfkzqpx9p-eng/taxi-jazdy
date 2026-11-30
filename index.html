@@ -130,6 +130,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .donepanel{border-color:var(--good)}
 .donepanel .ln{display:flex;justify-content:space-between;align-items:baseline}
 .donepanel .ln b{font-family:var(--f-display);font-size:28px;color:var(--good)}
+#editView{gap:8px;padding:12px}
+#editView .amount-row .step,#editView .amount-row .field{min-height:46px}
+#editView .seg{padding:3px}
+#editView .seg button{min-height:30px}
+#editView .chips .chip{min-height:34px}
+#editView .tstep,#editView .tipf,#editView .tipround{min-height:36px}
+#editView .btn-primary{min-height:48px}
+#editView .sumkm>label{flex:1;min-width:0}
+#editView .kmf{width:84px}
 .edrow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
 .edrow .step{min-height:44px;font-size:22px}
 .hrides{display:flex;flex-direction:column;border-top:1px solid var(--line)}
@@ -261,6 +270,32 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .leadrow{display:flex;align-items:center;gap:8px}
 .leadrow button{width:36px;height:34px;border:1px solid var(--line);border-radius:9px;font-size:20px;background:var(--surface-2)}
 .leadrow b{min-width:52px;text-align:center}
+.pick{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.pkhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:500;min-width:0}
+.pkhead>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkhead .muted{font-size:12px;font-weight:400;flex:none}
+.pkbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pkbtns button{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-weight:600;font-size:14px;padding:0 2px}
+.pknote{font-size:12px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick{gap:5px}
+.sumkm>label small{display:block;font-size:11px;color:var(--muted);font-weight:400;line-height:1.1}
+.pkbtns button{min-height:32px}
+.pknote button{background:none;color:var(--accent-fg);font-weight:700;font-size:12px;padding:2px 0;text-align:left}
+#pickView{padding:12px;gap:10px}
+#pickView .seg button{min-height:34px}
+.pklist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.pklist button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:11px 2px;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:15px;width:100%}
+.pklist button span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pklist button span+span{color:var(--muted);font-size:13px;white-space:nowrap;flex:none}
+.pkq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.pkq .field input{font-size:17px;padding:10px 0}
+.pkq .btn{width:auto;min-height:0;padding:0 14px;font-size:15px}
+#pkMapBox{height:max(200px,calc(100vh - 340px));border-radius:12px;overflow:hidden;background:var(--surface-2)}
+.standrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.standrow>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.standrow .acts{display:flex;gap:4px;flex:none}
+.standrow .acts button{border:1px solid var(--line);border-radius:9px;min-height:32px;padding:0 9px;font-size:13px;font-weight:600;background:var(--surface-2)}
+.standrow small{color:var(--muted);font-size:12px}
 .switch{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
 .switch[aria-checked="true"]{background:var(--good)}
@@ -326,9 +361,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <!-- OPRAVA ULOŽENEJ JAZDY -->
   <section class="panel stack" id="editView" hidden>
     <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="edTitle">Oprava jazdy</h2><span class="hint" id="edWhen"></span></div>
-    <div><div class="mlbl">Cena jazdy</div><div class="edrow"><button type="button" class="step" id="edPm" aria-label="Znížiť cenu o 0,50 €">−</button><div class="field"><input id="edPrice" inputmode="decimal" autocomplete="off"><span class="unit">€</span></div><button type="button" class="step" id="edPp" aria-label="Zvýšiť cenu o 0,50 €">+</button></div></div>
-    <div><div class="mlbl">Prepitné</div><div class="edrow"><button type="button" class="step" id="edTm" aria-label="Znížiť prepitné o 0,10 €">−</button><div class="field"><input id="edTip" inputmode="decimal" autocomplete="off"><span class="unit">€</span></div><button type="button" class="step" id="edTp" aria-label="Zvýšiť prepitné o 0,10 €">+</button></div></div>
-    <div><div class="mlbl">Km <span class="muted" id="edKmNote"></span></div><div class="edrow"><button type="button" class="step" id="edKm-" aria-label="Znížiť o 0,1 km">−</button><div class="field"><input id="edKm" inputmode="decimal" autocomplete="off" placeholder="–"><span class="unit">km</span></div><button type="button" class="step" id="edKm+" aria-label="Zvýšiť o 0,1 km">+</button></div></div>
+    <div class="sumkm"><label for="edKm">Prejdené<small id="edKmNote"></small></label>
+      <div class="kmgrp"><button type="button" class="step kmstep" id="edKm-" aria-label="Znížiť o 0,1 km">−</button><div class="kmf"><input id="edKm" inputmode="decimal" autocomplete="off" placeholder="–"><span>km</span></div><button type="button" class="step kmstep" id="edKm+" aria-label="Zvýšiť o 0,1 km">+</button></div>
+    </div>
+    <div class="labelrow"><label for="edPrice">Zaplatená suma</label></div>
+    <div class="amount-row"><button type="button" class="step" id="edPm" aria-label="Znížiť cenu o 0,50 €">−</button><div class="field"><input id="edPrice" inputmode="decimal" autocomplete="off"><span class="unit">€</span></div><button type="button" class="step" id="edPp" aria-label="Zvýšiť cenu o 0,50 €">+</button></div>
+    <div class="chips" id="edChips"></div>
+    <div class="tiprow"><button type="button" class="step tstep" id="edTm" aria-label="Znížiť prepitné o 0,10 €">−</button><div class="field tipf"><span class="tlbl">prepitné</span><input id="edTip" inputmode="decimal" autocomplete="off" aria-label="Prepitné"><span class="unit">€</span></div><button type="button" class="step tstep" id="edTp" aria-label="Zvýšiť prepitné o 0,10 €">+</button><button type="button" class="chip tipround" id="edTipRound" hidden></button></div>
     <div class="seg three" role="group" aria-label="Nástup klienta"><button type="button" data-esrc="street">Ulica</button><button type="button" data-esrc="phone">Telefón</button><button type="button" data-esrc="driver">Od vodiča</button></div>
     <div class="seg" role="group" aria-label="Spôsob platby"><button type="button" data-epay="cash">Hotovosť</button><button type="button" data-epay="card">Karta</button></div>
     <div class="err" id="edErr" hidden></div>
@@ -361,6 +400,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div class="setrow"><span id="sBeepLbl">Pípnutie</span><button type="button" class="switch" id="sBeep" role="switch" aria-labelledby="sBeepLbl"></button></div>
       <div class="hint" id="arrMutedInfo" style="margin:0"></div>
       <p class="hint" style="margin:0">Podľa cestovného poriadku na cp.sk (december 2026). Upozornenie sa ukáže, keď je apka otvorená a práve nejazdíš.</p>
+    </div>
+    <div class="panel">
+      <h2>Stanovištia taxi</h2>
+      <div id="standSet"></div>
+      <p class="hint" style="margin:0">Pridávajú sa samé z GPS: miesto, kde aspoň 3-krát začala jazda alebo cesta po zákazníka. Použijú sa pri jazde bez štartu.</p>
     </div>
     <div class="panel">
       <h2>Zobrazenie</h2>
@@ -484,8 +528,26 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <!-- SÚHRN JAZDY: suma sa potvrdí alebo zmení, až potom sa jazda uloží -->
     <section class="stack" id="sumView" hidden>
       <div class="sumhead"><h2 id="sumTitle">Súhrn jazdy</h2><div id="sumTime" class="num"></div></div>
+      <div class="panel stack" id="pickView" hidden>
+        <div class="pkhead"><span>Kde nastúpil?</span><button type="button" class="linkbtn" id="pickClose">Zrušiť ✕</button></div>
+        <div class="seg three" role="group" aria-label="Spôsob zadania nástupu"><button type="button" data-ptab="stand">Stanovište</button><button type="button" data-ptab="addr">Adresa</button><button type="button" data-ptab="map">Mapa</button></div>
+        <div id="pkStand" class="stack" style="gap:6px"><div class="pklist" id="pkStandList"></div><div class="hint" id="pkStandNote" style="margin:0"></div></div>
+        <div id="pkAddr" class="stack" style="gap:6px">
+          <div class="pkq"><div class="field"><input id="pkQ" autocomplete="off" enterkeyhint="search" placeholder="Radlinského 12" aria-label="Adresa nástupu"></div><button type="button" class="btn btn-ghost" id="pkGo">Hľadať</button></div>
+          <div class="pklist" id="pkRes"></div><div class="hint" id="pkAddrNote" style="margin:0">Hľadá sa v okolí Dolného Kubína.</div>
+        </div>
+        <div id="pkMap" class="stack" style="gap:6px">
+          <div id="pkMapBox"></div><div class="hint" id="pkMapNote" style="margin:0">Ťukni na mapu, kde zákazník nastúpil.</div>
+          <button type="button" class="btn btn-primary" id="pkMapOk">Tu nastúpil</button>
+        </div>
+      </div>
       <div class="panel" id="sumCard">
-        <div class="sumkm"><label for="sumKm">Prejdené</label>
+        <div class="pick" id="pickRow" hidden>
+          <div class="pkhead"><span id="pickLbl">Kde nastúpil?</span><span class="muted" id="pickOpt">nepovinné</span><button type="button" class="linkbtn" id="pickEdit" hidden>Zmeniť</button></div>
+          <div class="pkbtns" id="pickBtns"><button type="button" data-pick="stand">Stanovište</button><button type="button" data-pick="addr">Adresa</button><button type="button" data-pick="map">Mapa</button></div>
+          <div class="pknote" id="pickNote"></div>
+        </div>
+        <div class="sumkm"><label for="sumKm">Prejdené<small id="sumKmSrc" hidden>po cestách</small></label>
           <div class="kmgrp">
             <button type="button" class="step kmstep" id="kmMinus" aria-label="Znížiť o 0,1 km">−</button>
             <div class="kmf" id="sumKmBox"><input id="sumKm" inputmode="decimal" autocomplete="off" placeholder="–"><span>km</span></div>
@@ -567,7 +629,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 26</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 27</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1085,6 +1147,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     const pt = { lat: +c.latitude.toFixed(6), lon: +c.longitude.toFixed(6), acc: Math.round(c.accuracy), t: p.timestamp || Date.now() };
     r.acc = pt.acc;
     if(!r.startPos && pt.acc <= 100) r.startPos = { lat: pt.lat, lon: pt.lon, acc: pt.acc };
+    if(r.approach && !r.apPos && pt.acc <= 100) r.apPos = { lat: pt.lat, lon: pt.lon };   // odkiaľ vodič vyrazil po zákazníka (stanovište)
     if(pt.acc > 50){ renderRide(); return; }                          // nepresný bod sa nezapočíta
     if(r.last){
       const d = distKm(r.last, pt) * 1000, dt = Math.max(1, (pt.t - r.last.t) / 1000);
@@ -1178,14 +1241,28 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   }
   function renderSummary(r, arm){
     $('sumTitle').textContent = 'Jazda č. ' + (S.current.rides.length + 1);
-    $('sumTime').textContent = r.noStart ? 'bez štartu · ' + hm(r.endT) : hm(r.startT) + '–' + hm(r.endT) + ' · ' + fmtClock(r.endT - r.startT);
+    $('sumTime').textContent = r.noStart ? (r.pick && r.pickMs ? '~' + hm(r.endT - r.pickMs) + '–' + hm(r.endT) : 'bez štartu · ' + hm(r.endT)) : hm(r.startT) + '–' + hm(r.endT) + ' · ' + fmtClock(r.endT - r.startT);
+    // Jazda bez štartu: výber nástupu (stanovište, adresa, mapa) zakryje súhrn
+    const picking = !!(r.noStart && pickTab);
+    $('pickView').hidden = !picking; $('sumCard').hidden = picking; $('rideForm').hidden = picking;
+    $('pickRow').hidden = !r.noStart;
+    if(picking){ renderPick(r); return; }
+    if(r.noStart) renderPickRow(r);
     // Km: pole sa neprepisuje, kým v ňom vodič píše.
     const kmIn = $('sumKm');
     if(document.activeElement !== kmIn) kmIn.value = r.kmManual != null ? fmtKmNum(r.kmManual) : (r.noStart ? '' : fmtKmNum(gpsKm(r)));
     $('sumKmBox').classList.toggle('manual', r.kmManual != null);
     const note = $('sumKmNote'); note.textContent = '';
-    if(r.noStart){
-      note.textContent = 'nepovinné · z tachometra alebo taxametra';
+    // km z trasy od nástupu: „po cestách“ pod nápisom Prejdené; riadok poznámky len pri ručnej úprave
+    $('sumKmSrc').hidden = !(r.noStart && r.pickKm != null);
+    if(r.noStart && r.pickKm != null){
+      if(r.kmManual != null && Math.abs(r.kmManual - r.pickKm) >= 0.05){
+        const diff = round1(r.kmManual - r.pickKm);
+        note.append(document.createTextNode('po cestách ' + fmtKm(r.pickKm) + ' · '));
+        note.append(el('span', 'man', (diff >= 0 ? '+' : '−') + fmtKmNum(Math.abs(diff)) + ' km ručne'));
+      }
+    } else if(r.noStart){
+      note.textContent = r.kmManual != null ? 'zadané ručne' : '';
     } else {
       const parts = ['GPS ' + fmtKm(gpsKm(r))];
       if(r.route) parts.push('po cestách ' + fmtKm(r.route / 1000));
@@ -1198,8 +1275,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       }
     }
     if(kmBad){ note.textContent = ''; note.append(el('span', 'bad', 'Zadajte km ako číslo, napríklad 5,1.')); }
-    $('sumKmReset').hidden = r.noStart || r.kmManual == null;
-    $('sumKmReset').textContent = 'Vrátiť GPS ' + fmtKm(gpsKm(r));
+    note.parentNode.hidden = !!r.noStart && !note.textContent;
+    if(r.noStart){
+      $('sumKmReset').hidden = r.pickKm == null || r.kmManual == null || Math.abs(r.kmManual - r.pickKm) < 0.05;
+      $('sumKmReset').textContent = 'Vrátiť ' + fmtKm(r.pickKm || 0);
+    } else {
+      $('sumKmReset').hidden = r.kmManual == null;
+      $('sumKmReset').textContent = 'Vrátiť GPS ' + fmtKm(gpsKm(r));
+    }
     // Sadzba: automaticky podľa km (nad hranicou vyššia), ručná voľba má prednosť.
     const hi = rideHigh(r);
     $('sumBase').textContent = eurN(S.settings.rate) + ' €'; $('sumHigh').textContent = eurN(S.settings.rateHigh) + ' €';
@@ -1210,6 +1293,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('sumRateNote').textContent = !hasEst(r) ? 'bez km sa odhad nepočíta, zadajte sumu'
       : r.rateManual ? 'sadzba zvolená ručne'
       : 'nad ' + S.settings.highFromKm + ' km sa prepne sama';
+    // bez km nemá sadzba ani odhad význam – riadok sa skryje, aby sa Uložiť jazdu zmestilo na obrazovku
+    const noKm = !!r.noStart && !hasEst(r);
+    $('sumBase').closest('.sumrate').hidden = noKm; $('sumRateNote').parentNode.hidden = !!r.noStart && !r.rateManual;
     // Suma sleduje odhad (po úprave km, sadzby či dopočítaní trasy), kým ju vodič ručne nezmení.
     if(hasEst(r) && !r.amtEdited && document.activeElement !== amt){ const e = estimate(r); if(parseMoney(amt.value) !== e) amt.value = eurN(e); }
     $('sumResume').textContent = r.noStart ? 'Späť' : 'Pokračovať';
@@ -1262,7 +1348,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     btn.addEventListener('click', e => e.preventDefault());
     btn.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fn(); } });
   }
-  function resetKm(){ const r = S.current && S.current.ride; if(!r) return; r.kmManual = null; kmBad = false; $('sumKm').blur(); writeLocal(); renderSummary(r, false); }
+  function resetKm(){ const r = S.current && S.current.ride; if(!r) return; r.kmManual = r.noStart && r.pickKm != null ? r.pickKm : null; kmBad = false; $('sumKm').blur(); writeLocal(); renderSummary(r, false); }
   function setSumRate(mode){ const r = S.current && S.current.ride; if(!r) return; r.rateManual = mode; writeLocal(); renderSummary(r, false); }
 
   // ---------- akcie jazdy ----------
@@ -1292,6 +1378,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     const cur = S.current, r = cur && cur.ride; if(!r || !r.approach) return;
     const m = { id: newId('m'), t: Date.now(), reason: 'Nečakal', src: r.src || 'phone', approachM: Math.round(r.dist || 0), approachMs: Date.now() - r.approachT };
     if(r.last) m.pos = { lat: r.last.lat, lon: r.last.lon };
+    if(r.apPos) m.apPos = r.apPos;
     (cur.missed = cur.missed || []).push(m);
     cur.ride = null; stopTracking(); commit();
     toast('Ušlá jazda zapísaná', () => { cur.missed = cur.missed.filter(x => x.id !== m.id); commit(); });
@@ -1326,13 +1413,21 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   }
   function noStartRide(){
     const cur = S.current; if(!cur || cur.ride) return;
-    cur.ride = { id: newId('r'), noStart: true, endT: Date.now() };
+    const r = cur.ride = { id: newId('r'), noStart: true, endT: Date.now() };
     amt.value = eurN(DEFAULT_FARE); setPay('cash'); $('amtErr').hidden = true;
+    pickTab = null; pickMark = null;
     commit(); window.scrollTo(0, 0);
+    // poloha cieľa (teraz) – z nej a zo zadaného nástupu sa dopočítajú km po cestách
+    r.hereWait = true;
+    getPos().then(p => {
+      const x = S.current && S.current.ride; if(!x || x.id !== r.id) return;
+      delete x.hereWait; if(p) x.here = p; writeLocal();
+      if(x.pick) routePick(x); else if(rideMode() === 'summary') renderSummary(x, false);
+    });
   }
   function resumeRide(){
     const r = S.current && S.current.ride; if(!r) return;
-    if(r.noStart){ S.current.ride = null; commit(); return; }
+    if(r.noStart){ pickTab = null; S.current.ride = null; commit(); return; }
     delete r.endT; r.kmManual = null; kmBad = false; commit(); startTracking();   // ďalej meria GPS
   }
   function cancelRide(){
@@ -1341,6 +1436,237 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     cancelArm = Date.now(); renderRide(); setTimeout(renderRide, 3100);
   }
   function setRate(mode){ const r = S.current && S.current.ride; if(!r) return; r.rateManual = mode; writeLocal(); renderRide(); }
+
+  // ---------- nástup pri jazde bez štartu, stanovištia taxi ----------
+  // Vodič spätne zadá, kde zákazník nastúpil (stanovište, adresa, bod na mape); km sa dopočítajú po cestách k terajšej polohe.
+  let pickTab = null, pickMark = null, lmap = null, lmarker = null, lhere = null, lmapRide = null, addrRes = [], addrBusy = false;
+  const DK = { lat: 49.2105, lon: 19.2955 };             // Dolný Kubín, stred mapy bez GPS
+  const reSum = () => { const r = S.current && S.current.ride; if(r && r.endT && view === 'main') renderSummary(r, false); };
+  async function fetchJson(url, ms){
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), ms || 10000);
+    try{ const res = await fetch(url, { signal: ctl.signal }); return await res.json(); } finally { clearTimeout(to); }
+  }
+  const appShifts = () => (S.current ? [S.current] : []).concat(S.history.filter(h => !h.paper));
+  // Body z GPS pre stanovištia: začiatok jazdy so Štartom (nie po ceste k zákazníkovi) a miesto, odkiaľ vodič vyrazil po zákazníka.
+  function standPoints(){
+    const pts = [];
+    appShifts().forEach(sh => {
+      (sh.rides || []).forEach(r => { if(r.startPos && !r.startPick && r.approachM == null) pts.push(r.startPos); if(r.apPos) pts.push(r.apPos); });
+      (sh.missed || []).forEach(m => { if(m.apPos) pts.push(m.apPos); });
+    });
+    return pts;
+  }
+  // Zhluky bodov do 80 m; stred = priemer bodov.
+  function clusters(pts){
+    const cs = [];
+    pts.forEach(p => {
+      let best = null, bd = Infinity;
+      cs.forEach(c => { const d = distKm(c, p); if(d < bd){ bd = d; best = c; } });
+      if(best && bd <= 0.08){ best.sl += p.lat; best.so += p.lon; best.n++; best.lat = best.sl / best.n; best.lon = best.so / best.n; }
+      else cs.push({ lat: p.lat, lon: p.lon, sl: p.lat, so: p.lon, n: 1 });
+    });
+    return cs.sort((a, b) => b.n - a.n);
+  }
+  const stands = () => S.settings.stands || [];
+  const nearAny = (list, p, r) => list.some(x => distKm(x, p) <= r);
+  // Potvrdené stanovištia s počtom nástupov (GPS body aj jazdy, kde ho vodič vybral), najčastejšie prvé.
+  function standCounts(){
+    const pts = standPoints();
+    appShifts().forEach(sh => (sh.rides || []).forEach(r => { if(r.startPick && r.startPos) pts.push(r.startPos); }));
+    return stands().map(s => ({ s, n: pts.filter(p => distKm(s, p) <= 0.1).length })).sort((a, b) => b.n - a.n);
+  }
+  // Nové miesta: aspoň 3 nástupy na rovnakom mieste, ešte nepotvrdené ani odmietnuté.
+  function standCands(){
+    const no = S.settings.standsNo || [];
+    return clusters(standPoints()).filter(c => c.n >= 3 && !nearAny(stands(), c, 0.12) && !nearAny(no, c, 0.12));
+  }
+  // Názov miesta podľa ulice (OpenStreetMap); výsledok sa pamätá, kým je apka otvorená.
+  const revCache = {};
+  function revName(p, cb){
+    const k = p.lat.toFixed(4) + ',' + p.lon.toFixed(4);
+    if(revCache[k] !== undefined) return revCache[k];
+    if(!navigator.onLine) return null;
+    revCache[k] = null;
+    fetchJson('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=sk&lat=' + p.lat + '&lon=' + p.lon, 8000)
+      .then(j => { const a = (j && j.address) || {}; revCache[k] = (j && j.name) || [a.road || a.pedestrian || a.square, a.house_number].filter(Boolean).join(' ') || ''; if(cb) cb(); })
+      .catch(() => { delete revCache[k]; });
+    return null;
+  }
+  const candName = (c, cb) => { const n = revName(c, cb); return n ? 'Miesto pri ' + n : 'Nové miesto'; };
+
+  function setPick(r, p){
+    if(r.pickKm != null && r.kmManual != null && Math.abs(r.kmManual - r.pickKm) < 0.05) r.kmManual = null;   // km z predošlého nástupu
+    r.pick = p; delete r.pickKm; delete r.pickMs; delete r.pickErr;
+    pickTab = null; writeLocal(); reSum(); window.scrollTo(0, 0);
+    routePick(r);
+  }
+  function clearPick(r){
+    if(r.pickKm != null && r.kmManual != null && Math.abs(r.kmManual - r.pickKm) < 0.05) r.kmManual = null;
+    delete r.pick; delete r.pickKm; delete r.pickMs; delete r.pickErr;
+  }
+  async function routePick(r){
+    const p = r.pick; if(!p) return;
+    if(!r.here){ r.pickErr = r.hereWait ? 'wait' : 'nogps'; reSum(); return; }
+    if(!navigator.onLine){ r.pickErr = 'offline'; reSum(); return; }
+    r.pickErr = 'routing'; reSum();
+    let m = NaN, s = 0;
+    try{
+      const j = await fetchJson('https://router.project-osrm.org/route/v1/driving/' + p.lon + ',' + p.lat + ';' + r.here.lon + ',' + r.here.lat + '?overview=false', 10000);
+      if(j && j.code === 'Ok' && j.routes && j.routes[0]){ m = j.routes[0].distance; s = j.routes[0].duration; }
+    }catch(e){}
+    const x = S.current && S.current.ride; if(!x || x.id !== r.id || x.pick !== p) return;
+    if(!(m >= 0)){ x.pickErr = 'route'; writeLocal(); reSum(); return; }
+    delete x.pickErr;
+    x.pickKm = round1(Math.max(m, distKm(p, x.here) * 1000) / 1000);   // cesta nie je kratšia ako priama čiara
+    x.pickMs = Math.round(s * 1000);
+    if(x.kmManual == null) x.kmManual = x.pickKm;
+    writeLocal(); reSum();
+  }
+  window.addEventListener('online', () => { const r = S.current && S.current.ride; if(r && r.noStart && r.pick && r.pickErr) routePick(r); });
+  const PICK_ERR = { wait: 'zisťujem, kde si teraz…', nogps: 'bez polohy cieľa – km zadaj ručne', offline: 'bez internetu – km zadaj ručne', routing: 'počítam trasu po cestách…', route: 'trasu sa nepodarilo vypočítať – km zadaj ručne' };
+  function renderPickRow(r){
+    const p = r.pick;
+    $('pickLbl').textContent = p ? '📍 ' + p.name : 'Kde nastúpil?';
+    $('pickOpt').hidden = !!p; $('pickEdit').hidden = !p; $('pickBtns').hidden = !!p;
+    const n = $('pickNote'); n.textContent = '';
+    if(p){
+      const t = PICK_ERR[r.pickErr] || '';   // čas nástupu odhadnutý z trasy je v nadpise (~13:04–13:09)
+      n.append(t);
+      if(r.pickErr === 'route' || r.pickErr === 'offline'){ const b = el('button', '', ' Skúsiť znova'); b.type = 'button'; b.onclick = () => routePick(r); n.append(b); }
+    } else {
+      const ts = standCounts()[0], tc = standCands()[0];
+      const top = ts && (!tc || ts.n >= tc.n) ? { name: ts.s.name, lat: ts.s.lat, lon: ts.s.lon } : tc ? { name: candName(tc, reSum), lat: +tc.lat.toFixed(6), lon: +tc.lon.toFixed(6) } : null;
+      if(top){ n.append('Najčastejšie: '); const b = el('button', '', top.name); b.type = 'button'; b.onclick = () => setPick(r, { kind: 'stand', name: top.name, lat: top.lat, lon: top.lon }); n.append(b); }
+    }
+    n.hidden = !n.textContent;
+  }
+  function pickItem(box, name, sub, fn){
+    const b = document.createElement('button'); b.type = 'button';
+    b.append(el('span', '', name), el('span', '', sub)); onTap(b, fn); box.append(b);
+  }
+  function renderPick(r){
+    document.querySelectorAll('[data-ptab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ptab === pickTab)));
+    $('pkStand').hidden = pickTab !== 'stand'; $('pkAddr').hidden = pickTab !== 'addr'; $('pkMap').hidden = pickTab !== 'map';
+    const distTxt = p => r.here ? fmtKm(distKm(p, r.here)) + ' · ' : '';
+    if(pickTab === 'stand'){
+      const box = $('pkStandList'); box.textContent = '';
+      const list = standCounts(), cands = standCands();
+      list.forEach(({ s, n }) => pickItem(box, s.name, distTxt(s) + n + '×', () => setPick(r, { kind: 'stand', name: s.name, lat: s.lat, lon: s.lon })));
+      cands.forEach(c => pickItem(box, candName(c, reSum), distTxt(c) + 'nové · ' + c.n + '×', () => setPick(r, { kind: 'stand', name: candName(c), lat: +c.lat.toFixed(6), lon: +c.lon.toFixed(6) })));
+      box.hidden = !box.childElementCount;
+      $('pkStandNote').textContent = box.childElementCount ? 'Vzdialenosť je vzdušne odtiaľto.'
+        : 'Zatiaľ žiadne stanovište. Pridajú sa samé, keď začneš aspoň 3 jazdy (Štart alebo Po zákazníka) na rovnakom mieste. Teraz použi Adresu alebo Mapu.';
+    }
+    if(pickTab === 'addr'){
+      const box = $('pkRes'); box.textContent = '';
+      addrRes.forEach(a => pickItem(box, a.name, a.sub, () => setPick(r, { kind: 'addr', name: a.name, lat: a.lat, lon: a.lon })));
+      box.hidden = !addrRes.length;
+    }
+  }
+  async function searchAddr(){
+    const q = $('pkQ').value.trim(), note = $('pkAddrNote');
+    if(q.length < 3){ note.textContent = 'Napíš aspoň 3 znaky, napríklad Radlinského 12.'; return; }
+    if(!navigator.onLine){ note.textContent = 'Hľadanie adresy potrebuje internet.'; return; }
+    if(addrBusy) return;
+    addrBusy = true; note.textContent = 'Hľadám…'; $('pkQ').blur();
+    try{
+      const j = await fetchJson('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=sk&countrycodes=sk&viewbox=19.10,49.32,19.50,49.10&bounded=1&q=' + encodeURIComponent(q), 10000);
+      addrRes = (Array.isArray(j) ? j : []).map(x => {
+        const a = x.address || {}, st = [a.road || a.pedestrian || a.square, a.house_number].filter(Boolean).join(' ');
+        const town = a.town || a.city || a.village || a.suburb || '';
+        const nm = x.name && x.name !== (a.road || '') ? x.name : (st || String(x.display_name || '').split(',')[0]);
+        return { name: nm, sub: [nm !== st ? st : '', town].filter(Boolean).join(', '), lat: +(+x.lat).toFixed(6), lon: +(+x.lon).toFixed(6) };
+      });
+      note.textContent = addrRes.length ? 'Ťukni na správnu adresu.' : 'Nič som nenašiel. Skús len ulicu alebo názov miesta.';
+    }catch(e){ addrRes = []; note.textContent = 'Hľadanie zlyhalo. Skús znova.'; }
+    finally{ addrBusy = false; reSum(); }
+  }
+  // Mapa (Leaflet + OpenStreetMap) sa načíta až pri prvom použití; bez internetu nefunguje.
+  function loadLeaflet(){
+    if(window.L) return Promise.resolve();
+    if(loadLeaflet.p) return loadLeaflet.p;
+    return loadLeaflet.p = new Promise((res, rej) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.append(css);
+      const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+      s.onload = () => res(); s.onerror = () => { loadLeaflet.p = null; s.remove(); rej(new Error('leaflet')); };
+      document.head.append(s);
+    });
+  }
+  function mapNote(r){
+    const note = $('pkMapNote');
+    if(!pickMark){ note.textContent = 'Ťukni na mapu, kde zákazník nastúpil.' + (r.here ? ' Modrá bodka = teraz.' : ''); return; }
+    const nm = revName(pickMark, () => mapNote(r));
+    note.textContent = (nm ? nm + ' · ' : '') + (r.here ? fmtKm(distKm(pickMark, r.here)) + ' vzdušne odtiaľto' : 'vybraté');
+  }
+  function showMap(r){
+    const note = $('pkMapNote');
+    if(!window.L && !navigator.onLine){ note.textContent = 'Mapa potrebuje internet. Použi Stanovište alebo zadaj km ručne.'; return; }
+    if(!window.L) note.textContent = 'Načítavam mapu…';
+    loadLeaflet().then(() => {
+      if(pickTab !== 'map') return;
+      if(!lmap){
+        lmap = L.map('pkMapBox', { zoomControl: true }).setView([DK.lat, DK.lon], 15);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(lmap);
+        lmap.on('click', e => {
+          const x = S.current && S.current.ride; if(!x) return;
+          pickMark = { lat: +e.latlng.lat.toFixed(6), lon: +e.latlng.lng.toFixed(6) };
+          if(lmarker) lmarker.setLatLng([pickMark.lat, pickMark.lon]);
+          else lmarker = L.circleMarker([pickMark.lat, pickMark.lon], { radius: 10, color: '#fff', weight: 3, fillColor: '#e0362b', fillOpacity: 1 }).addTo(lmap);
+          mapNote(x);
+        });
+      }
+      setTimeout(() => lmap.invalidateSize(), 30);
+      if(lmapRide !== r.id){
+        lmapRide = r.id; pickMark = null;
+        if(lmarker){ lmarker.remove(); lmarker = null; }
+        if(lhere){ lhere.remove(); lhere = null; }
+        const c = r.here || DK; lmap.setView([c.lat, c.lon], 15);
+      }
+      if(r.here && !lhere) lhere = L.circleMarker([r.here.lat, r.here.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#2f7fe0', fillOpacity: 1 }).addTo(lmap);
+      mapNote(r);
+    }).catch(() => { note.textContent = 'Mapu sa nepodarilo načítať. Skontroluj internet.'; });
+  }
+  function openPick(tab){
+    const r = S.current && S.current.ride; if(!r || !r.noStart) return;
+    pickTab = tab; if(document.activeElement) document.activeElement.blur();
+    reSum(); window.scrollTo(0, 0);
+    if(tab === 'map') showMap(r);
+    if(tab === 'addr' && !addrRes.length) setTimeout(() => $('pkQ').focus(), 50);
+  }
+  document.querySelectorAll('[data-pick]').forEach(b => onTap(b, () => openPick(b.dataset.pick)));
+  document.querySelectorAll('[data-ptab]').forEach(b => onTap(b, () => openPick(b.dataset.ptab)));
+  onTap($('pickEdit'), () => openPick((S.current && S.current.ride && S.current.ride.pick && S.current.ride.pick.kind) || 'stand'));
+  onTap($('pickClose'), () => { pickTab = null; reSum(); });
+  onTap($('pkGo'), searchAddr);
+  $('pkQ').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); searchAddr(); } });
+  onTap($('pkMapOk'), () => {
+    const r = S.current && S.current.ride; if(!r) return;
+    if(!pickMark){ $('pkMapNote').textContent = 'Najprv ťukni na mapu, kde zákazník nastúpil.'; return; }
+    const m = pickMark, nm = revName(m);
+    const p = { kind: 'map', name: nm || 'Bod na mape', lat: m.lat, lon: m.lon };
+    setPick(r, p);
+    if(!nm) revName(m, () => { const x = S.current && S.current.ride; const n2 = revName(m); if(x && x.pick === p && n2){ p.name = n2; writeLocal(); reSum(); } });
+  });
+
+  // Nastavenia: potvrdené stanovištia (premenovať, zmazať) a nové miesta z GPS (pridať, nie).
+  function fillStands(){
+    const box = $('standSet'); box.textContent = '';
+    const list = standCounts(), cands = standCands();
+    if(!list.length && !cands.length){ box.append(el('div', 'hint', 'Zatiaľ žiadne.')); return; }
+    const row = (name, sub, acts) => {
+      const r = el('div', 'standrow'), t = el('span', '', name); t.append(document.createElement('br'), el('small', '', sub));
+      const a = el('div', 'acts'); acts.forEach(([lbl, fn]) => { const b = el('button', '', lbl); b.type = 'button'; b.onclick = fn; a.append(b); });
+      r.append(t, a); box.append(r);
+    };
+    list.forEach(({ s, n }) => row(s.name, n + ' ' + (n === 1 ? 'nástup' : n >= 2 && n <= 4 ? 'nástupy' : 'nástupov'), [
+      ['Premenovať', () => { const v = prompt('Názov stanovišťa', s.name); if(v && v.trim()){ s.name = v.trim().slice(0, 40); saveSettings(); fillStands(); } }],
+      ['Zmazať', () => { if(!confirm('Zmazať stanovište „' + s.name + '“? Apka ho už nebude ponúkať.')) return; S.settings.stands = stands().filter(x => x !== s); (S.settings.standsNo = S.settings.standsNo || []).push({ lat: s.lat, lon: s.lon }); saveSettings(); fillStands(); }],
+    ]));
+    cands.forEach(c => row(candName(c, fillStands), 'nové miesto · ' + c.n + '× z GPS', [
+      ['Pridať', () => { const nm = revName(c); const v = prompt('Názov stanovišťa', nm || ''); if(v === null) return; (S.settings.stands = stands().slice()).push({ id: newId('s'), name: (v.trim() || nm || 'Stanovište ' + (stands().length + 1)).slice(0, 40), lat: +c.lat.toFixed(6), lon: +c.lon.toFixed(6) }); saveSettings(); fillStands(); }],
+      ['Nie', () => { (S.settings.standsNo = S.settings.standsNo || []).push({ lat: +c.lat.toFixed(6), lon: +c.lon.toFixed(6) }); saveSettings(); fillStands(); }],
+    ]));
+  }
 
   // ---------- zadávanie sumy v súhrne ----------
   const amt = $('amt');
@@ -1444,7 +1770,17 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     const ride = { id: pend.id, t: pend.endT, amt: c + tip, pay };
     if(tip) ride.tip = tip;
     if(pend.approachM != null){ ride.approachM = pend.approachM; ride.approachMs = pend.approachMs; }
+    if(pend.apPos) ride.apPos = pend.apPos;
     ride.src = pend.src || 'street';
+    if(pend.noStart){
+      if(pend.pick){
+        ride.startPos = { lat: pend.pick.lat, lon: pend.pick.lon };
+        ride.startPick = pend.pick.kind; ride.startName = pend.pick.name;
+        if(pend.pickKm != null) ride.pickKm = pend.pickKm;
+        if(pend.pickMs){ ride.startT = pend.endT - pend.pickMs; ride.startEst = true; }
+      }
+      if(pend.here) ride.endPos = pend.here;
+    }
     if(!pend.noStart){
       ride.startT = pend.startT;
       if(pend.startPos) ride.startPos = pend.startPos;
@@ -1696,6 +2032,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('sHide').setAttribute('aria-checked', String(!!s.hideTotals));
     $('setErr').hidden = true;
     fillArrSettings();
+    fillStands();
   }
   function saveSettings(){ S.updatedAt = Date.now(); writeLocal(); }
   SET_FIELDS.forEach(f => $(f.id).addEventListener('change', () => {
@@ -1724,16 +2061,25 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('edWhen').textContent = (shiftId ? day(r.t) + ' ' : '') + hm(r.t);
     $('edPrice').value = eurN(r.amt - tip); $('edTip').value = eurN(tip);
     $('edKm').value = kmUsed(r) != null ? fmtKmNum(kmUsed(r)) : '';
-    $('edKmNote').textContent = r.dist != null ? '· GPS ' + fmtKm(gpsKm(r)) : '';
+    $('edKmNote').textContent = r.dist != null ? 'GPS ' + fmtKm(gpsKm(r)) : r.pickKm != null ? 'po cestách ' + fmtKm(r.pickKm) : '';
+    $('edKmNote').hidden = !$('edKmNote').textContent;
     $('edErr').hidden = true; openRide = null; $('edDel').textContent = 'Zmazať jazdu';
     renderEdit(); render(); window.scrollTo(0, 0);
   }
   function renderEdit(){
+    if(!editCtx) return;
     document.querySelectorAll('[data-esrc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.esrc === editCtx.src)));
     document.querySelectorAll('[data-epay]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.epay === editCtx.pay)));
     const p = parseMoney($('edPrice').value), t = $('edTip').value.trim() === '' ? 0 : parseMoney($('edTip').value);
     $('edSave').textContent = 'Uložiť opravu' + (Number.isFinite(p) && Number.isFinite(t) ? ' · ' + eur(p + t) : '');
+    // rovnako ako v súhrne: rýchle sumy a „↑ X €“ dorovná prepitné na celé euro nahor
+    document.querySelectorAll('#edChips .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.c === p)));
+    const rb = $('edTipRound');
+    if(Number.isFinite(p) && p > 0 && Number.isFinite(t)){ const to = (Math.floor((p + t) / 100) + 1) * 100; rb.hidden = false; rb.dataset.tip = to - p; rb.textContent = '↑ ' + (to / 100) + ' €'; rb.setAttribute('aria-label', 'Dorovnať na ' + (to / 100) + ' €'); }
+    else rb.hidden = true;
   }
+  CHIPS.forEach(c => { const b = el('button', 'chip', (c / 100) + ' €'); b.type = 'button'; b.dataset.c = c; b.onclick = () => { $('edPrice').value = eurN(c); $('edErr').hidden = true; renderEdit(); }; $('edChips').append(b); });
+  onTap($('edTipRound'), () => { $('edTip').value = eurN(+$('edTipRound').dataset.tip); $('edErr').hidden = true; renderEdit(); });
   const edStep = (id, d, isKm) => () => {
     const inp = $(id);
     if(isKm){ let v = parseKmDec(inp.value || '0'); if(!Number.isFinite(v)) v = 0; inp.value = fmtKmNum(Math.max(0, Math.round((v + d) * 10) / 10)); }

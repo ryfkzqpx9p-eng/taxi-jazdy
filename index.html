@@ -244,7 +244,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .rp-estv b{font-size:26px;margin:0}
 .rp-gap{font-size:11px;color:var(--gap,#97c459)}
 /* skrytý odhad: bodky, kým vodič nepodrží prst */
-.est{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.est{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}   /* cursor: iOS inak nepošle click */
 .peekh{display:none;font-style:normal}
 body.hideest .peekh{display:inline}
 body.hideest:not(.peek) .est{color:transparent!important;position:relative}
@@ -401,6 +401,16 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 .rp-dest .v{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rp-muted)}
 .rp-dest.set .v{color:var(--rp-fg)}
 .rp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+/* výber cieľa hneď po Štart jazdy */
+#shiftView.picking #meter,#shiftView.picking #profitDetail,
+#ridePanel.picking .rp-src,#ridePanel.picking #rpDest,#ridePanel.picking .rp-row,#ridePanel.picking #rpEstRow{display:none}
+.rp-pq{font-size:16px;font-weight:700}
+.rp-pl{font-size:11px;color:var(--rp-muted);letter-spacing:.04em;text-transform:uppercase;margin:6px 0 3px}
+.rp-pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rp-pg button,.rp-pb button{min-height:42px;border-radius:9px;background:var(--rp-line);color:var(--rp-fg);font-weight:600;font-size:14px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-pg.o button{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.rp-pb{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.rp-pb button{background:none;border:1.5px solid var(--rp-line)}
 .rp-next{min-height:38px;border:1.5px solid var(--rp-line);border-radius:10px;background:none;color:var(--rp-fg);font-weight:600;font-size:14px;padding:0 10px;white-space:nowrap}
 
 /* Ride list */
@@ -558,7 +568,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <div class="setrow"><label for="sRateHigh">Sadzba mimo mesta</label><div class="field"><input id="sRateHigh" inputmode="decimal" autocomplete="off"><span class="unit">€/km</span></div></div>
       <div class="setrow"><label for="sMinFare">Minimálna suma</label><div class="field"><input id="sMinFare" inputmode="decimal" autocomplete="off"><span class="unit">€</span></div></div>
       <div class="setrow"><span>Zaokrúhliť na</span><div class="seg" role="group" aria-label="Zaokrúhľovanie odhadu"><button type="button" id="sRound10">0,10 €</button><button type="button" id="sRound50">0,50 €</button></div></div>
-      <div class="setrow"><span id="sHideEstLbl">Skryť odhad počas jazdy<small style="display:block;font-weight:400;font-size:12px;color:var(--muted)">ukáže sa, kým podržíš prst na bodkách</small></span><button type="button" class="switch" id="sHideEst" role="switch" aria-labelledby="sHideEstLbl"></button></div>
+      <div class="setrow"><span id="sHideEstLbl">Skryť odhad počas jazdy<small style="display:block;font-weight:400;font-size:12px;color:var(--muted)">ťuknutím na bodky sa ukáže na 1 s</small></span><button type="button" class="switch" id="sHideEst" role="switch" aria-labelledby="sHideEstLbl"></button></div>
     </div>
     <div class="panel">
       <h2>Vyúčtovanie smeny</h2>
@@ -715,12 +725,13 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <div class="rp-main"><span class="rp-time" id="rpTime">00:00</span><span class="rp-km" id="rpKm">0,0 km</span></div>
       <div class="rp-sub" id="rpSub"></div>
       <div class="rp-gap" id="rpGap" hidden></div>
-      <div class="rp-est" id="rpEstRow"><div class="rp-estv"><span><em id="rpEstL">odhad</em><i class="peekh"> · podrž</i></span><b id="rpEst" class="est">3,00 €</b><i class="rp-bar" id="rpBar"></i></div>
+      <div class="rp-est" id="rpEstRow"><div class="rp-estv"><span><em id="rpEstL">odhad</em><i class="peekh"> · ťukni</i></span><b id="rpEst" class="est">3,00 €</b><i class="rp-bar" id="rpBar"></i></div>
         <div class="rp-seg" role="group" aria-label="Sadzba za km"><button type="button" id="rpBase">1,00 €</button><button type="button" id="rpHigh">1,20 €</button></div>
       </div>
       <div class="rp-seg rp-src" role="group" aria-label="Nástup klienta"><button type="button" data-src="street">Ulica</button><button type="button" data-src="phone">Telefón</button><button type="button" data-src="driver">Od vodiča</button></div>
       <button type="button" class="rp-dest" id="rpDest" hidden><span class="k" id="rpDestK">+ Cieľ</span><span class="v" id="rpDestV"></span></button>
       <div class="rp-row"><a class="rp-waze" id="rpWaze" href="https://waze.com/ul" target="_blank" rel="noopener">Navigovať vo Waze</a><button type="button" class="rp-next" id="rpNextAdd">+ Ďalšia</button></div>
+      <div id="rpPick" hidden><div class="rp-pq">Kam ide zákazník?</div><div class="rp-pl" id="rpPickL1">Mesto</div><div class="rp-pg" id="rpPickC"></div><div class="rp-pl" id="rpPickL2">Mimo mesta</div><div class="rp-pg o" id="rpPickO"></div><div class="rp-pb"><button type="button" id="rpPickMore">Iné…</button><button type="button" id="rpPickNo">Bez cieľa</button></div></div>
     </div>
     <button type="button" class="nxrow" id="nxRow" hidden><span><span class="k" id="nxRowK"></span><span class="v" id="nxRowV"></span></span><b aria-hidden="true">›</b></button>
     <div class="endrow"><button type="button" class="bigstart" id="rideEnd" hidden><span id="rideEndT">Koniec jazdy</span><small id="rideEndS">zastaví meranie a ukáže súhrn</small></button><button type="button" class="btn btn-ghost" id="nxAddRide">+ Ďalšia jazda</button></div>
@@ -844,7 +855,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 31</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 32</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -868,12 +879,14 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // Odhad ceny vidí len vodič: bodky, podržaním prsta sa ukáže suma.
   document.body.classList.toggle('hideest', !!S.settings.hideEst);
   const peekOff = () => document.body.classList.remove('peek');
-  document.addEventListener('pointerdown', e => {
+  // Ťuknutie na bodky ukáže sumu na 1 s (pod prstom by ju nebolo vidieť).
+  let peekTimer = 0;
+  document.addEventListener('click', e => {
     if(!e.target.closest || !e.target.closest('.est')) return;
     if(e.target.closest('#rpEstRow.reveal')){ destShow = 0; renderRide(); return; }   // ťuknutie skryje predpokladanú cenu hneď
-    document.body.classList.add('peek');
+    document.body.classList.add('peek'); clearTimeout(peekTimer); peekTimer = setTimeout(peekOff, 1000);
   });
-  ['pointerup', 'pointercancel', 'blur'].forEach(t => window.addEventListener(t, peekOff));
+  window.addEventListener('blur', peekOff);
   document.addEventListener('visibilitychange', peekOff);
 
   function readLocal(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
@@ -1476,6 +1489,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       } else $('rpEstL').textContent = 'odhad';
       const gt = gapText(r); $('rpGap').hidden = !gt; $('rpGap').textContent = gt;
       renderDest(mode, r);
+      renderPick(mode, r);
       const wt = mode === 'approach' ? r.pre && r.pre.from : r.dest;   // Waze: k zákazníkovi alebo do cieľa
       $('rpWaze').href = wt ? wazeUrl(wt) : 'https://waze.com/ul';
       $('rpWaze').textContent = wt ? 'Waze → ' + wt.name : 'Navigovať vo Waze';
@@ -1599,7 +1613,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // ---------- akcie jazdy ----------
   function startRide(){
     const cur = S.current; if(!cur || cur.ride) return;
-    cur.ride = { id: newId('r'), startT: Date.now(), dist: 0, gps: 0, route: 0, line: 0 };
+    cur.ride = { id: newId('r'), startT: Date.now(), dist: 0, gps: 0, route: 0, line: 0, pickT: Date.now() + 30000 };
     commit();
     startTracking();
   }
@@ -1618,6 +1632,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(r.last) r.startPos = { lat: r.last.lat, lon: r.last.lon, acc: r.last.acc }; else delete r.startPos;
     r.startT = now; delete r.approach;
     if(r.pre && r.pre.to && !r.dest){ r.dest = r.pre.to; rateFromDest(r, false); }   // cieľ z objednávky určí aj sadzbu
+    if(!r.dest) r.pickT = now + 30000;   // inak sa spýta, kam zákazník ide
     commit();
   }
   function noShow(){
@@ -2367,6 +2382,28 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   $('plQ').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); plSearch(); } });
   onTap($('plClose'), () => { plCtx = null; renderOverlays(); if(nxDraft) renderNx(); else render(); });
   onTap($('plNone'), () => plChoose(null));
+  // Výber cieľa hneď po štarte: veľké tlačidlá, poradie podľa abecedy napevno (ruka si zvykne, kde čo je).
+  const PICK_C = ['Banisko', 'Brezovec', 'Bysterec', 'Centrum', 'Kňažia', 'Medzihradné', 'Mokraď', 'Nemocnica', 'Záskalie'];
+  const PICK_O = ['Bziny', 'Jasenová', 'O. Poruba', 'Párnica', 'Veličná', 'Vyšný Kubín'];
+  const PICK_SHORT = { 'Vyšný Kubín': 'V. Kubín', 'Medzihradné': 'Medzihrad.' };
+  let pickBuilt = false;
+  function renderPick(mode, r){
+    const on = mode === 'riding' && !r.dest && r.pickT > Date.now();
+    $('rpPick').hidden = !on; $('ridePanel').classList.toggle('picking', on);
+    $('shiftView').classList.toggle('picking', on);   // tržba sa na chvíľu skryje, aby Koniec jazdy ostal na obrazovke
+    if(!on || pickBuilt) return;
+    pickBuilt = true;
+    $('rpPickL1').textContent = 'Mesto · ' + eurN(S.settings.rate) + ' €';
+    $('rpPickL2').textContent = 'Mimo mesta · ' + eurN(S.settings.rateHigh) + ' €';
+    [[PICK_C, 'rpPickC'], [PICK_O, 'rpPickO']].forEach(([names, id]) => names.forEach(n => {
+      const p = PLACES.find(x => x.name === n); if(!p) return;
+      const b = el('button', '', PICK_SHORT[n] || n); b.type = 'button';
+      onTap(b, () => { const x = S.current && S.current.ride; if(!x) return; delete x.pickT; x.dest = placeOf(p); rateFromDest(x, true); commit(); });
+      $(id).append(b);
+    }));
+  }
+  onTap($('rpPickNo'), () => { const x = S.current && S.current.ride; if(!x) return; delete x.pickT; commit(); });
+  onTap($('rpPickMore'), () => { const x = S.current && S.current.ride; if(!x) return; delete x.pickT; commit(); $('rpDest').click(); });
   // Cieľ rozbehnutej jazdy: nepovinný, stačí približne – na odhad konca jazdy
   onTap($('rpDest'), () => {
     const r = S.current && S.current.ride; if(!r || r.endT || r.approach) return;

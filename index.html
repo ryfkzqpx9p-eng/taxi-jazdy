@@ -329,6 +329,10 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 .pklist button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:11px 2px;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:15px;width:100%}
 .pklist button span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pklist button span+span{color:var(--muted);font-size:13px;white-space:nowrap;flex:none}
+.pklist .plrow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.pklist .plrow button{border-bottom:0;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 2px}
+.pklist .plrow button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.plwz{flex:none;display:flex;align-items:center;min-height:42px;padding:0 12px;border:1.5px solid var(--accent);border-radius:10px;color:var(--accent-fg);font-weight:600;font-size:14px;text-decoration:none}
 .pkq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .pkq .field input{font-size:17px;padding:10px 0}
 .pkq .btn{width:auto;min-height:0;padding:0 14px;font-size:15px}
@@ -688,7 +692,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <!-- VÝBER MIESTA: časté miesta, časti mesta, obce, adresa -->
     <section class="panel stack" id="plView" hidden>
       <div class="pkhead"><span id="plTitle">Odkiaľ</span><button type="button" class="linkbtn" id="plClose">Späť ✕</button></div>
-      <div class="pkq"><div class="field"><input id="plQ" autocomplete="off" enterkeyhint="search" placeholder="adresa, napr. Radlinského 12" aria-label="Hľadať adresu"></div><button type="button" class="btn btn-ghost" id="plGo">Hľadať</button></div>
+      <div class="pkq"><div class="field"><input id="plQ" autocomplete="off" enterkeyhint="search" placeholder="🎤 nadiktuj adresu" aria-label="Hľadať adresu – napíš alebo nadiktuj"></div><button type="button" class="btn btn-ghost" id="plGo">Hľadať</button></div>
       <div class="hint" id="plNote" hidden style="margin:0"></div>
       <div class="pklist" id="plRes" hidden></div>
       <div id="plGroups"></div>
@@ -755,7 +759,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
         <div class="seg three" role="group" aria-label="Spôsob zadania nástupu"><button type="button" data-ptab="stand">Stanovište</button><button type="button" data-ptab="addr">Adresa</button><button type="button" data-ptab="map">Mapa</button></div>
         <div id="pkStand" class="stack" style="gap:6px"><div class="pklist" id="pkStandList"></div><div class="hint" id="pkStandNote" style="margin:0"></div></div>
         <div id="pkAddr" class="stack" style="gap:6px">
-          <div class="pkq"><div class="field"><input id="pkQ" autocomplete="off" enterkeyhint="search" placeholder="Radlinského 12" aria-label="Adresa nástupu"></div><button type="button" class="btn btn-ghost" id="pkGo">Hľadať</button></div>
+          <div class="pkq"><div class="field"><input id="pkQ" autocomplete="off" enterkeyhint="search" placeholder="🎤 Radlinského 12" aria-label="Adresa nástupu – napíš alebo nadiktuj"></div><button type="button" class="btn btn-ghost" id="pkGo">Hľadať</button></div>
           <div class="pklist" id="pkRes"></div><div class="hint" id="pkAddrNote" style="margin:0">Hľadá sa v okolí Dolného Kubína.</div>
         </div>
         <div id="pkMap" class="stack" style="gap:6px">
@@ -855,7 +859,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 32</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 33</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1839,8 +1843,19 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     }
   }
   // Hľadanie adresy v okolí Dolného Kubína (OpenStreetMap); spoločné pre nástup aj ďalšiu jazdu.
+  // Okolie Dolného Kubína aj celé Slovensko (napr. „Hviezdoslavova 5 Ružomberok“); vyššie idú výsledky, kde sedí viac slov z hľadania (mesto).
   async function nominatim(q){
-    const j = await fetchJson('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=sk&countrycodes=sk&viewbox=19.10,49.32,19.50,49.10&bounded=1&q=' + encodeURIComponent(q), 10000);
+    const u = b => 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=sk&countrycodes=sk&viewbox=19.10,49.32,19.50,49.10&bounded=' + b + '&q=' + encodeURIComponent(q);
+    const near = await fetchJson(u(1), 10000);
+    let far = []; try{ far = await fetchJson(u(0), 10000); }catch(e){ if(!Array.isArray(near)) throw e; }
+    const out = nominatimMap(near).concat(nominatimMap(far)), seen = new Set();
+    const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const words = norm(q).split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+    const score = a => { const t = norm(a.name + ' ' + a.sub); return words.filter(w => t.includes(w)).length; };
+    return out.filter(a => { const k = a.name + '|' + a.sub; return !seen.has(k) && seen.add(k); })
+      .map((a, i) => ({ a, i, s: score(a) })).sort((x, y) => y.s - x.s || x.i - y.i).slice(0, 6).map(x => x.a);
+  }
+  function nominatimMap(j){
     return (Array.isArray(j) ? j : []).map(x => {
       const a = x.address || {}, st = [a.road || a.pedestrian || a.square, a.house_number].filter(Boolean).join(' ');
       const town = a.town || a.city || a.village || a.suburb || '';
@@ -2347,7 +2362,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // --- výber miesta (pre ďalšiu jazdu aj cieľ rozbehnutej jazdy) ---
   function openPlaces(title, sel, cb, none){
     plCtx = { cb, sel, none }; plRes = [];
-    $('plTitle').textContent = title; $('plQ').value = ''; $('plNote').hidden = true;
+    $('plTitle').textContent = title; $('plQ').value = ''; $('plNote').hidden = false;
+    $('plNote').textContent = 'Ťukni do poľa a na klávesnici stlač 🎤.';
     renderPl(); renderOverlays(); window.scrollTo(0, 0);
   }
   function renderPl(){
@@ -2363,7 +2379,14 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       g.append(box);
     });
     const r = $('plRes'); r.textContent = '';
-    plRes.forEach(a => pickItem(r, a.name, a.sub, () => { rememberPlace(a); plChoose({ name: a.name, lat: a.lat, lon: a.lon }); }));
+    // Riadok = len vybrať miesto; „Waze“ = vybrať a hneď navigovať (odkaz, aby ho iPhone otvoril priamo z ťuknutia).
+    plRes.forEach(a => {
+      const p = { name: a.name, lat: a.lat, lon: a.lon }, row = el('div', 'plrow');
+      pickItem(row, a.name, a.sub, () => { rememberPlace(a); plChoose(p); });
+      const w = el('a', 'plwz', 'Waze'); w.href = wazeUrl(p); w.target = '_blank'; w.rel = 'noopener';
+      w.addEventListener('click', () => { if(!plCtx) return; rememberPlace(a); plChoose(p); });
+      row.append(w); r.append(row);
+    });
     r.hidden = !plRes.length;
     $('plNone').hidden = !plCtx.none;
   }
@@ -2374,7 +2397,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(!navigator.onLine){ note.textContent = 'Hľadanie adresy potrebuje internet. Vyber miesto zo zoznamu.'; return; }
     if(plBusy) return;
     plBusy = true; note.textContent = 'Hľadám…'; $('plQ').blur();
-    try{ plRes = await nominatim(q); note.textContent = plRes.length ? 'Ťukni na správnu adresu. Zapamätá sa medzi častými.' : 'Nič som nenašiel. Skús len ulicu alebo názov miesta.'; }
+    try{ plRes = await nominatim(q); note.textContent = plRes.length ? 'Ťukni na adresu, alebo Waze = hneď navigovať.' : 'Nič som nenašiel. Skús len ulicu, alebo pridaj mesto.'; }
     catch(e){ plRes = []; note.textContent = 'Hľadanie zlyhalo. Skús znova.'; }
     finally{ plBusy = false; renderPl(); }
   }

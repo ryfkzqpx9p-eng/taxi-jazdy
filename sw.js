@@ -1,5 +1,5 @@
 // Offline režim: najprv sieť (aby prišli nové verzie), bez signálu posledná uložená kópia.
-const CACHE = 'taxi-jazdy-v29';
+const CACHE = 'taxi-jazdy-v30';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

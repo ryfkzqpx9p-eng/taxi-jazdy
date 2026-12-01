@@ -429,6 +429,78 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .toast{background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
 .toast span{flex:1;min-width:0}
 .toast button{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px}
+/* iPad (rozloženie B): od šírky 451 bodov – väčšie písmo a tlačidlá, tržba/zisk/jazdy v jednom riadku, Koniec jazdy vedľa + Ďalšia jazda. iPhone (do 450) ostáva bez zmeny. */
+.endrow{display:contents}
+.endrow>#nxAddRide{display:none}
+@media (min-width:451px){
+  body{font-size:18px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+  .wrap{max-width:720px;gap:14px}
+  .brand h1{font-size:26px}
+  h2{font-size:16px}
+  .btn{min-height:60px;font-size:21px}
+  .btn-ghost{min-height:56px;font-size:19px}
+  .row3 .btn{min-height:54px;font-size:17px}
+  .chip{min-height:46px;font-size:18px}
+  .seg button{min-height:42px;font-size:18px}
+  .seg.three button{font-size:17px}
+  .field input{font-size:24px}
+  .hint{font-size:15px}
+  /* taxameter: Tržba + Zisk vľavo, V kase / Na účte / Jazdy vpravo, jeden riadok */
+  .meter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch}
+  .meter>*{grid-column:1/-1}
+  .meter>.meter-head{grid-row:1}
+  .meter>.meter-row{grid-column:1;grid-row:2;align-self:end}
+  .meter>.meter-grid{grid-column:2;grid-row:2;border-top:0;border-left:1px solid var(--line);align-self:stretch;grid-template-columns:1fr 1fr .8fr}
+  .meter-grid>div{padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
+  .meter-grid .k{font-size:12px}
+  .meter-grid .v{font-size:24px}
+  .meter-total{font-size:56px}
+  .meter-profit .v{font-size:26px}
+  .meter-label{font-size:14px}
+  .meter-foot,.marr{font-size:14px}
+  #shiftView.riding .meter-grid{display:flex}
+  #shiftView.riding .meter-grid>div:not(:last-child){display:none}
+  #shiftView.riding .meter-grid>div:last-child{border-left:0;align-items:flex-end;padding-right:16px}
+  #shiftView.riding .meter{grid-template-columns:minmax(0,1fr) auto}
+  /* jazda */
+  .bigstart{min-height:84px;font-size:34px}
+  .bigstart small{font-size:14px}
+  .ridepanel{padding:12px 16px 14px;gap:8px}
+  .rp-lbl{font-size:13px} .rp-cancel{font-size:15px}
+  .rp-time{font-size:44px} .rp-km{font-size:36px}
+  .rp-sub,.rp-gap{font-size:13px}
+  .rp-estv span{font-size:13px} .rp-estv b{font-size:32px}
+  .rp-seg{width:150px} .rp-seg button{min-height:40px;font-size:15px}
+  .rp-src{width:auto} .rp-src button{font-size:16px}
+  .rp-dest{min-height:40px;font-size:16px}
+  .rp-waze{min-height:46px;font-size:16px}
+  .rp-row{grid-template-columns:minmax(0,1fr)}
+  .rp-row>.rp-next{display:none}
+  .endrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+  .endrow:not(:has(>#rideEnd:not([hidden]))){display:none}
+  .endrow>#rideEnd:not([hidden])+#nxAddRide{display:flex;min-height:84px;height:auto}
+  .nxrow{padding:8px 14px}
+  .nxrow .k{font-size:14px} .nxrow .v{font-size:17px}
+  /* ďalšia jazda */
+  .nxl{grid-template-columns:60px minmax(0,1fr)}
+  .nxl>span{font-size:15px}
+  .nxchips button{min-height:40px;font-size:16px;padding:0 10px}
+  .nxtime{grid-template-columns:60px 54px minmax(0,1fr) 54px}
+  .nxtime .step{min-height:42px}
+  .nxt{font-size:32px}
+  .nxraw input,.nxpair .field input{font-size:18px}
+  .nxinfo{font-size:15px} .nxinfo small{font-size:14px}
+  .nxc-h b{font-size:34px} .nxc-h span{font-size:15px}
+  .nxc-r{font-size:20px} .nxc-s{font-size:14px}
+  .nxc-b>*{min-height:44px;font-size:15px}
+  .plchips button{min-height:42px;font-size:17px}
+  /* zoznam jázd a súhrn */
+  .ride{font-size:18px;padding:14px 2px}
+  .ride .no{font-size:19px} .ride .meta{font-size:16px} .ride .amt{font-size:26px}
+  .sum{font-size:17px}
+  .sumrow .btn{min-height:54px;font-size:18px}
+  #nxView .sumrow .btn{min-height:54px;font-size:18px}
+}
 @media (prefers-reduced-motion:no-preference){ .meter-total.bump{animation:bump .35s ease-out} @keyframes bump{40%{transform:scale(1.04)}} }
 </style>
 </head>
@@ -636,7 +708,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div class="rp-row"><a class="rp-waze" id="rpWaze" href="https://waze.com/ul" target="_blank" rel="noopener">Navigovať vo Waze</a><button type="button" class="rp-next" id="rpNextAdd">+ Ďalšia</button></div>
     </div>
     <button type="button" class="nxrow" id="nxRow" hidden><span><span class="k" id="nxRowK"></span><span class="v" id="nxRowV"></span></span><b aria-hidden="true">›</b></button>
-    <button type="button" class="bigstart" id="rideEnd" hidden><span id="rideEndT">Koniec jazdy</span><small id="rideEndS">zastaví meranie a ukáže súhrn</small></button>
+    <div class="endrow"><button type="button" class="bigstart" id="rideEnd" hidden><span id="rideEndT">Koniec jazdy</span><small id="rideEndS">zastaví meranie a ukáže súhrn</small></button><button type="button" class="btn btn-ghost" id="nxAddRide">+ Ďalšia jazda</button></div>
     <button type="button" class="btn btn-ghost noshow" id="noShowBtn" hidden>Zákazník nečakal</button>
     <div class="row3" id="extraBtns"><button type="button" class="btn btn-ghost" id="approachBtn">Po zákazníka</button><button type="button" class="btn btn-ghost" id="missBtn">Ušlá jazda</button><button type="button" class="btn btn-ghost" id="pauseBtn">Pauza</button></div>
     <div class="row2" id="nsRow"><button type="button" class="btn btn-ghost" id="noStartBtn">Jazda bez štartu</button><button type="button" class="btn btn-ghost" id="nxAddBtn">+ Ďalšia jazda</button></div>
@@ -757,7 +829,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 29</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 30</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -2193,6 +2265,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   onTap($('nxClose'), closeNx);
   onTap($('nxAddBtn'), () => openNx(null));
   onTap($('rpNextAdd'), () => openNx(null));
+  onTap($('nxAddRide'), () => openNx(null));
   onTap($('nxRow'), () => { const it = nextList()[0]; if(it) openNx(it); });
 
   // --- výber miesta (pre ďalšiu jazdu aj cieľ rozbehnutej jazdy) ---

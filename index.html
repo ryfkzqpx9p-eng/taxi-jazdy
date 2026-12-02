@@ -850,7 +850,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 34</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 36</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -991,12 +991,14 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const st = shiftStats(), s = S.settings, now = Date.now(), t = totals(cur).total;
     // pracovný čas od začiatku smeny alebo od zadania tachometra, bez páuz
     const elapsed = cur.kmNow ? Math.max(0, (now - cur.kmNow.t) - (pausedNow(cur) - (cur.kmNow.paused || 0))) : workMs(cur);
+    // Km sa dopočítavajú len z reálne najazdených jázd (GPS). Podľa času sa už nedopočítavajú – počas státia by km (a náklady) rástli zo vzduchu.
     const extra = since => st.gpsRatio != null
       ? { km: rideKmNow(cur, since) * st.gpsRatio, how: 'gps' }
-      : st.kmh != null ? { km: elapsed / 3600000 * st.kmh, how: 'time' } : null;
+      : null;
     let km, how, base = null;
-    if(cur.kmNow){ const e = extra(cur.kmNow.t) || { km: 0, how: 'time' }; base = cur.kmNow.km - cur.kmStart; km = base + e.km; how = 'tacho'; }
-    else { const e = extra(cur.startedAt); if(!e) return null; km = e.km; how = e.how; }
+    const g = cur.gpsKm || 0;
+    if(cur.kmNow){ const gs = g - (cur.kmNow.gk || 0); const e = gs >= 0.1 ? { km: gs } : (extra(cur.kmNow.t) || { km: 0 }); base = cur.kmNow.km - cur.kmStart; km = base + e.km; how = 'tacho'; }
+    else { const e = g >= 0.3 ? { km: g, how: 'gpsshift' } : extra(cur.startedAt); if(!e) return null; km = e.km; how = e.how; }
     km = Math.max(0, Math.round(km));   // celé km, ako na tachometri
     const owner = Math.round(Math.max(0, km - s.kmFree) * s.ownerRate);
     const gas = st.gasPerKm != null ? Math.round(km * st.gasPerKm) : 0;
@@ -1025,11 +1027,12 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(!p){ line('Tržba', eur(totals(cur).total)); line('Zisk', '≈ ' + eur(Math.round(totals(cur).total * ratio)), 'earn', Math.round(ratio * 100) + ' % z tržby'); $('pdHow').textContent = 'Zatiaľ nie sú známe km ani hodiny z ukončených smien.'; return; }
     const s = S.settings;
     line('Tržba', eur(p.t));
-    line('Km smeny', '~ ' + kmS(p.km) + ' km', '', p.how === 'tacho' ? 'tachometer' : 'odhad');
+    line('Km smeny', '~ ' + kmS(p.km) + ' km', '', p.how === 'tacho' ? 'tachometer' : p.how === 'gpsshift' ? 'GPS' : 'odhad');
     const hrs = p.elapsed / 3600000;
     const durTxt = Math.floor(hrs) + ' h ' + String(Math.round((hrs % 1) * 60)).padStart(2, '0') + ' min';
     $('pdHow').textContent = p.how === 'tacho'
       ? 'Tachometer ' + km(cur.kmNow.km) + ' o ' + hm(cur.kmNow.t) + (p.km - p.base >= 0.5 ? ' + odhad ' + kmS(p.km - p.base) + ' km odvtedy' : '') + '.'
+      : p.how === 'gpsshift' ? 'Km zmerané GPS počas smeny (bez pauzy): ' + kmS(p.km) + ' km. Ak bola apka na pozadí, môžu byť nižšie.'
       : p.how === 'gps' ? 'Km so zákazníkom ' + kmS(rideKmNow(cur)) + ' × ' + p.st.gpsRatio.toLocaleString('sk-SK', { maximumFractionDigits: 2 }) + ' (pomer z vašich smien s GPS).'
       : durTxt + ' × ' + p.st.kmh.toLocaleString('sk-SK', { maximumFractionDigits: 1 }) + ' km/h (priemer vašich smien).';
     line('Majiteľovi', '− ' + eur(p.owner), 'cost', '(' + kmS(p.km) + ' − ' + s.kmFree + ') × ' + eurN(s.ownerRate));
@@ -1042,7 +1045,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const er = $('pdErr'), k = parseKm($('pdKm').value);
     if(!Number.isFinite(k)){ er.textContent = 'Zadajte stav tachometra v celých kilometroch.'; er.hidden = false; return; }
     if(k < cur.kmStart){ er.textContent = 'Stav nemôže byť menší ako na začiatku smeny (' + km(cur.kmStart) + ').'; er.hidden = false; return; }
-    er.hidden = true; cur.kmNow = { km: k, t: Date.now(), paused: pausedNow(cur) }; $('pdKm').value = ''; $('pdKm').blur(); commit();
+    er.hidden = true; cur.kmNow = { km: k, t: Date.now(), paused: pausedNow(cur), gk: cur.gpsKm || 0 }; $('pdKm').value = ''; $('pdKm').blur(); commit();
   }
   // Druh smeny pre skupiny v histórii: papier, apka bez GPS, apka s GPS.
   const shiftKind = sh => sh.paper ? 'paper' : (sh.rides.some(r => r.dist != null || r.startPos || r.endPos) ? 'gps' : 'app');
@@ -1374,14 +1377,31 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   }
   window.addEventListener('online', retryRoutes);
 
+  // ---------- GPS počas smeny ----------
+  // Km celej smeny (aj bez zákazníka) = súčet GPS krokov počas smeny mimo pauzy. Chvenie na mieste sa nepočíta
+  // (krok menší ako presnosť, alebo rýchlosť < 1 m/s). Ak apka bola na pozadí, úsek sa započíta ako vzdušná čiara (podhodnotí).
+  function shiftFix(cur, pt, spd){
+    if(cur.pauseStart){ cur.gl = null; return; }
+    if(pt.acc > 50) return;
+    const l = cur.gl;
+    if(!l){ cur.gl = { lat: pt.lat, lon: pt.lon, t: pt.t }; return; }
+    const d = distKm(l, pt) * 1000, dt = Math.max(1, (pt.t - l.t) / 1000);
+    if(d / dt > 70){ cur.gl = { lat: pt.lat, lon: pt.lon, t: pt.t }; return; }   // nereálny skok: nový začiatok merania
+    if(d < Math.max(10, pt.acc) || (spd != null && spd < 1)) return;
+    cur.gpsKm = (cur.gpsKm || 0) + d / 1000;
+    cur.gl = { lat: pt.lat, lon: pt.lon, t: pt.t };
+    if(Date.now() - lastSave > 5000){ lastSave = Date.now(); S.updatedAt = Date.now(); writeLocal(); }
+  }
   // ---------- GPS počas jazdy ----------
   function onFix(p){
     geoState = 'ok';
-    const r = S.current && S.current.ride; if(!r || r.endT) return;
+    const cur = S.current; if(!cur) return;
     const c = p.coords;
     const pt = { lat: +c.latitude.toFixed(6), lon: +c.longitude.toFixed(6), acc: Math.round(c.accuracy), t: p.timestamp || Date.now() };
-    r.acc = pt.acc;
     noteHere(pt);
+    shiftFix(cur, pt, c.speed);
+    const r = cur.ride; if(!r || r.endT) return;
+    r.acc = pt.acc;
     if(!r.startPos && pt.acc <= 100) r.startPos = { lat: pt.lat, lon: pt.lon, acc: pt.acc };
     if(r.approach && !r.apPos && pt.acc <= 100) r.apPos = { lat: pt.lat, lon: pt.lon };   // odkiaľ vodič vyrazil po zákazníka (stanovište)
     if(pt.acc > 50){ renderRide(); return; }                          // nepresný bod sa nezapočíta
@@ -1406,7 +1426,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     try{ if('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible'){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } }catch(e){}
   }
   function startTracking(){
-    if(!moving()) return;
+    if(!S.current) return;   // GPS beží celú smenu, kým je apka otvorená
     if('geolocation' in navigator && watchId == null){
       watchId = navigator.geolocation.watchPosition(onFix, err => { geoState = err.code === 1 ? 'denied' : 'error'; renderRide(); },
         { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
@@ -1415,12 +1435,14 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(!tick) tick = setInterval(rideTick, 1000);
   }
   function stopTracking(){
+    if(S.current) return;    // počas smeny sa meranie nezastavuje (ani po konci jazdy)
     if(watchId != null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} watchId = null; }
     if(tick){ clearInterval(tick); tick = null; }
-    try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock = null;
   }
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && moving()) requestWake(); });
-  function rideTick(){ if(!moving()){ stopTracking(); return; } renderRide(); }
+  // Displej sa nevypína, kým je apka otvorená (Wake Lock); po návrate do apky sa obnoví.
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') requestWake(); });
+  ['click', 'touchend'].forEach(ev => document.addEventListener(ev, () => requestWake(), { passive: true }));
+  function rideTick(){ if(!S.current){ stopTracking(); return; } if(moving()) renderRide(); }
 
   // ---------- vykreslenie jazdy a súhrnu ----------
   function gapText(r){
@@ -2621,7 +2643,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     S.current = { id: newId('s'), startedAt: Date.now(), ecv, kmStart:k, float:f, rides:[], ride:null };
     justEnded = null;
     amt.value = eurN(DEFAULT_FARE); setPay('cash');
-    commit(); window.scrollTo(0,0);
+    commit(); startTracking(); window.scrollTo(0,0);
   }
   bindAction('startForm', 'startBtn', startShift);
 
@@ -2691,7 +2713,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if((cur0.next || []).length && endNx === 'miss') cur0.next.forEach(it => (cur0.missed = cur0.missed || []).push({ id: newId('m'), t: Date.now(), reason: 'Nestihol', src: 'phone', pre: true }));
     const done =Object.assign({}, cur0, { kmEnd:k, gas:g, costs: cv.items, tags: [...endTags], rates: shiftRates(), endedAt: Date.now() });
     if(note) done.note = note;
-    delete done.kmNow; delete done.pauseStart; delete done.next;
+    delete done.kmNow; delete done.pauseStart; delete done.next; delete done.gl;
     delete done.ride;
     S.history.unshift(done); S.history = S.history.slice(0, 500);
     S.current = null; openShift = done.id;
@@ -3042,7 +3064,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); $('mWhen').textContent = ' – ' + (S.current.pauseStart ? 'pauza' : dur(workMs(S.current))); renderProfit(S.current); renderArr(S.current); nxTick(); } }, 30000);
   setInterval(() => { if(S.current && S.current.pauseStart && view === 'main') $('pauseTime').textContent = fmtClock(Date.now() - S.current.pauseStart); }, 1000);
   render();
-  startTracking();   // rozbehnutá jazda alebo cesta k zákazníkovi pokračuje po znovuotvorení apky
+  startTracking();   // rozbehnutá smena (aj jazda) pokračuje po znovuotvorení apky
+  requestWake();
   retryRoutes();     // nedopočítané úseky trasy sa skúsia znova
   if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

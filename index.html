@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Taxi Jazdy</title>
+<title>TAXICO</title>
 <meta name="description" content="Evidencia taxi smeny: jazdy, tržba, GPS, vyúčtovanie.">
 <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f3ef" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Taxi Jazdy">
+<meta name="apple-mobile-web-app-title" content="TAXICO">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -80,7 +80,12 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .checker{width:34px;height:22px;border-radius:4px;flex:none;
   background:repeating-conic-gradient(var(--check-a) 0 25%,var(--check-b) 0 50%) 0 0/11px 11px;border:1px solid var(--line)}
 .sync{font-size:12px;color:var(--muted);text-align:right}
-.sync::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:1px}
+.sync::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);vertical-align:1px}
+.appbtn{text-decoration:none;padding:0}
+.appbtn.waze{background:#33ccff;border-color:#33ccff}
+.appbtn.spot{background:#1ed760;border-color:#1ed760}
+:root[data-theme="night"] .appbtn{filter:brightness(.45) sepia(.5)}
+.gasrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
 
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
@@ -569,9 +574,11 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 <div class="wrap">
   <div id="errBar" hidden style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;word-break:break-word"></div>
   <header class="top">
-    <div class="brand"><span class="checker" aria-hidden="true"></span><h1>Taxi Jazdy</h1></div>
-    <div style="display:flex;align-items:center;gap:8px">
-      <div class="sync" id="sync">V telefóne</div>
+    <div class="brand"><span class="checker" aria-hidden="true"></span><h1>TAXICO</h1></div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <a class="iconbtn appbtn waze" href="https://waze.com/ul" target="_blank" rel="noopener" aria-label="Otvoriť Waze"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-4.6 0-8.3 3.2-8.3 7.3 0 1.6.6 3 1.5 4.1-.3 1-1 1.7-2 2 1.3.6 2.8.5 4-.2 1.4.8 3.1 1.3 4.8 1.3 4.6 0 8.3-3.3 8.3-7.2S16.6 3.5 12 3.5z" fill="#fff" stroke="#0a1f29" stroke-width="1.4"/><circle cx="9.3" cy="9.8" r="1.1" fill="#0a1f29"/><circle cx="14.7" cy="9.8" r="1.1" fill="#0a1f29"/><path d="M9 13c1.6 1.4 4.4 1.4 6 0" fill="none" stroke="#0a1f29" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="19.6" r="1.6" fill="#0a1f29"/><circle cx="16" cy="19.6" r="1.6" fill="#0a1f29"/></svg></a>
+      <a class="iconbtn appbtn spot" href="spotify://" aria-label="Otvoriť Spotify"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0b2614"/><path d="M6.8 9.3c3.6-1.1 7.6-.8 10.6.9M7.4 12.5c3-.9 6.3-.6 8.8.8M8 15.5c2.4-.6 4.9-.4 6.9.6" fill="none" stroke="#1ed760" stroke-width="1.8" stroke-linecap="round"/></svg></a>
+      <div class="sync" id="sync" role="img" aria-label="Údaje sú uložené v telefóne"></div>
       <button type="button" class="iconbtn" id="setBtn" aria-label="Nastavenia">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
       </button>
@@ -598,6 +605,10 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   <!-- ÚPRAVA UKONČENEJ SMENY -->
   <section class="panel stack she" id="sheView" hidden>
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Upraviť smenu</h2><span class="hint" id="sheWhen" style="margin:0"></span></div>
+    <div id="sheEcvRow">
+      <label for="sheEcv">EČV</label>
+      <div class="field"><input id="sheEcv" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" style="text-transform:uppercase"></div>
+    </div>
     <div id="sheKmRow">
       <label>Tachometer začiatok → koniec</label>
       <div class="she-km"><div class="field"><input id="sheKmS" inputmode="numeric" autocomplete="off" aria-label="Tachometer na začiatku"></div><div class="field"><input id="sheKmE" inputmode="numeric" autocomplete="off" aria-label="Tachometer na konci"></div></div>
@@ -612,8 +623,13 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <div class="adj" id="sheAdj"></div>
     </div>
     <div>
+      <label for="sheOwner">Majiteľovi</label>
+      <div class="field"><input id="sheOwner" inputmode="decimal" autocomplete="off"><span class="unit">€</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><span class="hint" id="sheOwnerH" style="margin:0"></span><button type="button" class="linkbtn" id="sheOwnerKm">Podľa km</button></div>
+    </div>
+    <div>
       <label for="sheGas">Plyn</label>
-      <div class="field"><input id="sheGas" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div>
+      <div class="gasrow"><div class="field"><input id="sheGas" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div><div class="field"><input id="sheGasL" inputmode="decimal" autocomplete="off" placeholder="litre" aria-label="Natankované litre"><span class="unit">l</span></div></div>
     </div>
     <div>
       <div class="mlbl">Iné náklady</div>
@@ -917,8 +933,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     </div>
     <div>
       <label for="gas">Plyn – dotankovanie na konci smeny</label>
-      <div class="field"><input id="gas" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div>
-      <div class="hint">Platíte vy, odpočíta sa z vášho zárobku.</div>
+      <div class="gasrow"><div class="field"><input id="gas" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div><div class="field"><input id="gasL" inputmode="decimal" autocomplete="off" placeholder="litre" aria-label="Natankované litre"><span class="unit">l</span></div></div>
+      <div class="hint" id="gasInfo">Platíte vy, odpočíta sa z vášho zárobku.</div>
     </div>
     <div>
       <div class="mlbl">Iné náklady</div>
@@ -942,7 +958,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">Taxi Jazdy · samostatná verzia 37</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 38</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1045,7 +1061,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const driven = sh.paper ? sh.kmDriven : (Number.isFinite(kmEnd) && kmEnd >= sh.kmStart ? kmEnd - sh.kmStart : null);
     const billed = driven == null ? null : Math.max(0, driven - r.free);
     // pri smene z papiera platí suma, ktorú vodič majiteľovi naozaj dal
-    const owner = sh.paper && sh.owner != null ? sh.owner : (billed == null ? null : Math.round(billed * r.rate));
+    // ručne zadaná suma majiteľovi (papier: sh.owner, apka: sh.ownerFix z Upraviť smenu) má prednosť pred výpočtom z km
+    const owner = sh.paper && sh.owner != null ? sh.owner : sh.ownerFix != null ? sh.ownerFix : (billed == null ? null : Math.round(billed * r.rate));
     const g = Number.isFinite(gas) && gas >= 0 ? gas : 0;
     const cl = Number.isFinite(clean) && clean >= 0 ? clean : 0;
     const earn = owner == null ? null : t.total - owner - r.fund - g - cl;
@@ -1368,7 +1385,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       null,
       'Náklady',
       ['Km (−'+st.r.free+')', st.billed == null ? '–' : km(st.billed)],
-      ['Majiteľovi', st.owner == null ? '–' : minus(st.owner), false, 'cost'],
+      [sh.ownerFix != null ? 'Majiteľovi (ručne)' : 'Majiteľovi', st.owner == null ? '–' : minus(st.owner), false, 'cost'],
       ['Fond', minus(st.fund), false, 'cost'],
       ['Plyn', minus(st.gas), false, 'cost'],
       ...items.map(c => [c.name, minus(c.amt), false, 'cost']),
@@ -1502,6 +1519,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const pt = { lat: +c.latitude.toFixed(6), lon: +c.longitude.toFixed(6), acc: Math.round(c.accuracy), t: p.timestamp || Date.now() };
     noteHere(pt);
     shiftFix(cur, pt, c.speed);
+    // bez zákazníka a mimo pauzy: bod každé 3 min (Prehľad smien z nich ukáže, kde a ako dlho vodič čakal)
+    if(!cur.ride && !cur.pauseStart && pt.acc <= 100){ const L = cur.idle || (cur.idle = []), z = L[L.length - 1]; if(!z || pt.t - z[0] >= 180000) L.push([pt.t, +pt.lat.toFixed(5), +pt.lon.toFixed(5)]); }
     const r = cur.ride; if(!r || r.endT) return;
     r.acc = pt.acc;
     if(!r.startPos && pt.acc <= 100) r.startPos = { lat: pt.lat, lon: pt.lon, acc: pt.acc };
@@ -1744,7 +1763,9 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     toast('Ušlá jazda zapísaná', () => { cur.missed = cur.missed.filter(x => x.id !== m.id); commit(); });
   }
   function startPause(){ const cur = S.current; if(!cur || cur.ride || cur.pauseStart) return; missOpen = false; cur.pauseStart = Date.now(); commit(); window.scrollTo(0, 0); }
-  function endPause(){ const cur = S.current; if(!cur || !cur.pauseStart) return; cur.pausedMs = (cur.pausedMs || 0) + Date.now() - cur.pauseStart; cur.pauseStart = null; commit(); }
+  function endPause(){ const cur = S.current; if(!cur || !cur.pauseStart) return; closePause(cur); commit(); }
+  // prestávka sa uloží aj s časom od–do (pauses), nie len súčet – Prehľad smien ju potom vynechá z hodín
+  function closePause(c){ const n = Date.now(); c.pausedMs = (c.pausedMs || 0) + n - c.pauseStart; (c.pauses = c.pauses || []).push([c.pauseStart, n]); c.pauseStart = null; }
   // Ušlá jazda: dôvod a odkiaľ; poloha sa doplní na pozadí.
   const REASONS = ['Obsadený', 'Nečakal', 'Odmietol som', 'Zrušil', 'Iné'];
   let missOpen = false, missReason = 'Obsadený', missSrc = 'street';
@@ -2535,7 +2556,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // Po zákazníka pre objednávku: cesta k zákazníkovi s miestom nástupu a cieľom
   function takeNext(it){
     const cur = S.current; if(!cur || cur.ride) return;
-    if(cur.pauseStart){ cur.pausedMs = (cur.pausedMs || 0) + Date.now() - cur.pauseStart; cur.pauseStart = null; }
+    if(cur.pauseStart) closePause(cur);
     missOpen = false;
     cur.next = (cur.next || []).filter(x => x.id !== it.id);
     const now = Date.now(), pre = Object.assign({}, it); delete pre.alertAt; delete pre.alerted;
@@ -2815,8 +2836,11 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   onTap($('sumKmReset'), resetKm);
   holdRepeat($('kmMinus'), () => stepKm(-0.1));
   holdRepeat($('kmPlus'), () => stepKm(0.1));
-  $('meter').addEventListener('click', () => { hidden = !hidden; if(hidden) profitOpen = false; render(); });
-  $('mProfit').addEventListener('click', e => { e.stopPropagation(); if(hidden){ hidden = false; } else profitOpen = !profitOpen; render(); });
+  // Odkryté sumy sa po 30 s samy znova skryjú (keď je zapnuté skrývanie súm).
+  let hideTimer = null;
+  function armHide(){ clearTimeout(hideTimer); if(!hidden && S.settings.hideTotals) hideTimer = setTimeout(() => { hidden = true; profitOpen = false; if(view === 'main' && S.current) render(); }, 30000); }
+  $('meter').addEventListener('click', () => { hidden = !hidden; if(hidden) profitOpen = false; armHide(); render(); });
+  $('mProfit').addEventListener('click', e => { e.stopPropagation(); if(hidden){ hidden = false; } else profitOpen = !profitOpen; armHide(); render(); });
   onTap($('pdSet'), setKmNow);
   $('pdKm').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); setKmNow(); } });
   $('pdKm').addEventListener('input', () => { $('pdErr').hidden = true; });
@@ -2909,6 +2933,22 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // ---------- koniec zmeny ----------
   const kmEnd = $('kmEnd');
   function gasVal(){ const v = $('gas').value.trim(); return v === '' ? 0 : parseMoney(v); }
+  // litre: prázdne = nezadané (null), inak číslo 0,1–200
+  function litVal(v){ v = String(v).trim().replace(',', '.'); if(v === '') return null; const x = parseFloat(v); return /^\d{1,3}(\.\d{1,2})?$/.test(v) && x > 0 && x <= 200 ? Math.round(x * 100) / 100 : NaN; }
+  // km od posledného tankovania: táto smena + predchádzajúce smeny bez tankovania
+  function kmSinceTank(kmThis){
+    let k = kmThis || 0;
+    for(const h of S.history){ if(h.paper) break; if(h.gas > 0) break; const d = shiftDriven(h); if(d > 0) k += d; }
+    return k;
+  }
+  const GAS_HINT = 'Platíte vy, odpočíta sa z vášho zárobku.';
+  function gasInfo(){
+    const g = gasVal(), l = litVal($('gasL').value), k = parseKm(kmEnd.value), cur = S.current, box = $('gasInfo');
+    if(!(g > 0) || !(l > 0)){ box.textContent = GAS_HINT; return; }
+    const kmT = cur && Number.isFinite(k) && k >= cur.kmStart ? kmSinceTank(k - cur.kmStart) : 0;
+    box.textContent = (g / 100 / l).toLocaleString('sk-SK', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' € / l' + (kmT > 0 ? ' · ' + (l / kmT * 100).toLocaleString('sk-SK', { maximumFractionDigits: 1 }) + ' l / 100 km (' + kmT + ' km od posledného tankovania)' : '');
+  }
+  $('gasL').addEventListener('input', () => { $('kmEndErr').hidden = true; gasInfo(); });
   // Iné náklady: riadky s názvom a sumou; rýchle pridanie podľa názvu.
   const COST_NAMES = ['Čistenie', 'Parkovanie', 'Umývanie', 'Iné'];
   const NOTE_TAGS = ['Dážď', 'Mráz', 'Sneh', 'Jarmok', 'Zápas', 'Sviatok', 'Výplata'];
@@ -2937,7 +2977,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   })();
   function renderTags(){ document.querySelectorAll('#noteTags .chip').forEach(b => b.classList.toggle('on', endTags.has(b.dataset.tag))); }
   function refreshEnd(){ if(!S.current) return; const sum=$('endSum'); sum.replaceWith(Object.assign(summaryDl(S.current, parseKm(kmEnd.value), gasVal(), costsVal().items), {id:'endSum'})); }
-  $('gas').addEventListener('input', () => { $('kmEndErr').hidden=true; refreshEnd(); });
+  $('gas').addEventListener('input', () => { $('kmEndErr').hidden=true; gasInfo(); refreshEnd(); });
   // Pravdepodobný stav tachometra: začiatok (alebo zadaný medzistav) + km smeny z GPS × pomer tachometer/GPS z minulých smien.
   function gpsTachoRatio(){
     const rs = S.history.filter(h => !h.paper && h.gpsKm >= 5 && Number.isFinite(h.kmEnd) && h.kmEnd > h.kmStart).slice(0, 10)
@@ -2958,7 +2998,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   onTap($('endBtn'), () => {
     if(!S.current) return;
     const kmE = kmEndEstimate(S.current);
-    kmEnd.value = kmE ? kmE.km : ''; showKmEst(kmE); $('gas').value=''; $('kmEndErr').hidden=true;
+    kmEnd.value = kmE ? kmE.km : ''; showKmEst(kmE); $('gasL').value = ''; $('gasInfo').textContent = GAS_HINT; $('gas').value=''; $('kmEndErr').hidden=true;
     endCosts = []; renderCosts();
     endTags = new Set(wxTagsOf(S.current.rides)); renderTags(); $('wxHint').hidden = !endTags.size; $('shiftNote').value = '';
     const nw = (S.current.next || []).length;
@@ -2970,7 +3010,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     $('endSheet').scrollIntoView({block:'start'});
   });
   onTap($('endCancel'), () => { $('endSheet').hidden=true; $('endBtn').hidden=false; $('endBtn').scrollIntoView({block:'end'}); });
-  kmEnd.addEventListener('input', () => { $('kmEndErr').hidden=true; showKmEst(null); refreshEnd(); });
+  kmEnd.addEventListener('input', () => { $('kmEndErr').hidden=true; showKmEst(null); gasInfo(); refreshEnd(); });
   // čakajúce ďalšie jazdy pri konci smeny: zapísať ako ušlé alebo zmazať
   let endNx = 'miss';
   function renderEndNx(){
@@ -2986,15 +3026,18 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(k < S.current.kmStart){ er.textContent='Konečný stav nemôže byť menší ako na začiatku ('+km(S.current.kmStart)+').'; er.hidden=false; return; }
     const g = gasVal();
     if(!Number.isFinite(g) || g < 0){ er.textContent='Plyn zadajte ako sumu, napríklad 25,40. Ak ste netankovali, nechajte pole prázdne.'; er.hidden=false; return; }
+    const gl = litVal($('gasL').value);
+    if(Number.isNaN(gl)){ er.textContent='Litre zadajte ako číslo, napríklad 21,6. Ak ste netankovali, nechajte pole prázdne.'; er.hidden=false; return; }
     const cv = costsVal();
     if(cv.bad){ er.textContent='Sumu nákladu zadajte ako číslo, napríklad 1,20.'; er.hidden=false; return; }
     const cur0 = S.current;
-    if(cur0.pauseStart){ cur0.pausedMs = (cur0.pausedMs || 0) + Date.now() - cur0.pauseStart; cur0.pauseStart = null; }
+    if(cur0.pauseStart) closePause(cur0);
     const note = $('shiftNote').value.trim();
     if((cur0.next || []).length && endNx === 'keep') S.nextKeep = cur0.next.map(x => Object.assign({}, x, { after: false, when: x.when || ceilMin(Date.now()) }));
     if((cur0.next || []).length && endNx === 'miss') cur0.next.forEach(it => (cur0.missed = cur0.missed || []).push({ id: newId('m'), t: Date.now(), reason: 'Nestihol', src: 'phone', pre: true }));
     const done =Object.assign({}, cur0, { kmEnd:k, gas:g, costs: cv.items, tags: [...endTags], rates: shiftRates(), endedAt: Date.now() });
     if(note) done.note = note;
+    if(gl) done.gasL = gl;
     delete done.kmNow; delete done.pauseStart; delete done.next; delete done.gl;
     delete done.ride;
     S.history.unshift(done); S.history = S.history.slice(0, 500);
@@ -3231,12 +3274,16 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const sh = S.history.find(h => h.id === id); if(!sh) return;
     const t = totals(sh);
     sheCtx = { id, costs: costItems(sh).map(c => ({ name: c.name, amt: eurN(c.amt) })), tags: new Set(sh.tags || []),
-      orig: { kmStart: sh.kmStart, kmEnd: sh.kmEnd, float: sh.float, drawer: t.drawer, gas: sh.gas || 0 } };
+      orig: { kmStart: sh.kmStart, kmEnd: sh.kmEnd, float: sh.float, drawer: t.drawer, gas: sh.gas || 0, owner: settle(sh, sh.kmEnd, sh.gas || 0, costSum(sh)).owner, ecv: sh.ecv || '', gasL: sh.gasL || null },
+      ownerMan: sh.paper ? sh.owner != null : sh.ownerFix != null };
     $('sheWhen').textContent = sh.paper ? day(sh.startedAt) : day(sh.startedAt) + ' · ' + hm(sh.startedAt) + '–' + hm(sh.endedAt);
     $('sheKmS').value = sh.kmStart != null ? sh.kmStart : ''; $('sheKmE').value = sh.kmEnd != null ? sh.kmEnd : '';
     $('sheFloat').value = eurN(sh.float || 0);
     $('sheDrawer').value = eurN(t.drawer);
     $('sheGas').value = sh.gas ? eurN(sh.gas) : '';
+    $('sheGasL').value = sh.gasL ? String(sh.gasL).replace('.', ',') : '';
+    $('sheEcv').value = sh.ecv || ''; $('sheEcvRow').hidden = !!sh.paper;
+    $('sheOwner').value = sheCtx.orig.owner != null ? eurN(sheCtx.orig.owner) : '';
     $('sheNote').value = sh.note || '';
     $('sheKmRow').hidden = !!sh.paper; $('sheDrawerRow').hidden = !!sh.paper;
     $('sheErr').hidden = true;
@@ -3268,6 +3315,20 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     sheCtx.costs.forEach(c => { const raw = String(c.amt).trim(); if(raw === '') return; const v = parseMoney(raw); if(!Number.isFinite(v) || v < 0){ bad = true; return; } if(v > 0) items.push({ name: String(c.name).trim() || 'Iné', amt: v }); });
     if(bad) return { err: 'Sumu nákladu zadaj ako číslo, napríklad 1,20.' };
     x.costs = items; delete x.clean;
+    const gl = litVal($('sheGasL').value);
+    if(Number.isNaN(gl)) return { err: 'Litre zadaj ako číslo, napríklad 21,6, alebo nechaj prázdne.' };
+    x.gasL = gl;
+    if(!sh.paper){ x.ecv = $('sheEcv').value.toUpperCase().replace(/[^A-Z0-9ÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ -]/g, '').replace(/\s+/g, ' ').trim(); if(!x.ecv) return { err: 'Zadaj EČV vozidla.' }; }
+    // majiteľovi: podľa km (z upraveného tachometra), alebo ručná suma
+    const rt = sh.rates || shiftRates();
+    const drv = sh.paper ? sh.kmDriven : x.kmEnd - x.kmStart;
+    x._ownerKm = drv == null ? null : Math.round(Math.max(0, drv - rt.free) * rt.rate);
+    delete x.ownerFix;
+    if(sheCtx.ownerMan){
+      const ow = parseMoney($('sheOwner').value);
+      if(!Number.isFinite(ow) || ow < 0) return { err: 'Sumu pre majiteľa zadaj ako číslo, napríklad 18,80.' };
+      if(sh.paper) x.owner = ow; else x.ownerFix = ow;
+    }
     return { x };
   }
   function renderShe(){
@@ -3285,6 +3346,11 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     chg('sheFloat', money0($('sheFloat').value), o.float, eurN);
     chg('sheDrawer', parseMoney($('sheDrawer').value), o.drawer, eurN);
     chg('sheGas', money0($('sheGas').value), o.gas, eurN);
+    if(r && r.x && !sheCtx.ownerMan && r.x._ownerKm != null && document.activeElement !== $('sheOwner')) $('sheOwner').value = eurN(r.x._ownerKm);
+    chg('sheOwner', parseMoney($('sheOwner').value), o.owner, eurN);
+    chg('sheEcv', $('sheEcv').value.toUpperCase().trim() || null, o.ecv, v => v || '–');
+    $('sheOwnerH').textContent = sheCtx.ownerMan ? 'zadané ručne' + (r && r.x && r.x._ownerKm != null ? ' · podľa km ' + eurN(r.x._ownerKm) + ' €' : '') : 'počíta sa podľa km';
+    $('sheOwnerKm').hidden = !sheCtx.ownerMan;
     const adj = $('sheAdj'), sh = sheShift();
     if(r && r.x && !sh.paper){
       const a = r.x.cashAdj || 0;
@@ -3316,10 +3382,11 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     COST_NAMES.forEach(nm => { const b = el('button', 'chip', '+ ' + nm); b.type = 'button'; b.onclick = () => { sheCtx.costs.push({ name: nm === 'Iné' ? '' : nm, amt: '' }); renderSheCosts(); const ins = $('sheCosts').querySelectorAll('input'); const f = ins[ins.length - (nm === 'Iné' ? 2 : 1)]; if(f) f.focus(); }; $('sheCostAdd').append(b); });
     NOTE_TAGS.forEach(t => { const b = el('button', 'chip', t); b.type = 'button'; b.dataset.tag = t; b.onclick = () => { sheCtx.tags.has(t) ? sheCtx.tags.delete(t) : sheCtx.tags.add(t); renderSheTags(); }; $('sheTags').append(b); });
   })();
-  ['sheKmS', 'sheKmE', 'sheFloat', 'sheDrawer', 'sheGas'].forEach(id => {
+  ['sheKmS', 'sheKmE', 'sheFloat', 'sheDrawer', 'sheGas', 'sheGasL', 'sheOwner', 'sheEcv'].forEach(id => {
     $(id).addEventListener('input', () => {
       $('sheErr').hidden = true;
       if(id === 'sheDrawer') sheCtx.drawerMan = 1;
+      if(id === 'sheOwner') sheCtx.ownerMan = true;
       // zmena vkladu bez zásahu do kasy: kasa sa posunie s vkladom (hotovosť z jázd ostane rovnaká)
       if(id === 'sheFloat' && !sheCtx.drawerMan){ const f = money0($('sheFloat').value); if(Number.isFinite(f)) $('sheDrawer').value = eurN(sheCtx.orig.drawer - sheCtx.orig.float + f); }
       renderShe();
@@ -3327,13 +3394,16 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     $(id).addEventListener('focus', () => setTimeout(() => $(id).select(), 0));
   });
   onTap($('sheCancel'), closeShe);
+  onTap($('sheOwnerKm'), () => { if(!sheCtx) return; sheCtx.ownerMan = false; $('sheErr').hidden = true; renderShe(); });
   onTap($('sheSave'), () => {
     const sh = sheShift(); if(!sh) return closeShe();
     const r = sheRead(), er = $('sheErr');
     if(!r || r.err){ er.textContent = r ? r.err : 'Smena sa nenašla.'; er.hidden = false; return; }
     const x = r.x;
     sh.float = x.float; sh.gas = x.gas; sh.costs = x.costs; delete sh.clean;
-    if(!sh.paper){ sh.kmStart = x.kmStart; sh.kmEnd = x.kmEnd; if(x.cashAdj) sh.cashAdj = x.cashAdj; else delete sh.cashAdj; }
+    if(!sh.paper){ sh.kmStart = x.kmStart; sh.kmEnd = x.kmEnd; sh.ecv = x.ecv; if(x.cashAdj) sh.cashAdj = x.cashAdj; else delete sh.cashAdj; if(x.ownerFix != null) sh.ownerFix = x.ownerFix; else delete sh.ownerFix; }
+    else if(sheCtx.ownerMan) sh.owner = x.owner;
+    if(x.gasL) sh.gasL = x.gasL; else delete sh.gasL;
     sh.tags = [...sheCtx.tags];
     const note = $('sheNote').value.trim(); if(note) sh.note = note; else delete sh.note;
     sh.editedAt = Date.now();

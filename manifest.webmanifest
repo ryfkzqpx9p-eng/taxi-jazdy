@@ -1,6 +1,6 @@
 {
-  "name": "Taxi Jazdy",
-  "short_name": "Taxi Jazdy",
+  "name": "TAXICO",
+  "short_name": "TAXICO",
   "description": "Evidencia taxi zmeny: jazdy, tržba, GPS, vyúčtovanie.",
   "lang": "sk",
   "start_url": "./",

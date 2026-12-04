@@ -1013,7 +1013,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 39</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 3-02</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -2120,7 +2120,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       const a = el('div', 'acts'); acts.forEach(([lbl, fn]) => { const b = el('button', '', lbl); b.type = 'button'; b.onclick = fn; a.append(b); });
       r.append(t, a); box.append(r);
     };
-    list.forEach(({ s, n }) => { const st = standStats(s), ty = standType(s, st), old = isOldStand(s, st); row(standName(s), [ty ? TYPE_LBL[ty] + (s.type ? '' : ' (návrh)') : '', n + ' ' + (n === 1 ? 'nástup' : n >= 2 && n <= 4 ? 'nástupy' : 'nástupov'), st.out ? st.out + '× výstup' : '', old ? 'nepoužité 60 dní' : ''].filter(Boolean).join(' · '), [
+    list.forEach(({ s, n }) => { const st = standStats(s), ty = standType(s, st), old = isOldStand(s, st); row(standName(s), [ty ? TYPE_LBL[ty] + (s.type ? '' : ' (návrh)') : '', n + ' ' + (n === 1 ? 'nástup' : n >= 2 && n <= 4 ? 'nástupy' : 'nástupov'), st.out ? st.out + '× výstup' : '', s.approx ? 'približná poloha – spresni cez 📍' : '', old ? 'nepoužité 60 dní' : ''].filter(Boolean).join(' · '), [
       ['Premenovať', () => { const v = prompt('Názov miesta', s.name); if(v && v.trim()){ s.name = v.trim().slice(0, 40); saveSettings(); fillStands(); } }],
       [s.res ? 'TAXI ✓' : 'TAXI', () => { s.res = !s.res; if(!s.res) delete s.res; saveSettings(); fillStands(); }],
       ['Typ', () => { const i = TYPE_KEYS.indexOf(s.type || ''); const k = TYPE_KEYS[(i + 1) % TYPE_KEYS.length]; if(k) s.type = k; else delete s.type; saveSettings(); fillStands(); toast('Typ: ' + (k ? TYPE_LBL[k] : 'navrhne apka')); }],
@@ -3678,7 +3678,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   const normName = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 
   let pinWatch = null;
-  const PIN_NAMES = ['Tesco', 'Kaufland', 'Lidl', 'Nemocnica', 'Poliklinika', 'Stanica', 'Aut. st.', 'Billa'];
+  const PIN_NAMES = ['Tesco', 'Bysterec', 'Kaufland', 'Lidl', 'Nemocnica', 'Poliklinika', 'Stanica', 'Aut. st.', 'Billa'];
   PIN_NAMES.concat('Iné…').forEach(n => { const b = el('button', 'chip', n); b.type = 'button'; b.dataset.n = n;
     onTap(b, () => { $('pinName').value = n === 'Iné…' ? '' : n; pinCtx.ask = null; renderPinStatic(); if(n === 'Iné…') $('pinName').focus(); }); $('pinChips').append(b); });
   TYPE_KEYS.forEach(k => { const b = el('button', 'chip', k ? TYPE_LBL[k] : 'Navrhne apka'); b.type = 'button'; b.dataset.k = k;
@@ -3732,7 +3732,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(n){
       const nm = $('pinNearN'); nm.textContent = standName(n.s); if(n.s.res) nm.append(taxiBadge());
       const ty = standType(n.s);
-      $('pinNearS').textContent = Math.round(n.d * 1000) + ' m odtiaľto' + (ty ? ' · ' + TYPE_LBL[ty] : '');
+      $('pinNearS').textContent = Math.round(n.d * 1000) + ' m odtiaľto' + (ty ? ' · ' + TYPE_LBL[ty] : '') + (n.s.approx ? ' · približná poloha – spresni' : '');
       $('pinResT').textContent = n.s.res ? 'TAXI ✓' : 'TAXI';
     }
   }
@@ -3757,7 +3757,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       if(note) s.note = note; if(pinCtx.type) s.type = pinCtx.type; if(pinCtx.res) s.res = true;
       S.settings.stands = stands().concat(s); saveSettings(); pinDone('Bod uložený: ' + standName(s));
     };
-    const moveTo = s => { s.lat = p.lat; s.lon = p.lon; s.acc = f.acc; s.movedAt = Date.now(); if(!s.at) s.at = Date.now(); if(note) s.note = note; if(pinCtx.type) s.type = pinCtx.type; if(pinCtx.res) s.res = true; saveSettings(); pinDone('Poloha prepísaná: ' + standName(s)); };
+    const moveTo = s => { s.lat = p.lat; s.lon = p.lon; s.acc = f.acc; delete s.approx; s.movedAt = Date.now(); if(!s.at) s.at = Date.now(); if(note) s.note = note; if(pinCtx.type) s.type = pinCtx.type; if(pinCtx.res) s.res = true; saveSettings(); pinDone('Poloha prepísaná: ' + standName(s)); };
     let near = null; stands().forEach(s => { const d = distKm(s, p); if(d <= 0.05 && (!near || d < near.d)) near = { s, d }; });
     const same = stands().find(s => normName(s.name) === normName(name) && (!near || s !== near.s));
     if(near){
@@ -3774,10 +3774,26 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   onTap($('pinSave'), () => pinSave(false));
   onTap($('pinForce'), () => pinSave(true));
   $('pinRes').onclick = () => { pinCtx.res = !pinCtx.res; renderPinStatic(); };
-  onTap($('pinMove'), () => { const n = pinNear(), f = pinFix(); if(!n || !f) return; if(!confirm('Presunúť „' + standName(n.s) + '“ sem (± ' + f.acc + ' m)?')) return; n.s.lat = +f.lat.toFixed(6); n.s.lon = +f.lon.toFixed(6); n.s.acc = f.acc; n.s.movedAt = Date.now(); if(!n.s.at) n.s.at = Date.now(); saveSettings(); pinDone('Bod presunutý: ' + standName(n.s)); });
+  onTap($('pinMove'), () => { const n = pinNear(), f = pinFix(); if(!n || !f) return; if(!confirm('Presunúť „' + standName(n.s) + '“ sem (± ' + f.acc + ' m)?')) return; n.s.lat = +f.lat.toFixed(6); n.s.lon = +f.lon.toFixed(6); n.s.acc = f.acc; delete n.s.approx; n.s.movedAt = Date.now(); if(!n.s.at) n.s.at = Date.now(); saveSettings(); pinDone('Bod presunutý: ' + standName(n.s)); });
   onTap($('pinRen'), () => { const n = pinNear(); if(!n) return; const v = prompt('Názov miesta', n.s.name); if(v && v.trim()){ n.s.name = v.trim().slice(0, 40); saveSettings(); renderPin(); } });
   onTap($('pinDel'), () => { const n = pinNear(); if(!n) return; if(!confirm('Zmazať miesto „' + standName(n.s) + '“? Apka ho už nebude ponúkať.')) return; S.settings.stands = stands().filter(x => x !== n.s); (S.settings.standsNo = S.settings.standsNo || []).push({ lat: n.s.lat, lon: n.s.lon }); saveSettings(); pinDone('Bod zmazaný'); });
   onTap($('pinResT'), () => { const n = pinNear(); if(!n) return; n.s.res = !n.s.res; if(!n.s.res) delete n.s.res; saveSettings(); renderPin(); });
+
+  // Vstavané miesta (3-02): pridajú sa raz; zmazané sa nevracajú. Poloha približná z GPS dát, spresní sa cez 📍.
+  const BUILTIN = [
+    { name: 'Tesco', note: 'vľavo od vchodu', res: true, lat: 49.21460, lon: 19.29795 },
+    { name: 'Bysterec – Billa', res: true, lat: 49.21073, lon: 19.28970 },
+    { name: 'Poliklinika', note: 'za zastávkou', res: true, lat: 49.21313, lon: 19.30383 },
+    { name: 'Žel. stanica', res: true, lat: 49.21695, lon: 19.29645 },
+    { name: 'Aut. st.', lat: 49.21698, lon: 19.29592 },
+    { name: 'Kaufland', lat: 49.21537, lon: 19.29954 },
+  ];
+  if(!S.settings.builtinAt){
+    const no = S.settings.standsNo || [];
+    const add = BUILTIN.filter(b => !stands().some(x => normName(x.name) === normName(b.name) || (distKm(x, b) < 0.03 && !!x.res === !!b.res)) && !no.some(x => distKm(x, b) < 0.03))
+      .map(b => Object.assign({ id: newId('s') }, b, { approx: true, builtin: true, at: Date.now() }));
+    S.settings.stands = stands().concat(add); S.settings.builtinAt = Date.now(); saveSettings();
+  }
 
   // ---------- štart ----------
   setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); $('mWhen').textContent = ' – ' + (S.current.pauseStart ? 'pauza' : dur(workMs(S.current))); renderProfit(S.current); renderArr(S.current); nxTick(); } }, 30000);

@@ -83,7 +83,30 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .sync::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);vertical-align:1px}
 .appbtn{text-decoration:none;padding:0}
 .appbtn.waze{background:#33ccff;border-color:#33ccff}
-.appbtn.spot{background:#1ed760;border-color:#1ed760}
+.appbtn.gmap{background:#fff;border-color:#dadce0}
+.top{gap:8px}
+.topr{display:flex;align-items:center;gap:4px}
+.pinbtn{font-size:18px;line-height:1}
+.gpsdot{position:relative;width:9px;height:9px;padding:0;border:0;border-radius:50%;background:var(--muted);flex:none}
+.gpsdot::after{content:"";position:absolute;inset:-14px -2px}
+.gpsdot[data-st="good"],.gpsst[data-st="good"]::before{background:var(--good)}
+.gpsdot[data-st="weak"],.gpsst[data-st="weak"]::before{background:#ff9f1a}
+.gpsdot[data-st="bad"],.gpsst[data-st="bad"]::before{background:var(--bad)}
+.gpsst{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.gpsst::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:0}
+.taxibox{display:inline-block;background:#ffc61a;color:#111;border:2px solid #111;border-radius:3px;font:800 11px/1 var(--f-body);padding:2px 4px;letter-spacing:.04em;vertical-align:2px;margin-left:6px}
+.pinwarn{background:color-mix(in srgb,#ff9f1a 18%,transparent);border-radius:10px;padding:9px 10px;font-size:14px}
+.pinnear{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px;font-size:17px}
+#pinView .field input{font-size:18px;padding:11px 0}
+#pinView .btn.dim{opacity:.4}
+.pinask{border:1px solid var(--accent);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.pinask .acts{display:flex;flex-wrap:wrap;gap:6px}
+.pinask .acts button{flex:1 1 auto;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 10px;font-weight:600;background:var(--surface-2)}
+.pinask .acts button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.standrow{flex-wrap:wrap}
+#standSet .standrow>.acts{flex:1 1 100%;flex-wrap:wrap}
+#standSet .standrow>.acts button{flex:1 1 auto;padding:0 6px}
+.standrow.old{opacity:.55}
 :root[data-theme="night"] .appbtn{filter:brightness(.45) sepia(.5)}
 .gasrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
 
@@ -575,19 +598,50 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   <div id="errBar" hidden style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;word-break:break-word"></div>
   <header class="top">
     <div class="brand"><span class="checker" aria-hidden="true"></span><h1>TAXICO</h1></div>
-    <div style="display:flex;align-items:center;gap:6px">
+    <div class="topr">
+      <button type="button" class="iconbtn pinbtn" id="pinBtn" aria-label="Miesto tu – pridať alebo upraviť bod">📍</button>
       <a class="iconbtn appbtn waze" href="https://waze.com/ul" target="_blank" rel="noopener" aria-label="Otvoriť Waze"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-4.6 0-8.3 3.2-8.3 7.3 0 1.6.6 3 1.5 4.1-.3 1-1 1.7-2 2 1.3.6 2.8.5 4-.2 1.4.8 3.1 1.3 4.8 1.3 4.6 0 8.3-3.3 8.3-7.2S16.6 3.5 12 3.5z" fill="#fff" stroke="#0a1f29" stroke-width="1.4"/><circle cx="9.3" cy="9.8" r="1.1" fill="#0a1f29"/><circle cx="14.7" cy="9.8" r="1.1" fill="#0a1f29"/><path d="M9 13c1.6 1.4 4.4 1.4 6 0" fill="none" stroke="#0a1f29" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="19.6" r="1.6" fill="#0a1f29"/><circle cx="16" cy="19.6" r="1.6" fill="#0a1f29"/></svg></a>
-      <a class="iconbtn appbtn spot" href="spotify://" aria-label="Otvoriť Spotify"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0b2614"/><path d="M6.8 9.3c3.6-1.1 7.6-.8 10.6.9M7.4 12.5c3-.9 6.3-.6 8.8.8M8 15.5c2.4-.6 4.9-.4 6.9.6" fill="none" stroke="#1ed760" stroke-width="1.8" stroke-linecap="round"/></svg></a>
-      <div class="sync" id="sync" role="img" aria-label="Údaje sú uložené v telefóne"></div>
+      <a class="iconbtn appbtn gmap" href="https://www.google.com/maps" target="_blank" rel="noopener" aria-label="Otvoriť Google Maps"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.1 7 12.1 7 12.1s7-7 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="#ea4335"/><path d="M5 9.4c0 1.4.5 2.9 1.3 4.3L12 8 9 4z" fill="#fbbc04"/><path d="M12 8l5.7 5.7c.8-1.4 1.3-2.9 1.3-4.3 0-1.9-.7-3.6-2-4.9z" fill="#4285f4"/><path d="M6.3 13.7c1.7 3.2 5.7 7.8 5.7 7.8s2-2.1 3.8-4.6L12 8z" fill="#34a853"/><circle cx="12" cy="9.4" r="2.6" fill="#fff"/></svg></a>
+      <button type="button" class="gpsdot" id="gpsDot" data-st="off" aria-label="GPS"></button>
       <button type="button" class="iconbtn" id="setBtn" aria-label="Nastavenia">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
       </button>
     </div>
   </header>
 
+  <!-- MIESTO TU (v39): pridať / upraviť bod podľa GPS -->
+  <section class="panel stack" id="pinView" hidden>
+    <div class="pkhead"><span style="font-weight:700;font-size:18px">Miesto tu</span><span class="gpsst" id="pinGps" data-st="off"></span></div>
+    <div class="pinwarn" id="pinWarn" hidden></div>
+    <div id="pinNear" hidden>
+      <div class="mlbl" style="margin:0">Najbližší bod</div>
+      <div class="pinnear"><b id="pinNearN"></b><span class="hint" id="pinNearS" style="margin:0"></span></div>
+      <div class="pinask" style="border:0;padding:0"><div class="acts"><button type="button" id="pinMove">Presunúť sem</button><button type="button" id="pinRen">Premenovať</button><button type="button" id="pinDel">Zmazať</button><button type="button" id="pinResT"></button></div></div>
+    </div>
+    <div>
+      <div class="mlbl">Nový bod tu – názov</div>
+      <div class="tagchips" id="pinChips"></div>
+      <div class="field" style="margin-top:8px"><input id="pinName" autocomplete="off" maxlength="40" placeholder="názov miesta" aria-label="Názov miesta"></div>
+      <div class="field" style="margin-top:6px"><input id="pinNote" autocomplete="off" maxlength="40" placeholder="spresnenie (nepovinné)" aria-label="Spresnenie"></div>
+    </div>
+    <div><div class="mlbl">Typ</div><div class="tagchips" id="pinTypes"></div></div>
+    <div class="setrow" style="border:0;padding:0"><span id="pinResLbl">Naše vyhradené stanovište <span class="taxibox">TAXI</span></span><button type="button" class="switch" id="pinRes" role="switch" aria-labelledby="pinResLbl" aria-checked="false"></button></div>
+    <div class="pinask" id="pinAsk" hidden></div>
+    <div class="err" id="pinErr" hidden style="margin:0"></div>
+    <button class="btn btn-primary" type="button" id="pinSave">Uložiť bod</button>
+    <button type="button" class="linkbtn" id="pinForce" hidden style="align-self:center;font-size:14px"></button>
+    <button class="btn btn-ghost" type="button" id="pinClose">Zavrieť</button>
+  </section>
+
   <!-- OPRAVA ULOŽENEJ JAZDY -->
   <section class="panel stack" id="editView" hidden>
     <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="edTitle">Oprava jazdy</h2><span class="hint" id="edWhen"></span></div>
+    <div id="edStart">
+      <div class="pkhead"><span style="color:var(--muted);font-weight:600;font-size:14px">Nástup</span><button type="button" class="linkbtn" id="edStartBtn" style="font-size:14px">Zmeniť</button></div>
+      <div id="edStartV" style="font-weight:600;font-size:17px"></div>
+      <div class="hint" id="edStartH" style="margin:0"></div>
+      <div class="pklist" id="edStartList" hidden style="margin-top:6px"></div>
+    </div>
     <div class="sumkm"><label for="edKm">Prejdené<small id="edKmNote"></small></label>
       <div class="kmgrp"><button type="button" class="step kmstep" id="edKm-" aria-label="Znížiť o 0,1 km">−</button><div class="kmf"><input id="edKm" inputmode="decimal" autocomplete="off" placeholder="–"><span>km</span></div><button type="button" class="step kmstep" id="edKm+" aria-label="Zvýšiť o 0,1 km">+</button></div>
     </div>
@@ -673,9 +727,10 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <p class="hint" style="margin:0">Podľa cestovného poriadku na cp.sk (december 2026). Upozornenie sa ukáže, keď je apka otvorená a práve nejazdíš.</p>
     </div>
     <div class="panel">
-      <h2>Stanovištia taxi</h2>
+      <h2>Moje miesta</h2>
       <div id="standSet"></div>
-      <p class="hint" style="margin:0">Pridávajú sa samé z GPS: miesto, kde aspoň 3-krát začala jazda alebo cesta po zákazníka. Použijú sa pri jazde bez štartu.</p>
+      <button class="btn btn-ghost" type="button" id="pinAdd" style="margin-top:10px;width:100%">📍 Pridať bod tu</button>
+      <p class="hint" style="margin:0">Body pridáš cez 📍 priamo na mieste, alebo sa ponúknu samé z GPS (aspoň 3 začiatky jazdy na jednom mieste). <span class="taxibox">TAXI</span> = naše vyhradené stanovište. Typ navrhne apka z jázd. Bod 60 dní bez nástupu, výstupu aj čakania sa zosivie – zmazať ho môžeš, sám sa nezmaže.</p>
     </div>
     <div class="panel">
       <h2>Vzhľad</h2>
@@ -958,7 +1013,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 38</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 39</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -975,6 +1030,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // ---------- stav (iba v telefóne) ----------
   let S = readLocal() || { v:1, current:null, history:[], updatedAt:0 };
   let pay = 'cash', openRide = null, openShift = null, confirmDel = null;
+  let lastFix = null, pinCtx = null;   // v39: posledná poloha GPS (bodka, 📍) a otvorené okno Miesto tu
   let view = 'main', hidden = null, justEnded = null, editCtx = null, histRidesOpen = null;   // hidden: sumy v paneli rozmazané; po otvorení apky podľa nastavenia
   // Sumy sú v centoch, vzdialenosti v km.
   const DEFAULTS = { rate: 100, minFare: 300, round: 50, ownerRate: 20, kmFree: 5, fund: 200, hideTotals: true, hideEst: true, goal: 0 };
@@ -1171,6 +1227,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // ---------- vykreslenie ----------
   function render(){
     const cur = S.current;
+    $('pinView').hidden = !pinCtx;
+    if(pinCtx){ ['settingsView','startView','shiftView','endSheet','editView','sheView'].forEach(id => $(id).hidden = true); renderPin(); return; }
     const shEd = !!sheCtx && view !== 'settings';
     $('sheView').hidden = !shEd;
     if(shEd){ ['settingsView','startView','shiftView','endSheet','editView'].forEach(id => $(id).hidden = true); return; }
@@ -1514,6 +1572,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // ---------- GPS počas jazdy ----------
   function onFix(p){
     geoState = 'ok';
+    { const c0 = p.coords; lastFix = { lat: +c0.latitude.toFixed(6), lon: +c0.longitude.toFixed(6), acc: Math.round(c0.accuracy), t: Date.now() }; renderGpsDot(); if(pinCtx) renderPin(); }
     const cur = S.current; if(!cur) return;
     const c = p.coords;
     const pt = { lat: +c.latitude.toFixed(6), lon: +c.longitude.toFixed(6), acc: Math.round(c.accuracy), t: p.timestamp || Date.now() };
@@ -1617,7 +1676,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       } else $('rpEstL').textContent = 'odhad';
       const gt = gapText(r); $('rpGap').hidden = !gt; $('rpGap').textContent = gt;
       renderDest(mode, r);
-      renderPick(mode, r);
+      renderDestPick(mode, r);
       const wt = mode === 'approach' ? r.pre && r.pre.from : r.dest;   // Waze: k zákazníkovi alebo do cieľa
       $('rpWaze').href = wt ? wazeUrl(wt) : 'https://waze.com/ul';
       $('rpWaze').textContent = wt ? 'Waze → ' + wt.name : 'Navigovať vo Waze';
@@ -1939,7 +1998,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(pickTab === 'stand'){
       const box = $('pkStandList'); box.textContent = '';
       const list = standCounts(), cands = standCands();
-      list.forEach(({ s, n }) => pickItem(box, s.name, distTxt(s) + n + '×', () => setPick(r, { kind: 'stand', name: s.name, lat: s.lat, lon: s.lon })));
+      list.forEach(({ s, n }) => { pickItem(box, standName(s), distTxt(s) + n + '×', () => setPick(r, { kind: 'stand', name: s.name, lat: s.lat, lon: s.lon })); if(s.res) box.lastChild.firstChild.append(taxiBadge()); });
       cands.forEach(c => pickItem(box, candName(c, reSum), distTxt(c) + 'nové · ' + c.n + '×', () => setPick(r, { kind: 'stand', name: candName(c), lat: +c.lat.toFixed(6), lon: +c.lon.toFixed(6) })));
       box.hidden = !box.childElementCount;
       $('pkStandNote').textContent = box.childElementCount ? 'Vzdialenosť je vzdušne odtiaľto.'
@@ -2056,15 +2115,17 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const box = $('standSet'); box.textContent = '';
     const list = standCounts(), cands = standCands();
     if(!list.length && !cands.length){ box.append(el('div', 'hint', 'Zatiaľ žiadne.')); return; }
-    const row = (name, sub, acts) => {
-      const r = el('div', 'standrow'), t = el('span', '', name); t.append(document.createElement('br'), el('small', '', sub));
+    const row = (name, sub, acts, res, old) => {
+      const r = el('div', 'standrow' + (old ? ' old' : '')), t = el('span', '', name); if(res) t.append(taxiBadge()); t.append(document.createElement('br'), el('small', '', sub));
       const a = el('div', 'acts'); acts.forEach(([lbl, fn]) => { const b = el('button', '', lbl); b.type = 'button'; b.onclick = fn; a.append(b); });
       r.append(t, a); box.append(r);
     };
-    list.forEach(({ s, n }) => row(s.name, n + ' ' + (n === 1 ? 'nástup' : n >= 2 && n <= 4 ? 'nástupy' : 'nástupov'), [
-      ['Premenovať', () => { const v = prompt('Názov stanovišťa', s.name); if(v && v.trim()){ s.name = v.trim().slice(0, 40); saveSettings(); fillStands(); } }],
-      ['Zmazať', () => { if(!confirm('Zmazať stanovište „' + s.name + '“? Apka ho už nebude ponúkať.')) return; S.settings.stands = stands().filter(x => x !== s); (S.settings.standsNo = S.settings.standsNo || []).push({ lat: s.lat, lon: s.lon }); saveSettings(); fillStands(); }],
-    ]));
+    list.forEach(({ s, n }) => { const st = standStats(s), ty = standType(s, st), old = isOldStand(s, st); row(standName(s), [ty ? TYPE_LBL[ty] + (s.type ? '' : ' (návrh)') : '', n + ' ' + (n === 1 ? 'nástup' : n >= 2 && n <= 4 ? 'nástupy' : 'nástupov'), st.out ? st.out + '× výstup' : '', old ? 'nepoužité 60 dní' : ''].filter(Boolean).join(' · '), [
+      ['Premenovať', () => { const v = prompt('Názov miesta', s.name); if(v && v.trim()){ s.name = v.trim().slice(0, 40); saveSettings(); fillStands(); } }],
+      [s.res ? 'TAXI ✓' : 'TAXI', () => { s.res = !s.res; if(!s.res) delete s.res; saveSettings(); fillStands(); }],
+      ['Typ', () => { const i = TYPE_KEYS.indexOf(s.type || ''); const k = TYPE_KEYS[(i + 1) % TYPE_KEYS.length]; if(k) s.type = k; else delete s.type; saveSettings(); fillStands(); toast('Typ: ' + (k ? TYPE_LBL[k] : 'navrhne apka')); }],
+      ['Zmazať', () => { if(!confirm('Zmazať miesto „' + standName(s) + '“? Apka ho už nebude ponúkať.')) return; S.settings.stands = stands().filter(x => x !== s); (S.settings.standsNo = S.settings.standsNo || []).push({ lat: s.lat, lon: s.lon }); saveSettings(); fillStands(); }],
+    ], s.res, old); });
     cands.forEach(c => row(candName(c, fillStands), 'nové miesto · ' + c.n + '× z GPS', [
       ['Pridať', () => { const nm = revName(c); const v = prompt('Názov stanovišťa', nm || ''); if(v === null) return; (S.settings.stands = stands().slice()).push({ id: newId('s'), name: (v.trim() || nm || 'Stanovište ' + (stands().length + 1)).slice(0, 40), lat: +c.lat.toFixed(6), lon: +c.lon.toFixed(6) }); saveSettings(); fillStands(); }],
       ['Nie', () => { (S.settings.standsNo = S.settings.standsNo || []).push({ lat: +c.lat.toFixed(6), lon: +c.lon.toFixed(6) }); saveSettings(); fillStands(); }],
@@ -2662,7 +2723,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   const PICK_O = ['Bziny', 'Jasenová', 'O. Poruba', 'Párnica', 'Veličná', 'Vyšný Kubín'];
   const PICK_SHORT = { 'Vyšný Kubín': 'V. Kubín', 'Medzihradné': 'Medzihrad.' };
   let pickBuilt = false;
-  function renderPick(mode, r){
+  function renderDestPick(mode, r){
     const on = mode === 'riding' && !r.dest && r.pickT > Date.now();
     $('rpPick').hidden = !on; $('ridePanel').classList.toggle('picking', on);
     $('shiftView').classList.toggle('picking', on);   // tržba sa na chvíľu skryje, aby Koniec jazdy ostal na obrazovke
@@ -3211,7 +3272,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     $('edKmNote').textContent = r.dist != null ? 'GPS ' + fmtKm(gpsKm(r)) : r.pickKm != null ? 'po cestách ' + fmtKm(r.pickKm) : '';
     $('edKmNote').hidden = !$('edKmNote').textContent;
     $('edErr').hidden = true; openRide = null; $('edDel').textContent = 'Zmazať jazdu';
-    renderEdit(); render(); window.scrollTo(0, 0);
+    editCtx.st = { pos: r.startPos || null, name: r.startName || null, gps: r.startPosGps || null, open: false };
+    renderEdStart(); renderEdit(); render(); window.scrollTo(0, 0);
   }
   function renderEdit(){
     if(!editCtx) return;
@@ -3239,6 +3301,35 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   ['edPrice', 'edTip', 'edKm'].forEach(id => { $(id).addEventListener('input', () => { $('edErr').hidden = true; renderEdit(); }); $(id).addEventListener('focus', () => setTimeout(() => $(id).select(), 0)); });
   document.querySelectorAll('[data-esrc]').forEach(b => onTap(b, () => { editCtx.src = b.dataset.esrc; renderEdit(); }));
   document.querySelectorAll('[data-epay]').forEach(b => onTap(b, () => { editCtx.pay = b.dataset.epay; renderEdit(); }));
+  // Nástup jazdy (v39): oprava, keď vodič ťukol Štart neskoro (napr. pri Tescu, ale až o 200 m ďalej).
+  const mTxt = km => km < 1 ? Math.round(km * 1000) + ' m' : fmtKm(km);
+  function renderEdStart(){
+    const st = editCtx && editCtx.st; if(!st) return;
+    const r = edRide(), ref = st.gps || st.pos || null;
+    $('edStart').hidden = !ref && !stands().length;
+    const near = ref ? stands().map(s => ({ s, d: distKm(s, ref) })).sort((a, b) => a.d - b.d) : stands().map(s => ({ s, d: null }));
+    const v = $('edStartV'); v.textContent = '';
+    const named = st.name && stands().find(s => s.name === st.name && st.pos && distKm(s, st.pos) < 0.05);
+    if(st.name){ v.append(named ? standName(named) : st.name); if(named && named.res) v.append(taxiBadge()); }
+    else if(st.pos) v.append('GPS bod' + (near[0] && near[0].d != null && near[0].d <= 0.3 ? ' · ' + mTxt(near[0].d) + ' od ' + near[0].s.name : ''));
+    else v.append('nezaznamenaný');
+    $('edStartH').textContent = st.gps ? 'opravené ručne · pôvodne GPS ' + mTxt(distKm(st.gps, st.pos)) + ' odtiaľ'
+      : !st.name && near[0] && near[0].d != null && near[0].d <= 0.3 ? 'Najbližšie: ' + near[0].s.name + ' – ťukni na Zmeniť, ak si nastúpil tam' : '';
+    $('edStartH').hidden = !$('edStartH').textContent;
+    $('edStartBtn').textContent = st.open ? 'Späť ✕' : 'Zmeniť';
+    const box = $('edStartList'); box.textContent = ''; box.hidden = !st.open;
+    if(!st.open) return;
+    near.slice(0, 8).forEach(({ s, d }) => {
+      pickItem(box, standName(s), d != null ? mTxt(d) : '', () => {
+        if(!st.gps) st.gps = st.pos || null;
+        st.pos = { lat: s.lat, lon: s.lon }; st.name = s.name; st.open = false; renderEdStart();
+      });
+      if(s.res) box.lastChild.firstChild.append(taxiBadge());
+    });
+    if(st.gps) pickItem(box, 'Vrátiť pôvodný GPS bod', '', () => { st.pos = st.gps; st.gps = null; st.name = (r && !r.startPosGps && r.startName) || null; st.open = false; renderEdStart(); });
+    if(!near.length) box.append(el('div', 'hint', 'Zatiaľ nemáš uložené miesta – pridaj ich cez 📍.'));
+  }
+  onTap($('edStartBtn'), () => { if(!editCtx || !editCtx.st) return; editCtx.st.open = !editCtx.st.open; renderEdStart(); });
   function closeEdit(){ editCtx = null; render(); }
   onTap($('edCancel'), closeEdit);
   onTap($('edSave'), () => {
@@ -3255,6 +3346,11 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     }
     r.amt = p + t; if(t) r.tip = t; else delete r.tip;
     r.src = editCtx.src; r.pay = editCtx.pay;
+    const st = editCtx.st;
+    if(st){
+      if(st.gps){ r.startPosGps = st.gps; r.startPos = Object.assign({}, st.pos, st.gps.acc != null ? { acc: st.gps.acc } : {}); r.startEdited = Date.now(); if(st.name) r.startName = st.name; }
+      else if(r.startPosGps){ r.startPos = r.startPosGps; delete r.startPosGps; delete r.startEdited; if(!r.startPick) delete r.startName; }
+    }
     const n = edShift().rides.indexOf(r) + 1;
     editCtx = null; commit(); toast('Jazda č. ' + n + ' opravená');
   });
@@ -3528,6 +3624,160 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   let tTimer=null, undoFn=null;
   function toast(msg, undo){ $('toastMsg').textContent=msg; undoFn=undo||null; $('toastBtn').hidden=!undo; $('toast').hidden=false; clearTimeout(tTimer); tTimer=setTimeout(()=>{$('toast').hidden=true; undoFn=null;}, 5000); }
   $('toastBtn').onclick = () => { if(undoFn){ const f=undoFn; undoFn=null; f(); } $('toast').hidden=true; };
+
+  // ---------- v39: GPS bodka a body miest (📍) ----------
+  // Bodka v hlavičke: zelená = poloha do 25 m, oranžová = horšia, červená = 30 s bez polohy / nepovolené, sivá = GPS nebeží (mimo smeny).
+  function gpsSt(){
+    const fresh = lastFix && Date.now() - lastFix.t <= 30000;
+    if(!fresh) return (S.current || pinWatch != null || geoState === 'denied') ? 'bad' : 'off';
+    return lastFix.acc <= 25 ? 'good' : 'weak';
+  }
+  function gpsText(){
+    const st = gpsSt();
+    if(st === 'off') return 'GPS meria počas smeny alebo v okne 📍.';
+    if(st === 'bad') return geoState === 'denied' ? 'GPS nie je povolené (Nastavenia iPhonu → Súkromie → Polohové služby → Safari).' : 'GPS nemeria – čakám na polohu.';
+    return 'GPS ± ' + lastFix.acc + ' m · pred ' + Math.round((Date.now() - lastFix.t) / 1000) + ' s';
+  }
+  function renderGpsDot(){
+    const d = $('gpsDot'), st = gpsSt();
+    if(d.dataset.st !== st){ d.dataset.st = st; d.setAttribute('aria-label', { good: 'GPS presné', weak: 'GPS slabý signál', bad: 'GPS nemeria', off: 'GPS vypnuté' }[st]); }
+  }
+  setInterval(() => { renderGpsDot(); if(pinCtx) renderPin(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ lastFix = null; renderGpsDot(); } });
+  onTap($('gpsDot'), () => toast(gpsText()));
+
+  const taxiBadge = () => el('span', 'taxibox', 'TAXI');
+  const standName = s => s.name + (s.note ? ' · ' + s.note : '');
+  const TYPE_LBL = { stand: '🚕 Stanovište', both: '⇄ Obojsmerné', dest: '🏁 Cieľ', addr: '🏠 Adresa zákazníka', wait: '⏸ Čakám na objednávky' };
+  const TYPE_KEYS = ['', 'stand', 'both', 'dest', 'addr', 'wait'];
+  // Čo sa na mieste deje (do 80 m): nástupy z ulice, objednávky, výstupy, minúty čakania, kedy naposledy.
+  function standStats(s){
+    let ul = 0, obj = 0, out = 0, idle = 0, last = 0;
+    appShifts().forEach(sh => {
+      (sh.rides || []).forEach(r => {
+        if(r.startPos && distKm(s, r.startPos) <= 0.08){ if(!r.src || r.src === 'street') ul++; else obj++; last = Math.max(last, r.t || 0); }
+        if(r.endPos && distKm(s, r.endPos) <= 0.08){ out++; last = Math.max(last, r.t || 0); }
+      });
+      (sh.idle || []).forEach(q => { if(distKm(s, { lat: q[1], lon: q[2] }) <= 0.08){ idle += 3; last = Math.max(last, q[0]); } });
+    });
+    return { ul, obj, out, idle, last };
+  }
+  // Typ navrhnutý z dát (pravidlá schválené 4. 12. 2026); ručne zvolený typ má prednosť.
+  function autoType(st){
+    if(st.ul >= 3 && st.idle >= 30 && st.out < st.ul / 2) return 'stand';
+    if(st.obj >= 2 && st.ul === 0) return 'addr';   // nástupy len z objednávok = adresa zákazníka (aj keď tam aj vysádzaš)
+    if(st.out >= 2 && st.ul + st.obj >= 2) return 'both';
+    if(st.out >= 3 && st.ul + st.obj <= 1) return 'dest';
+    if(st.obj >= 2) return 'addr';
+    if(st.idle >= 30 && st.ul === 0) return 'wait';
+    return '';
+  }
+  const standType = (s, st) => s.type || autoType(st || standStats(s));
+  const DAY = 86400000;
+  const isOldStand = (s, st) => !!s.at && Date.now() - s.at > 60 * DAY && Date.now() - (st.last || 0) > 60 * DAY;
+  const normName = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+
+  let pinWatch = null;
+  const PIN_NAMES = ['Tesco', 'Kaufland', 'Lidl', 'Nemocnica', 'Poliklinika', 'Stanica', 'Aut. st.', 'Billa'];
+  PIN_NAMES.concat('Iné…').forEach(n => { const b = el('button', 'chip', n); b.type = 'button'; b.dataset.n = n;
+    onTap(b, () => { $('pinName').value = n === 'Iné…' ? '' : n; pinCtx.ask = null; renderPinStatic(); if(n === 'Iné…') $('pinName').focus(); }); $('pinChips').append(b); });
+  TYPE_KEYS.forEach(k => { const b = el('button', 'chip', k ? TYPE_LBL[k] : 'Navrhne apka'); b.type = 'button'; b.dataset.k = k;
+    onTap(b, () => { pinCtx.type = k; renderPinStatic(); }); $('pinTypes').append(b); });
+  $('pinName').addEventListener('input', () => { if(pinCtx){ pinCtx.ask = null; renderPinStatic(); } });
+
+  function openPin(){
+    if(document.activeElement) document.activeElement.blur();
+    pinCtx = { type: '', res: false, ask: null };
+    $('pinName').value = ''; $('pinNote').value = ''; $('pinErr').hidden = true;
+    if(!S.current && pinWatch == null && 'geolocation' in navigator){
+      pinWatch = navigator.geolocation.watchPosition(onFix, err => { geoState = err.code === 1 ? 'denied' : 'error'; renderGpsDot(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    }
+    renderPinStatic(); render(); window.scrollTo(0, 0);
+  }
+  function closePin(){
+    pinCtx = null;
+    if(pinWatch != null){ try{ navigator.geolocation.clearWatch(pinWatch); }catch(e){} pinWatch = null; }
+    renderGpsDot(); render(); if(view === 'settings') fillStands(); window.scrollTo(0, 0);
+  }
+  onTap($('pinBtn'), () => pinCtx ? closePin() : openPin());
+  onTap($('pinAdd'), openPin);
+  onTap($('pinClose'), closePin);
+  const pinFix = () => lastFix && Date.now() - lastFix.t <= 30000 ? lastFix : null;
+  function pinNear(){
+    const f = pinFix(); if(!f) return null;
+    let b = null; stands().forEach(s => { const d = distKm(s, f); if(d <= 0.1 && (!b || d < b.d)) b = { s, d }; });
+    return b;
+  }
+  // časti okna, ktoré sa menia ťuknutím (nie každou sekundou)
+  function renderPinStatic(){
+    if(!pinCtx) return;
+    document.querySelectorAll('#pinChips .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.n === $('pinName').value.trim())));
+    document.querySelectorAll('#pinTypes .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === pinCtx.type)));
+    $('pinRes').setAttribute('aria-checked', String(!!pinCtx.res));
+    renderPinAsk(); renderPin();
+  }
+  function renderPin(){
+    if(!pinCtx) return;
+    const f = pinFix(), st = gpsSt(), good = !!f && f.acc <= 25;
+    $('pinGps').dataset.st = st === 'off' ? 'bad' : st;
+    $('pinGps').textContent = f ? 'GPS ± ' + f.acc + ' m' : geoState === 'denied' ? 'GPS nepovolené' : 'čakám na GPS…';
+    $('pinWarn').hidden = good;
+    if(!good) $('pinWarn').textContent = !f ? (geoState === 'denied' ? 'Poloha nie je povolená. Povoľ ju v Nastaveniach iPhonu → Súkromie → Polohové služby → Safari.' : 'Čakám na polohu z GPS…') : 'Čakám na presnejšiu polohu… Stoj chvíľu na mieste.';
+    $('pinSave').classList.toggle('dim', !good);
+    $('pinSave').textContent = good ? 'Uložiť bod' : 'Uložiť bod (čakám na GPS)';
+    $('pinForce').hidden = good || !f;
+    if(f && !good) $('pinForce').textContent = 'Uložiť aj tak (± ' + f.acc + ' m)';
+    const n = pinNear();
+    $('pinNear').hidden = !n;
+    if(n){
+      const nm = $('pinNearN'); nm.textContent = standName(n.s); if(n.s.res) nm.append(taxiBadge());
+      const ty = standType(n.s);
+      $('pinNearS').textContent = Math.round(n.d * 1000) + ' m odtiaľto' + (ty ? ' · ' + TYPE_LBL[ty] : '');
+      $('pinResT').textContent = n.s.res ? 'TAXI ✓' : 'TAXI';
+    }
+  }
+  function renderPinAsk(){
+    const box = $('pinAsk'), a = pinCtx && pinCtx.ask; box.textContent = ''; box.hidden = !a; if(!a) return;
+    box.append(el('div', '', a.text));
+    const acts = el('div', 'acts');
+    a.btns.forEach(([lbl, fn, pri]) => { const b = el('button', pri ? 'pri' : '', lbl); b.type = 'button'; onTap(b, fn); acts.append(b); });
+    box.append(acts);
+  }
+  function pinDone(msg){ closePin(); toast(msg); }
+  function pinSave(force){
+    $('pinErr').hidden = true;
+    const f = pinFix();
+    if(!f){ $('pinErr').textContent = 'Ešte nemám polohu z GPS.'; $('pinErr').hidden = false; return; }
+    if(f.acc > 25 && !force) return;
+    const name = $('pinName').value.trim().slice(0, 40), note = $('pinNote').value.trim().slice(0, 40);
+    if(!name){ $('pinErr').textContent = 'Vyber alebo napíš názov miesta.'; $('pinErr').hidden = false; $('pinName').focus(); return; }
+    const p = { lat: +f.lat.toFixed(6), lon: +f.lon.toFixed(6) };
+    const add = () => {
+      const s = { id: newId('s'), name, lat: p.lat, lon: p.lon, acc: f.acc, at: Date.now(), manual: true };
+      if(note) s.note = note; if(pinCtx.type) s.type = pinCtx.type; if(pinCtx.res) s.res = true;
+      S.settings.stands = stands().concat(s); saveSettings(); pinDone('Bod uložený: ' + standName(s));
+    };
+    const moveTo = s => { s.lat = p.lat; s.lon = p.lon; s.acc = f.acc; s.movedAt = Date.now(); if(!s.at) s.at = Date.now(); if(note) s.note = note; if(pinCtx.type) s.type = pinCtx.type; if(pinCtx.res) s.res = true; saveSettings(); pinDone('Poloha prepísaná: ' + standName(s)); };
+    let near = null; stands().forEach(s => { const d = distKm(s, p); if(d <= 0.05 && (!near || d < near.d)) near = { s, d }; });
+    const same = stands().find(s => normName(s.name) === normName(name) && (!near || s !== near.s));
+    if(near){
+      pinCtx.ask = { text: '„' + standName(near.s) + '“ už je ' + Math.round(near.d * 1000) + ' m odtiaľto.', btns: [['Prepísať polohu', () => moveTo(near.s), true], ['Pridať ako ďalší bod', add], ['Zrušiť', () => { pinCtx.ask = null; renderPinAsk(); }]] };
+      renderPinAsk(); return;
+    }
+    if(same){
+      const d = distKm(same, p);
+      pinCtx.ask = { text: '„' + standName(same) + '“ už je inde (' + (d < 1 ? Math.round(d * 1000) + ' m' : fmtKm(d)) + ' odtiaľto).', btns: [['Prepísať', () => moveTo(same), true], ['Ponechať oba', add], ['Zrušiť', () => { pinCtx.ask = null; renderPinAsk(); }]] };
+      renderPinAsk(); return;
+    }
+    add();
+  }
+  onTap($('pinSave'), () => pinSave(false));
+  onTap($('pinForce'), () => pinSave(true));
+  $('pinRes').onclick = () => { pinCtx.res = !pinCtx.res; renderPinStatic(); };
+  onTap($('pinMove'), () => { const n = pinNear(), f = pinFix(); if(!n || !f) return; if(!confirm('Presunúť „' + standName(n.s) + '“ sem (± ' + f.acc + ' m)?')) return; n.s.lat = +f.lat.toFixed(6); n.s.lon = +f.lon.toFixed(6); n.s.acc = f.acc; n.s.movedAt = Date.now(); if(!n.s.at) n.s.at = Date.now(); saveSettings(); pinDone('Bod presunutý: ' + standName(n.s)); });
+  onTap($('pinRen'), () => { const n = pinNear(); if(!n) return; const v = prompt('Názov miesta', n.s.name); if(v && v.trim()){ n.s.name = v.trim().slice(0, 40); saveSettings(); renderPin(); } });
+  onTap($('pinDel'), () => { const n = pinNear(); if(!n) return; if(!confirm('Zmazať miesto „' + standName(n.s) + '“? Apka ho už nebude ponúkať.')) return; S.settings.stands = stands().filter(x => x !== n.s); (S.settings.standsNo = S.settings.standsNo || []).push({ lat: n.s.lat, lon: n.s.lon }); saveSettings(); pinDone('Bod zmazaný'); });
+  onTap($('pinResT'), () => { const n = pinNear(); if(!n) return; n.s.res = !n.s.res; if(!n.s.res) delete n.s.res; saveSettings(); renderPin(); });
 
   // ---------- štart ----------
   setInterval(() => { if(S.current && view === 'main'){ $('mFoot').textContent = footText(S.current); $('mWhen').textContent = ' – ' + (S.current.pauseStart ? 'pauza' : dur(workMs(S.current))); renderProfit(S.current); renderArr(S.current); nxTick(); } }, 30000);

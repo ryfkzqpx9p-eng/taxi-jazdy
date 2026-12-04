@@ -230,6 +230,20 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .chips .chip{flex:1;min-width:0}
 .chip{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;min-height:40px;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px}
 .chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-fg)}
+.sumg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-family:var(--f-display);font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .n{font-size:11.5px;color:var(--muted)}
+.kpi.gain{background:color-mix(in srgb,var(--good) 14%,var(--surface));border-color:transparent}
+.kpi.gain .v{color:var(--good)}
+.sumsub{font-size:13px;color:var(--muted);margin:-6px 0 0}
+.kmfl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.kmfl .field{padding:0 10px}
+.kmfl .field input{font-size:20px;padding:11px 0}
+.ecvline{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:0}
+.ecvline b{color:var(--fg);letter-spacing:.03em}
+.ecvline button{background:none;border:0;color:var(--accent-fg);font-weight:600;font-size:14px;padding:6px 4px;min-height:32px}
 .ecv-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .ecv-recent .lbl{font-size:13px;color:var(--muted)}
 .ecv-recent .chip{padding:0 12px;min-height:36px;letter-spacing:.03em}
@@ -766,20 +780,28 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <button class="btn btn-primary" type="button" id="bkWarnBtn" style="min-height:44px;font-size:16px">Uložiť zálohu</button>
       <div class="hint" id="bkWarnMsg" hidden></div>
     </div>
-    <form class="panel stack" id="startForm" novalidate>
-      <h2>Nová smena</h2>
-      <div>
+    <section class="stack" id="sumWrap" hidden>
+      <h2>Súhrn smien</h2>
+      <div class="sumsub" id="sumSub"></div>
+      <div class="sumg" id="sumKpis"></div>
+    </section>
+    <form class="stack" id="startForm" novalidate>
+      <h2 id="startH" hidden>Nová smena</h2>
+      <div class="kmfl">
+        <div>
+          <label for="kmStart">Tachometer</label>
+          <div class="field"><input id="kmStart" inputmode="numeric" autocomplete="off" placeholder="128450"><span class="unit">km</span></div>
+        </div>
+        <div>
+          <label for="float">Vklad</label>
+          <div class="field"><input id="float" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div>
+        </div>
+      </div>
+      <p class="ecvline" id="ecvLine" hidden>EČV <b id="ecvShow"></b><button type="button" id="ecvChange">zmeniť</button></p>
+      <div id="ecvBox">
         <label for="ecv">EČV vozidla</label>
         <div class="field"><input id="ecv" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="napr. BA123AB" style="text-transform:uppercase"></div>
         <div class="ecv-recent" id="ecvRecent" hidden></div>
-      </div>
-      <div>
-        <label for="kmStart">Stav tachometra na začiatku</label>
-        <div class="field"><input id="kmStart" inputmode="numeric" autocomplete="off" placeholder="napr. 128450"><span class="unit">km</span></div>
-      </div>
-      <div>
-        <label for="float">Počiatočný vklad (drobné na vydávanie)</label>
-        <div class="field"><input id="float" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div>
       </div>
       <div class="hint" id="keepHint" hidden style="margin:0"></div>
       <div class="err" id="kmStartErr" hidden style="margin:0"></div>
@@ -1013,7 +1035,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 3-02</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 3-03</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1250,6 +1272,10 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(last && !$('float').value) $('float').value = eurN(last.float);
     if(last && last.ecv && !$('ecv').value) $('ecv').value = last.ecv;
     renderEcvRecent();
+    renderShiftSum();
+    const ecvV = $('ecv').value.trim();
+    $('ecvLine').hidden = !ecvV || ecvOpen; $('ecvBox').hidden = !!ecvV && !ecvOpen; $('ecvShow').textContent = ecvV.toUpperCase();
+    $('startH').hidden = !!S.history.length;
     renderBackupInfo();
     const kp = (S.nextKeep || []).slice().sort((a, b) => a.when - b.when);
     $('keepHint').hidden = !kp.length;
@@ -1265,6 +1291,31 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       if(!list.length){ box.append(el('div', 'hempty', 'zatiaľ žiadne smeny')); return; }
       list.forEach(sh => renderHistRow(box, sh));
     });
+  }
+  // Súhrn smien ako na Macu (Prehľad smien): čistý zárobok, na hodinu, tržba, najazdené km.
+  let ecvOpen = false;
+  $('ecvChange').onclick = () => { ecvOpen = true; renderStart(); $('ecv').focus(); };
+  function smien(n){ return n + ' ' + (n === 1 ? 'smena' : n >= 2 && n <= 4 ? 'smeny' : 'smien'); }
+  function renderShiftSum(){
+    const hs = S.history;
+    $('sumWrap').hidden = !hs.length;
+    if(!hs.length) return;
+    let total = 0, net = 0, h = 0, kmT = 0;
+    for(const sh of hs){
+      const st = settle(sh, sh.kmEnd, sh.gas || 0, costSum(sh));
+      total += totals(sh).total; if(st.earn != null) net += st.earn;
+      h += shiftHours(sh) || 0; kmT += shiftDriven(sh) || 0;
+    }
+    const n2 = v => v.toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const dd = t => new Date(t).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' });
+    const a = hs[hs.length - 1].startedAt, b = hs[0].startedAt;
+    $('sumSub').textContent = smien(hs.length) + ' · ' + dd(a) + ' – ' + dd(b) + ' ' + new Date(b).getFullYear();
+    const box = $('sumKpis'); box.textContent = '';
+    [['Môj čistý zárobok', eur(net), 'za ' + smien(hs.length), 'gain'],
+     ['Na hodinu', h ? n2(net / 100 / h) + ' €' : '–', 'čistý · ' + h.toLocaleString('sk-SK', { maximumFractionDigits: 1 }) + ' h', ''],
+     ['Tržba', eur(total), h ? n2(total / 100 / h) + ' € / hod' : '', ''],
+     ['Najazdené', kmT.toLocaleString('sk-SK') + ' km', kmT ? 'čistý ' + n2(net / 100 / kmT) + ' € / km' : '', '']
+    ].forEach(([l, v, n, c]) => { const d = el('div', 'kpi' + (c ? ' ' + c : '')); d.append(el('div', 'l', l), el('div', 'v', v), el('div', 'n', n)); box.append(d); });
   }
   function renderHistRow(box, sh){
       const t = totals(sh);
@@ -2978,11 +3029,12 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const f = fRaw==='' ? 0 : parseMoney(fRaw);
     const er = $('kmStartErr');
     const ecv = $('ecv').value.toUpperCase().replace(/[^A-Z0-9ÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ -]/g, '').replace(/\s+/g, ' ').trim();
-    if(!ecv){ er.textContent='Zadajte EČV vozidla, napríklad BA123AB.'; er.hidden=false; return; }
+    if(!ecv){ ecvOpen = true; $('ecvLine').hidden = true; $('ecvBox').hidden = false; er.textContent='Zadajte EČV vozidla, napríklad BA123AB.'; er.hidden=false; return; }
     if(!Number.isFinite(k)){ er.textContent='Zadajte stav tachometra v celých kilometroch, napríklad 128450.'; er.hidden=false; return; }
     if(!Number.isFinite(f)){ er.textContent='Vklad zadajte ako sumu, napríklad 20 alebo 20,50.'; er.hidden=false; return; }
     er.hidden = true;
     S.current = { id: newId('s'), startedAt: Date.now(), ecv, kmStart:k, float:f, rides:[], ride:null };
+    ecvOpen = false;
     // objednávky nechané z minulej smeny (aj na iný deň) sa vrátia do zoznamu
     if(S.nextKeep && S.nextKeep.length){ S.current.next = S.nextKeep; delete S.nextKeep; }
     justEnded = null;
@@ -3793,6 +3845,22 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const add = BUILTIN.filter(b => !stands().some(x => normName(x.name) === normName(b.name) || (distKm(x, b) < 0.03 && !!x.res === !!b.res)) && !no.some(x => distKm(x, b) < 0.03))
       .map(b => Object.assign({ id: newId('s') }, b, { approx: true, builtin: true, at: Date.now() }));
     S.settings.stands = stands().concat(add); S.settings.builtinAt = Date.now(); saveSettings();
+  }
+  // 3-03: smeny z papiera (16.–26. 11. 2026), ktoré mal doteraz len Prehľad smien na Macu – pridajú sa raz, deň už v histórii sa preskočí.
+  const PAPER = [
+    ['2026-11-16', 10, 90, 5730, 1700, 995, 50], ['2026-11-17', 9.5, 149, 10730, 2880, 1380, 50], ['2026-11-18', 4.5, 19, 1730, 280, 294, 0],
+    ['2026-11-25', 4.5, 71, 4440, 1320, 785, 0], ['2026-11-26', 9.5, 137, 12290, 2740, 1433, 50],
+  ];
+  if(!S.settings.paperAt){
+    const dk = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const have = new Set(S.history.map(h => dk(h.startedAt)));
+    PAPER.filter(p => !have.has(p[0])).forEach(([date, hours, kmD, total, owner, gas, clean]) => {
+      const t = new Date(date + 'T12:00:00').getTime();
+      S.history.push({ id: newId('p'), paper: true, startedAt: t, endedAt: t, hours, kmDriven: kmD, paperTotal: total, owner, gas, float: 0, rides: [],
+        costs: clean ? [{ name: 'Čistenie', amt: clean }] : [], rates: { free: 5, rate: 20, fund: 200 } });
+    });
+    S.history.sort((a, b) => b.startedAt - a.startedAt);
+    S.settings.paperAt = Date.now(); saveSettings();
   }
 
   // ---------- štart ----------

@@ -84,6 +84,8 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .appbtn{text-decoration:none;padding:0}
 .appbtn.waze{background:#33ccff;border-color:#33ccff}
 .appbtn.gmap{background:#fff;border-color:#dadce0}
+.appbtn.hasnav{position:relative}
+.appbtn.hasnav::after{content:"➤";position:absolute;right:-4px;top:-5px;width:15px;height:15px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:9px;line-height:15px;text-align:center;transform:rotate(-45deg);box-shadow:0 0 0 2px var(--bg)}
 .top{gap:8px}
 .topr{display:flex;align-items:center;gap:4px}
 .pinbtn{font-size:18px;line-height:1}
@@ -241,6 +243,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .kmfl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
 .kmfl .field{padding:0 10px}
 .kmfl .field input{font-size:20px;padding:11px 0}
+.need label{color:var(--bad)} .need .field{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface-2))}
+.chkd label{color:var(--good)} .chkd .field{border:2px solid var(--good)}
+.stconf{display:flex;flex-direction:column;gap:8px;border:2px solid var(--bad);background:var(--surface);border-radius:14px;padding:12px}
+.stconf b{font-size:17px}
 .ecvline{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:0}
 .ecvline b{color:var(--fg);letter-spacing:.03em}
 .ecvline button{background:none;border:0;color:var(--accent-fg);font-weight:600;font-size:14px;padding:6px 4px;min-height:32px}
@@ -510,6 +516,12 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 .sum .big{font-size:20px;font-weight:700;color:var(--fg)}
 .sum .sec{grid-column:1/-1;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .sum .cost{color:var(--bad)}
+.sum .own{color:var(--accent-fg);font-weight:700}
+.ownbox{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-radius:12px;padding:8px 12px;margin-bottom:2px}
+.ownbox .t{font-size:14px;font-weight:700;color:var(--accent-fg)}
+.ownbox .s{font-size:12px;color:var(--muted)}
+.ownbox b{font-family:var(--f-display);font-size:30px;line-height:1;color:var(--accent-fg);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){ .ownbox{animation:ownpl 1.6s ease-in-out infinite} @keyframes ownpl{50%{border-color:color-mix(in srgb,var(--accent) 25%,var(--surface))}} }
 .sum .pos{color:var(--good)}
 .sum .earn{color:var(--good);font-weight:700;align-self:baseline}
 .sum dd.earn{font-family:var(--f-display);font-size:26px}
@@ -614,8 +626,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <div class="brand"><span class="checker" aria-hidden="true"></span><h1>TAXICO</h1></div>
     <div class="topr">
       <button type="button" class="iconbtn pinbtn" id="pinBtn" aria-label="Miesto tu – pridať alebo upraviť bod">📍</button>
-      <a class="iconbtn appbtn waze" href="https://waze.com/ul" target="_blank" rel="noopener" aria-label="Otvoriť Waze"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-4.6 0-8.3 3.2-8.3 7.3 0 1.6.6 3 1.5 4.1-.3 1-1 1.7-2 2 1.3.6 2.8.5 4-.2 1.4.8 3.1 1.3 4.8 1.3 4.6 0 8.3-3.3 8.3-7.2S16.6 3.5 12 3.5z" fill="#fff" stroke="#0a1f29" stroke-width="1.4"/><circle cx="9.3" cy="9.8" r="1.1" fill="#0a1f29"/><circle cx="14.7" cy="9.8" r="1.1" fill="#0a1f29"/><path d="M9 13c1.6 1.4 4.4 1.4 6 0" fill="none" stroke="#0a1f29" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="19.6" r="1.6" fill="#0a1f29"/><circle cx="16" cy="19.6" r="1.6" fill="#0a1f29"/></svg></a>
-      <a class="iconbtn appbtn gmap" href="https://www.google.com/maps" target="_blank" rel="noopener" aria-label="Otvoriť Google Maps"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.1 7 12.1 7 12.1s7-7 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="#ea4335"/><path d="M5 9.4c0 1.4.5 2.9 1.3 4.3L12 8 9 4z" fill="#fbbc04"/><path d="M12 8l5.7 5.7c.8-1.4 1.3-2.9 1.3-4.3 0-1.9-.7-3.6-2-4.9z" fill="#4285f4"/><path d="M6.3 13.7c1.7 3.2 5.7 7.8 5.7 7.8s2-2.1 3.8-4.6L12 8z" fill="#34a853"/><circle cx="12" cy="9.4" r="2.6" fill="#fff"/></svg></a>
+      <a class="iconbtn appbtn waze" id="navWaze" href="https://waze.com/ul" target="_blank" rel="noopener" aria-label="Otvoriť Waze"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-4.6 0-8.3 3.2-8.3 7.3 0 1.6.6 3 1.5 4.1-.3 1-1 1.7-2 2 1.3.6 2.8.5 4-.2 1.4.8 3.1 1.3 4.8 1.3 4.6 0 8.3-3.3 8.3-7.2S16.6 3.5 12 3.5z" fill="#fff" stroke="#0a1f29" stroke-width="1.4"/><circle cx="9.3" cy="9.8" r="1.1" fill="#0a1f29"/><circle cx="14.7" cy="9.8" r="1.1" fill="#0a1f29"/><path d="M9 13c1.6 1.4 4.4 1.4 6 0" fill="none" stroke="#0a1f29" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="19.6" r="1.6" fill="#0a1f29"/><circle cx="16" cy="19.6" r="1.6" fill="#0a1f29"/></svg></a>
+      <a class="iconbtn appbtn gmap" id="navGmap" href="https://www.google.com/maps" target="_blank" rel="noopener" aria-label="Otvoriť Google Maps"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.1 7 12.1 7 12.1s7-7 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="#ea4335"/><path d="M5 9.4c0 1.4.5 2.9 1.3 4.3L12 8 9 4z" fill="#fbbc04"/><path d="M12 8l5.7 5.7c.8-1.4 1.3-2.9 1.3-4.3 0-1.9-.7-3.6-2-4.9z" fill="#4285f4"/><path d="M6.3 13.7c1.7 3.2 5.7 7.8 5.7 7.8s2-2.1 3.8-4.6L12 8z" fill="#34a853"/><circle cx="12" cy="9.4" r="2.6" fill="#fff"/></svg></a>
       <button type="button" class="gpsdot" id="gpsDot" data-st="off" aria-label="GPS"></button>
       <button type="button" class="iconbtn" id="setBtn" aria-label="Nastavenia">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
@@ -787,16 +799,25 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     </section>
     <form class="stack" id="startForm" novalidate>
       <h2 id="startH" hidden>Nová smena</h2>
+      <button class="btn btn-primary" type="button" id="startBtn">Začať smenu</button>
+      <div class="err" id="kmStartErr" hidden style="margin:0"></div>
+      <div class="stconf" id="startConf" hidden>
+        <b>Sedí tachometer a vklad?</b>
+        <div class="hint" id="startConfS" style="margin:0"></div>
+        <button class="btn btn-primary" type="button" id="startConfYes">Áno, začať smenu</button>
+        <button class="btn btn-ghost" type="button" id="startConfFix">Opraviť</button>
+      </div>
       <div class="kmfl">
-        <div>
+        <div id="kmChk">
           <label for="kmStart">Tachometer</label>
           <div class="field"><input id="kmStart" inputmode="numeric" autocomplete="off" placeholder="128450"><span class="unit">km</span></div>
         </div>
-        <div>
+        <div id="flChk">
           <label for="float">Vklad</label>
           <div class="field"><input id="float" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="unit">€</span></div>
         </div>
       </div>
+      <div class="err" id="startWarn" hidden style="margin:-6px 0 0;font-weight:600"></div>
       <p class="ecvline" id="ecvLine" hidden>EČV <b id="ecvShow"></b><button type="button" id="ecvChange">zmeniť</button></p>
       <div id="ecvBox">
         <label for="ecv">EČV vozidla</label>
@@ -804,8 +825,6 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
         <div class="ecv-recent" id="ecvRecent" hidden></div>
       </div>
       <div class="hint" id="keepHint" hidden style="margin:0"></div>
-      <div class="err" id="kmStartErr" hidden style="margin:0"></div>
-      <button class="btn btn-primary" type="button" id="startBtn">Začať smenu</button>
     </form>
     <section class="stack" id="histWrap">
       <h2>Predchádzajúce smeny</h2>
@@ -1035,7 +1054,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 3-03</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-01</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1158,11 +1177,16 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // Zisk = tržba − majiteľ ((km − réžia) × sadzba) − plyn (km × priemer na km) − fond.
   // Km smeny: zadaný tachometer > GPS km so zákazníkom × pomer z min. 3 smien s GPS > dĺžka smeny × priemer km/h.
   function shiftStats(){
-    let km = 0, h = 0, gasKm = 0, gas = 0, gpsAll = 0, gpsRide = 0, gpsN = 0;
+    let km = 0, h = 0, gasKm = 0, gas = 0, gpsAll = 0, gpsRide = 0, gpsN = 0, pend = 0;
+    // plyn na km: od najstaršej smeny; km smien bez tankovania sa pripočítajú k najbližšiemu tankovaniu (natankované raz za viac smien)
+    for(let i = S.history.length - 1; i >= 0; i--){
+      const sh = S.history[i], d = shiftDriven(sh);
+      if(!(d > 0)) continue;
+      if(sh.gas > 0){ gasKm += d + pend; gas += sh.gas; pend = 0; } else pend += d;
+    }
     for(const sh of S.history){
       const d = shiftDriven(sh), hr = shiftHours(sh);
       if(d > 0 && hr > 0.5){ km += d; h += hr; }
-      if(d > 0 && sh.gas > 0){ gasKm += d; gas += sh.gas; }
       if(!sh.paper && d > 0 && shiftKind(sh) === 'gps'){
         const rk = sh.rides.reduce((a, r) => a + (kmUsed(r) || 0), 0);
         if(rk > 0){ gpsAll += d; gpsRide += rk; gpsN++; }
@@ -1249,6 +1273,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   // ---------- vykreslenie ----------
   function render(){
     const cur = S.current;
+    renderNav();
     $('pinView').hidden = !pinCtx;
     if(pinCtx){ ['settingsView','startView','shiftView','endSheet','editView','sheView'].forEach(id => $(id).hidden = true); renderPin(); return; }
     const shEd = !!sheCtx && view !== 'settings';
@@ -1272,7 +1297,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(last && !$('float').value) $('float').value = eurN(last.float);
     if(last && last.ecv && !$('ecv').value) $('ecv').value = last.ecv;
     renderEcvRecent();
-    renderShiftSum();
+    renderShiftSum(); markStartChk();
     const ecvV = $('ecv').value.trim();
     $('ecvLine').hidden = !ecvV || ecvOpen; $('ecvBox').hidden = !!ecvV && !ecvOpen; $('ecvShow').textContent = ecvV.toUpperCase();
     $('startH').hidden = !!S.history.length;
@@ -1292,6 +1317,27 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       list.forEach(sh => renderHistRow(box, sh));
     });
   }
+  // Tachometer a vklad sú predvyplnené z minulej smeny: kým do nich vodič neťukne, svietia na červeno a Začať smenu sa pýta.
+  const startChk = { km: false, fl: false };
+  function markStartChk(){
+    [['kmChk', 'km', 'Tachometer'], ['flChk', 'fl', 'Vklad']].forEach(([id, k, nm]) => {
+      $(id).classList.toggle('need', !startChk[k]); $(id).classList.toggle('chkd', startChk[k]);
+      $(id).querySelector('label').textContent = nm + (startChk[k] ? ' ✓' : ' ⚠');
+    });
+    const left = !startChk.km || !startChk.fl;
+    $('startWarn').hidden = !left;
+    if(left) $('startWarn').textContent = ($('kmStart').value || $('float').value) ? 'Skontroluj km a vklad – sú z minulej smeny' : 'Vyplň km a vklad';
+    if(!left) $('startConf').hidden = true;
+  }
+  [['kmStart', 'km'], ['float', 'fl']].forEach(([id, k]) => ['focus', 'input', 'pointerdown', 'click'].forEach(ev => $(id).addEventListener(ev, () => { if(!startChk[k]){ startChk[k] = true; markStartChk(); } })));
+  function startTry(){
+    if(startChk.km && startChk.fl){ startShift(); return; }
+    $('startConfS').textContent = ($('kmStart').value || '–') + ' km · vklad ' + ($('float').value || '0,00') + ' € – rovnaké ako na konci minulej smeny';
+    $('startConf').hidden = false;
+  }
+  $('startConfYes').onclick = () => { $('startConf').hidden = true; startShift(); };
+  $('startConfFix').onclick = () => { $('startConf').hidden = true; const k = startChk.km ? 'fl' : 'km'; startChk[k] = true; markStartChk(); $(k === 'km' ? 'kmStart' : 'float').focus(); };
+
   // Súhrn smien ako na Macu (Prehľad smien): čistý zárobok, na hodinu, tržba, najazdené km.
   let ecvOpen = false;
   $('ecvChange').onclick = () => { ecvOpen = true; renderStart(); $('ecv').focus(); };
@@ -1470,7 +1516,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       null,
       'Náklady',
       ['Km (−'+st.r.free+')', st.billed == null ? '–' : km(st.billed)],
-      ['Majiteľovi', minus(st.owner), false, 'cost'],
+      ['Majiteľovi', minus(st.owner), false, 'cost own'],
       ['Fond', minus(st.fund), false, 'cost'],
       ['Plyn', minus(st.gas), false, 'cost'],
       ...items.map(c => [c.name, minus(c.amt), false, 'cost']),
@@ -1494,7 +1540,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       null,
       'Náklady',
       ['Km (−'+st.r.free+')', st.billed == null ? '–' : km(st.billed)],
-      [sh.ownerFix != null ? 'Majiteľovi (ručne)' : 'Majiteľovi', st.owner == null ? '–' : minus(st.owner), false, 'cost'],
+      [sh.ownerFix != null ? 'Majiteľovi (ručne)' : 'Majiteľovi', st.owner == null ? '–' : minus(st.owner), false, 'cost own'],
       ['Fond', minus(st.fund), false, 'cost'],
       ['Plyn', minus(st.gas), false, 'cost'],
       ...items.map(c => [c.name, minus(c.amt), false, 'cost']),
@@ -1515,6 +1561,12 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       const c = r[3] || ''; dl.append(el('dt', c, r[0]), el('dd', ((r[2]?'big ':'')+c).trim(), r[1]));
     });
     if(st.earn != null && st.earn < 0) dl.querySelectorAll('.earn').forEach(e => e.classList.add('neg'));
+    // suma pre majiteľa navrchu, veľká a blikajúca – nech ju vodič nehľadá medzi číslami
+    const ob = el('div', 'ownbox'), od = el('div');
+    const manual = sh.paper ? sh.owner != null : sh.ownerFix != null;
+    od.append(el('div', 't', 'Odovzdať majiteľovi'), el('div', 's', st.owner == null ? 'zadaj konečný stav tachometra' : manual ? 'suma zadaná ručne' : km(st.billed) + ' × ' + eur(st.r.rate)));
+    ob.append(od, el('b', '', st.owner == null ? '–' : eur(st.owner)));
+    dl.prepend(ob);
     return dl;
   }
 
@@ -2358,6 +2410,25 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     return Math.max(s.minFare, Math.round(round1(k) * s.rate / s.round) * s.round);
   }
   const wazeUrl = p => 'https://waze.com/ul?ll=' + p.lat + ',' + p.lon + '&navigate=yes';
+  const gmapUrl = p => 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon + '&travelmode=driving&dir_action=navigate';
+  // Ikony Waze a Google Maps v hlavičke (4-01): kam navigovať podľa stavu; null = len otvoriť navigáciu.
+  const NAV_SOON = 60 * 60000;   // bez jazdy len objednávka do 60 min (aj meškajúca), nie zajtrajšia
+  function navTarget(){
+    const mode = rideMode(), r = S.current && S.current.ride;
+    if(mode === 'approach') return (r.pre && r.pre.from) || null;
+    if(mode === 'riding') return r.dest || null;   // bez cieľa nič – nástup ďalšej objednávky by poslal inam
+    const it = nextList()[0];
+    return it && it.from && nxAt(it) - Date.now() <= NAV_SOON ? it.from : null;
+  }
+  function renderNav(){
+    const p = navTarget();
+    [['navWaze', 'Waze', wazeUrl, 'https://waze.com/ul'], ['navGmap', 'Google Maps', gmapUrl, 'https://www.google.com/maps']].forEach(([id, name, url, plain]) => {
+      const a = $(id), href = p ? url(p) : plain, lbl = p ? name + ' – navigovať: ' + p.name : 'Otvoriť ' + name;
+      if(a.getAttribute('href') !== href) a.href = href;
+      if(a.getAttribute('aria-label') !== lbl) a.setAttribute('aria-label', lbl);
+      a.classList.toggle('hasnav', !!p);
+    });
+  }
   // bežná dĺžka jazdy (medián) – na odhad konca jazdy bez zadaného cieľa
   let medMemo = null;
   function medianRideMs(){
@@ -3034,14 +3105,14 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(!Number.isFinite(f)){ er.textContent='Vklad zadajte ako sumu, napríklad 20 alebo 20,50.'; er.hidden=false; return; }
     er.hidden = true;
     S.current = { id: newId('s'), startedAt: Date.now(), ecv, kmStart:k, float:f, rides:[], ride:null };
-    ecvOpen = false;
+    ecvOpen = false; startChk.km = startChk.fl = false;
     // objednávky nechané z minulej smeny (aj na iný deň) sa vrátia do zoznamu
     if(S.nextKeep && S.nextKeep.length){ S.current.next = S.nextKeep; delete S.nextKeep; }
     justEnded = null;
     amt.value = eurN(DEFAULT_FARE); setPay('cash');
     commit(); startTracking(); window.scrollTo(0,0);
   }
-  bindAction('startForm', 'startBtn', startShift);
+  bindAction('startForm', 'startBtn', startTry);
 
   // ---------- koniec zmeny ----------
   const kmEnd = $('kmEnd');
@@ -3157,7 +3228,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     S.current = null; openShift = done.id;
     justEnded = { earn: settle(done, done.kmEnd, done.gas || 0, costSum(done)).earn };
     $('endSheet').hidden = true; $('endBtn').hidden = false;
-    $('kmStart').value = k; $('float').value = eurN(done.float);
+    $('kmStart').value = k; $('float').value = eurN(done.float); startChk.km = startChk.fl = false;
     commit(); window.scrollTo(0,0);
   }
   bindAction('endForm', 'endSave', endShift);
@@ -3694,8 +3765,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const d = $('gpsDot'), st = gpsSt();
     if(d.dataset.st !== st){ d.dataset.st = st; d.setAttribute('aria-label', { good: 'GPS presné', weak: 'GPS slabý signál', bad: 'GPS nemeria', off: 'GPS vypnuté' }[st]); }
   }
-  setInterval(() => { renderGpsDot(); if(pinCtx) renderPin(); }, 1000);
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ lastFix = null; renderGpsDot(); } });
+  setInterval(() => { renderGpsDot(); renderNav(); if(pinCtx) renderPin(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ lastFix = null; renderGpsDot(); renderNav(); } });
   onTap($('gpsDot'), () => toast(gpsText()));
 
   const taxiBadge = () => el('span', 'taxibox', 'TAXI');

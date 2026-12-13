@@ -529,6 +529,15 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 .hdetail{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;margin-top:-10px;padding:14px;display:flex;flex-direction:column;gap:12px}
 #endTitle{font-size:28px}
 
+/* Otázka na stanovišti: koľko taxíkov stojí predo mnou / čím prišiel zákazník zo stanice (4-04) */
+.tx{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:15px}
+.tx b{color:var(--accent-fg)}
+.tx .n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.tx .n.three{grid-template-columns:1.2fr 1.1fr .8fr}
+.tx .chip{min-height:46px;font-size:18px}
+.tx .three .chip{font-size:15px}
+.tx.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 12px;font-size:14px}
+.tx.line .linkbtn{min-height:44px;font-size:14px;padding:4px 0 4px 12px}
 .toast{background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
 .toast span{flex:1;min-width:0}
 .toast button{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px}
@@ -894,7 +903,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <div class="meter-goal" id="mGoal" hidden><div class="gl"><span id="mGoalL"></span><span id="mGoalR"></span></div><div class="gbar"><i id="mGoalBar"></i></div></div>
       <div class="meter-grid">
         <div><div class="k">V kase</div><div class="v" id="mCash">0,00 €</div></div>
-        <div><div class="k">Na účte *</div><div class="v acc" id="mCard">0,00 €</div></div>
+        <div><div class="k">Kartou</div><div class="v acc" id="mCard">0,00 €</div></div>
         <div><div class="k">Jazdy</div><div class="v" id="mCount">0</div></div>
       </div>
       <div class="meter-foot num" id="mFoot"></div>
@@ -925,6 +934,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button type="button" class="btn btn-ghost noshow" id="noShowBtn" hidden>Zákazník nečakal</button>
     <div class="row3" id="extraBtns"><button type="button" class="btn btn-ghost" id="approachBtn">Po zákazníka</button><button type="button" class="btn btn-ghost" id="missBtn">Ušlá jazda</button><button type="button" class="btn btn-ghost" id="pauseBtn">Pauza</button></div>
     <div class="row2" id="nsRow"><button type="button" class="btn btn-ghost" id="noStartBtn">Jazda bez štartu</button><button type="button" class="btn btn-ghost" id="nxAddBtn">+ Ďalšia jazda</button></div>
+    <div class="tx" id="txCard" hidden></div>
     <div class="panel pausepanel" id="pauseView" hidden><div class="lbl">Pauza</div><div class="ptime" id="pauseTime">00:00</div><div class="hint">čas smeny a odhad km stoja</div><button type="button" class="bigstart" id="pauseEnd">Pokračovať v práci</button></div>
     <div class="panel stack" id="missView" hidden>
       <h2 id="missTitle">Ušlá jazda</h2>
@@ -1043,7 +1053,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-03</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-04</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1679,6 +1689,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     shiftFix(cur, pt, c.speed);
     // bez zákazníka a mimo pauzy: bod každé 3 min (Prehľad smien z nich ukáže, kde a ako dlho vodič čakal)
     if(!cur.ride && !cur.pauseStart && !cur.endAt && pt.acc <= 100){ const L = cur.idle || (cur.idle = []), z = L[L.length - 1]; if(!z || pt.t - z[0] >= 180000) L.push([pt.t, +pt.lat.toFixed(5), +pt.lon.toFixed(5)]); }
+    noteStay(cur, pt);
     const r = cur.ride; if(!r || r.endT) return;
     r.acc = pt.acc;
     if(!r.startPos && pt.acc <= 100) r.startPos = { lat: pt.lat, lon: pt.lon, acc: pt.acc };
@@ -1741,6 +1752,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     $('rideBig').hidden = !idleMain;
     $('nsRow').hidden = !idleMain;
     $('extraBtns').hidden = !idleMain;
+    renderTx();
     $('pauseView').hidden = !(mode === 'idle' && paused);
     if(paused) $('pauseTime').textContent = fmtClock(Date.now() - S.current.pauseStart);
     $('missView').hidden = !(mode === 'idle' && missOpen && !paused);
@@ -3208,6 +3220,23 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     openEnd(); commit();
     $('endSheet').scrollIntoView({block:'start'});
   });
+  // Rozpísaný koniec smeny (4-04): cur.endDraft. Tachometer, značky a objednávky platia len pre to isté ťuknutie na Ukončiť smenu.
+  function saveEndDraft(){
+    const cur = S.current; if(!cur || $('endSheet').hidden) return;
+    cur.endDraft = { endAt: cur.endAt || 0, km: kmEnd.value, kmEst: $('kmEndF').classList.contains('kmest'), gas: $('gas').value, gasL: $('gasL').value, costs: endCosts.map(c => ({ name: c.name, amt: c.amt })), tags: [...endTags], note: $('shiftNote').value, nx: endNx };
+    writeLocal();
+  }
+  $('endForm').addEventListener('input', saveEndDraft);
+  $('endForm').addEventListener('click', () => setTimeout(saveEndDraft, 0));
+  function loadEndDraft(){
+    const cur = S.current, d = cur.endDraft; if(!d) return;
+    $('gas').value = d.gas || ''; $('gasL').value = d.gasL || ''; $('shiftNote').value = d.note || '';
+    endCosts = (d.costs || []).map(c => ({ name: c.name, amt: c.amt })); renderCosts();
+    const same = !!cur.endAt && d.endAt === cur.endAt;
+    endTags = new Set(same ? d.tags : [...endTags, ...(d.tags || [])]); renderTags();
+    if(same){ if(!d.kmEst){ kmEnd.value = d.km || ''; showKmEst(null); } endNx = d.nx || endNx; renderEndNx(); }
+    gasInfo();
+  }
   function openEnd(){
     const kmE = kmEndEstimate(S.current);
     kmEnd.value = kmE ? kmE.km : ''; showKmEst(kmE); $('gasL').value = ''; $('gasInfo').textContent = GAS_HINT; $('gas').value=''; $('kmEndErr').hidden=true;
@@ -3217,6 +3246,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     // objednávky na neskôr sa predvolene nechajú na ďalšiu smenu, prešvihnuté sa zapíšu ako ušlé
     $('endNext').hidden = !nw; endNx = nextList().some(x => nxAt(x) > Date.now() + 10 * 60000) ? 'keep' : 'miss'; renderEndNx();
     if(nw) $('endNextT').textContent = 'Čakajúce ďalšie jazdy (' + nw + '): ' + nextList().map(x => hmD(nxAt(x)) + ' ' + nxRoute(x)).join(', ');
+    loadEndDraft();
     refreshEnd();
     $('endSheet').hidden=false; $('endBtn').hidden=true;
   }
@@ -3228,7 +3258,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     document.querySelectorAll('[data-enx]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.enx === endNx)));
     $('endNextH').textContent = endNx === 'keep' ? 'Objednávky ostanú v apke a ukážu sa po Začať smenu. Pípnu, len keď je apka otvorená.' : endNx === 'miss' ? 'Zapíšu sa do tejto smeny ako ušlé jazdy.' : 'Objednávky sa zmažú.';
   }
-  document.querySelectorAll('[data-enx]').forEach(b => onTap(b, () => { endNx = b.dataset.enx; renderEndNx(); }));
+  document.querySelectorAll('[data-enx]').forEach(b => onTap(b, () => { endNx = b.dataset.enx; renderEndNx(); saveEndDraft(); }));
   function endShift(){
     if(!S.current){ $('endSheet').hidden = true; return; }
     const k = parseKm(kmEnd.value); const er=$('kmEndErr');
@@ -3252,7 +3282,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(note) done.note = note;
     if(gl) done.gasL = gl;
     delete done.kmNow; delete done.pauseStart; delete done.next; delete done.gl;
-    delete done.ride; delete done.endAt;
+    delete done.ride; delete done.endAt; delete done.endDraft; delete done.stay;
     (done.missed || []).forEach(m => { delete m.ride; });
     S.history.unshift(done); S.history = S.history.slice(0, 500);
     S.current = null; openShift = done.id;
@@ -3682,13 +3712,13 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   ];
   const arrOn = g => { const a = S.settings.arr || {}; return a[g.key] != null ? a[g.key] : g.def; };
   const arrLead = () => S.settings.arrLead || 10;
-  function arrDay(d){
+  function arrDay(d, all){   // all = všetky spoje, aj vypnuté a stlmené
     const dow = d.getDay(), keys = ['all'];
     if(dow >= 1 && dow <= 5) keys.push('wd'); if(dow === 1) keys.push('mon'); if(dow === 5) keys.push('fri');
     if(dow === 6 || dow === 0) keys.push('we'); if(dow === 6) keys.push('sat'); if(dow === 0) keys.push('sun');
     const out = [];
-    ARR.forEach(g => { if(!arrOn(g)) return; keys.forEach(k => (g.t[k] || '').split(' ').filter(Boolean).forEach(tm => {
-      if((S.settings.arrMuted || []).includes(g.key + '|' + tm)) return;
+    ARR.forEach(g => { if(!all && !arrOn(g)) return; keys.forEach(k => (g.t[k] || '').split(' ').filter(Boolean).forEach(tm => {
+      if(!all && (S.settings.arrMuted || []).includes(g.key + '|' + tm)) return;
       const [h, m] = tm.split(':').map(Number); const at = new Date(d); at.setHours(h, m, 0, 0);
       out.push({ g, tm, at: at.getTime(), name: (g.names && g.names[tm]) || g.name, id: dDate(at) + '|' + g.key + '|' + tm });
     })); });
@@ -3790,7 +3820,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const d = $('gpsDot'), st = gpsSt();
     if(d.dataset.st !== st){ d.dataset.st = st; d.setAttribute('aria-label', { good: 'GPS presné', weak: 'GPS slabý signál', bad: 'GPS nemeria', off: 'GPS vypnuté' }[st]); }
   }
-  setInterval(() => { renderGpsDot(); renderNav(); if(pinCtx) renderPin(); }, 1000);
+  setInterval(() => { renderGpsDot(); renderNav(); renderTx(); if(pinCtx) renderPin(); }, 1000);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ lastFix = null; renderGpsDot(); renderNav(); } });
   onTap($('gpsDot'), () => toast(gpsText()));
 
@@ -3821,6 +3851,62 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     return '';
   }
   const standType = (s, st) => s.type || autoType(st || standStats(s));
+  // ---------- otázky na stanovišti (4-04) ----------
+  // Pobyt na stanovišti: cur.stay {id, name, lat, lon, a, b, n}. Začne do 120 m od stanovišťa, končí nad 180 m, jazdou alebo po 10 min bez polohy.
+  function noteStay(cur, pt){
+    if(cur.ride){ delete cur.stay; return; }
+    if(cur.pauseStart || cur.endAt || pt.acc > 100) return;
+    const st = cur.stay;
+    if(st && distKm(st, pt) <= 0.18 && pt.t - st.b <= 600000 && !cur.rides.some(r => r.t > st.a)){ st.b = pt.t; return; }
+    delete cur.stay;
+    const s = stands().map(x => [x, distKm(x, pt)]).filter(x => x[1] <= 0.12).sort((a, b) => a[1] - b[1]).map(x => x[0]).find(x => !['dest', 'addr'].includes(standType(x)));
+    if(s) cur.stay = { id: s.id, name: s.name, lat: s.lat, lon: s.lon, a: pt.t, b: pt.t };
+  }
+  // Odpoveď sa ukladá do smeny: queue [{t: príchod, at: ťuknutie, id, name, lat, lon, n}], n = 4 znamená 4 a viac
+  function setQueue(n){
+    const cur = S.current, st = cur && cur.stay; if(!st) return;
+    cur.queue = (cur.queue || []).filter(q => q.t !== st.a);
+    st.n = n; st.edit = false;
+    cur.queue.push({ t: st.a, at: Date.now(), id: st.id, name: st.name, lat: st.lat, lon: st.lon, n });
+    commit();
+  }
+  // Posledná jazda zo stanice, ktorá začala 2 min pred až 15 min po príchode ktoréhokoľvek spoja; otázka platí 10 min po jazde.
+  function arrAsk(cur){
+    const r = cur.rides[cur.rides.length - 1];
+    if(!r || r.arrBy || !r.startT || !r.startPos || Date.now() - r.t > 600000) return null;
+    if(!stands().some(s => /stanica|aut\. ?st/i.test(s.name) && distKm(s, r.startPos) <= 0.15)) return null;
+    const d = new Date(r.startT), y = new Date(r.startT - 900000);
+    const A = arrDay(d, true).concat(y.getDate() !== d.getDate() ? arrDay(y, true) : []);
+    return A.some(a => r.startT >= a.at - 120000 && r.startT <= a.at + 900000) ? r : null;
+  }
+  let txSig = '';
+  function renderTx(){
+    const box = $('txCard'), cur = S.current;
+    const on = !!cur && rideMode() === 'idle' && !cur.pauseStart && !cur.endAt && !missOpen && !nxDraft && !plCtx;
+    const ask = on ? arrAsk(cur) : null, st = on && !ask && cur.stay && cur.stay.b - cur.stay.a >= 45000 ? cur.stay : null;
+    const min = st ? Math.floor((Date.now() - st.a) / 60000) : 0;
+    const sig = ask ? 'a' + ask.id : st ? (st.n == null || st.edit ? 'q' + st.a : 'l' + st.a + '|' + st.n + '|' + min) : '';
+    box.hidden = !sig;
+    if(sig === txSig) return;   // prestavuje sa len pri zmene, aby ťuknutie nepadlo vedľa
+    txSig = sig; box.textContent = ''; box.className = 'tx'; if(!sig) return;
+    const q = el('div', 'q'), n = el('div', 'n');
+    const chip = (t, fn, p) => { const b = el('button', 'chip', t); b.type = 'button'; if(p) b.setAttribute('aria-pressed', 'true'); onTap(b, fn); n.append(b); };
+    if(ask){
+      q.append('Zákazník zo ', el('b', '', 'Stanice'), ' o ' + hm(ask.startT) + ' prišiel');
+      n.classList.add('three');
+      [['🚆\u00a0 vlakom', 'train'], ['🚌\u00a0 busom', 'bus'], ['nie', 'no']].forEach(([t, v]) => chip(t, () => { ask.arrBy = v; commit(); }));
+      box.append(q, n);
+    } else if(st.n == null || st.edit){
+      q.append(el('b', '', st.name), ' · koľko taxíkov pred tebou?');
+      [0, 1, 2, 3, 4].forEach(v => chip(v === 4 ? '4+' : String(v), () => setQueue(v), st.n === v));
+      box.append(q, n);
+    } else {
+      box.classList.add('line');
+      q.append(el('b', '', st.name), ' · ' + (st.n === 4 ? '4+' : st.n) + ' pred tebou · ' + min + ' min');
+      const b = el('button', 'linkbtn', 'Zmeniť'); b.type = 'button'; onTap(b, () => { st.edit = true; renderTx(); });
+      box.append(q, b);
+    }
+  }
   const DAY = 86400000;
   const isOldStand = (s, st) => !!s.at && Date.now() - s.at > 60 * DAY && Date.now() - (st.last || 0) > 60 * DAY;
   const normName = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <script>
 /* farebný režim hneď pri načítaní, aby stránka nezablikla inou farbou */
-try{ var ts = (JSON.parse(localStorage.getItem('taxi-jazdy-v1')) || {}).settings; if(ts && ts.theme && ts.theme !== 'auto') document.documentElement.setAttribute('data-theme', ts.theme); }catch(e){}
+try{ var ts = (JSON.parse(localStorage.getItem('taxi-jazdy-v1')) || {}).settings; var th = ts && ts.theme; document.documentElement.setAttribute('data-theme', ['dark','light','green'].indexOf(th) >= 0 ? th : (!th || th === 'auto') && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); }catch(e){}
 </script>
 <style>
 /* Layout: one-column driver console — taxameter panel on top, ride entry under the thumb, ride log below. Night-first. */
@@ -33,37 +33,16 @@ try{ var ts = (JSON.parse(localStorage.getItem('taxi-jazdy-v1')) || {}).settings
   color-scheme:dark;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: light){ :root:not([data-theme]){
-  --bg:#f3f3ef; --surface:#ffffff; --surface-2:#ecebe5; --line:#dcdad2;
-  --fg:#16161a; --muted:#66666d; --accent:#f5b800; --accent-fg:#8a6300; --accent-ink:#1b1500;
-  --good:#1d8a4f; --bad:#c43626; --check-a:#16161a; --check-b:#f5b800; color-scheme:light } }
 :root[data-theme="light"]{
   --bg:#f3f3ef; --surface:#ffffff; --surface-2:#ecebe5; --line:#dcdad2;
   --fg:#16161a; --muted:#66666d; --accent:#f5b800; --accent-fg:#8a6300; --accent-ink:#1b1500;
   --good:#1d8a4f; --bad:#c43626; --check-a:#16161a; --check-b:#f5b800; color-scheme:light }
-/* Nočný: čierna a tlmená červeno-oranžová, nič neoslňuje */
-:root[data-theme="night"]{
-  --bg:#000; --surface:#0b0504; --surface-2:#160a07; --line:#2a120d;
-  --fg:#e09a84; --muted:#8a5040; --accent:#c9532e; --accent-fg:#e2603a; --accent-ink:#000;
-  --good:#b98a4a; --bad:#d0503c; --check-a:#c9532e; --check-b:#000;
-  --rp-bg:#000; --rp-fg:#e09a84; --rp-muted:#9a5a4a; --rp-line:#2a120d; --warn:#d0503c; --gap:#b98a4a; --knob:#e09a84; color-scheme:dark }
-:root[data-theme="night"] .bigstart,:root[data-theme="night"] .btn-primary{background:#2a0c05;color:#ff8a5c;border:2px solid #b8441f}
-:root[data-theme="night"] .arrpop{background:#2a0c05;color:#ff8a5c;border:2px solid #b8441f}
-:root[data-theme="night"] .arrpop .b button{background:#b8441f;color:#000}
-:root[data-theme="night"] .arrpop .b button+button{background:transparent;color:#ff8a5c;border-color:#b8441f}
-:root[data-theme="night"] .leaflet-tile-pane{filter:brightness(.55) sepia(.4)}
-/* Pastelový: tmavá slivkovo-sivá, levanduľa, broskyňa, šalvia */
-:root[data-theme="pastel"]{
-  --bg:#221f29; --surface:#2d2936; --surface-2:#362f45; --line:#403a4d;
-  --fg:#ece6f3; --muted:#a49cb5; --accent:#f4bda6; --accent-fg:#cdb8f2; --accent-ink:#4a2416;
-  --good:#a9dcbc; --bad:#f0948a; --check-a:#f4bda6; --check-b:#221f29;
-  --rp-bg:#1b1922; --rp-fg:#ece6f3; --rp-muted:#a49cb5; --rp-line:#403a4d; color-scheme:dark }
-/* Modrý: tmavomodrá a tyrkysová */
-:root[data-theme="blue"]{
-  --bg:#0c1a28; --surface:#132639; --surface-2:#1a3047; --line:#24405d;
-  --fg:#e4eef8; --muted:#8aa4bf; --accent:#35d0e0; --accent-fg:#35d0e0; --accent-ink:#03262b;
-  --good:#62d68e; --bad:#ff7a6b; --check-a:#35d0e0; --check-b:#0c1a28;
-  --rp-bg:#081420; --rp-fg:#e4eef8; --rp-muted:#8aa4bf; --rp-line:#24405d; color-scheme:dark }
+/* Zelený: tmavé pozadie a trávová zelená */
+:root[data-theme="green"]{
+  --bg:#0d140a; --surface:#162011; --surface-2:#1f2d18; --line:#2e4224;
+  --fg:#eef4ea; --muted:#9aab91; --accent:#5dbb2f; --accent-fg:#74cf45; --accent-ink:#071a02;
+  --good:#d9e35a; --bad:#ff7a6b; --check-a:#5dbb2f; --check-b:#0d140a;
+  --rp-bg:#090f07; --rp-fg:#eef4ea; --rp-muted:#a6b69d; --rp-line:#2e4224; color-scheme:dark }
 html{background:var(--bg)}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -87,7 +66,9 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .appbtn.hasnav{position:relative}
 .appbtn.hasnav::after{content:"➤";position:absolute;right:-4px;top:-5px;width:15px;height:15px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:9px;line-height:15px;text-align:center;transform:rotate(-45deg);box-shadow:0 0 0 2px var(--bg)}
 .top{gap:8px}
-.topr{display:flex;align-items:center;gap:4px}
+.topr{display:flex;align-items:center;gap:7px}
+.top{margin-top:6px}
+.appbtn.pod{background:linear-gradient(#d56ef5,#8a2fd0);border-color:#8a2fd0}
 .pinbtn{font-size:18px;line-height:1}
 .gpsdot{position:relative;width:9px;height:9px;padding:0;border:0;border-radius:50%;background:var(--muted);flex:none}
 .gpsdot::after{content:"";position:absolute;inset:-14px -2px}
@@ -109,7 +90,6 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 #standSet .standrow>.acts{flex:1 1 100%;flex-wrap:wrap}
 #standSet .standrow>.acts button{flex:1 1 auto;padding:0 6px}
 .standrow.old{opacity:.55}
-:root[data-theme="night"] .appbtn{filter:brightness(.45) sepia(.5)}
 .gasrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
 
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -208,6 +188,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 #rideForm .btn-primary{min-height:48px}
 #rideForm .tstep,#rideForm .tipf,#rideForm .tipround{min-height:36px}
 .noshow{color:var(--bad)}
+.backcard{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 12px;border:1px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.backcard>span{display:flex;flex-direction:column;min-width:0;font-weight:700;font-size:15px}
+.backcard small{color:var(--muted);font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backcard .btn{flex:none;min-height:44px;padding:0 12px;font-size:15px;width:auto}
+.shemiss{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin-top:6px}
+.shemiss .btn{flex:none;min-height:44px;padding:0 12px;font-size:14px;width:auto}
 .ride.missed .amt{color:var(--muted);font-size:15px;font-weight:600}
 .ride.missed{opacity:.75}
 .tag.tip{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
@@ -450,7 +436,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 .rp-dest.set .v{color:var(--rp-fg)}
 .rp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 /* výber cieľa hneď po Štart jazdy */
-#shiftView.picking #meter,#shiftView.picking #profitDetail,
+#shiftView.picking #meter,#shiftView.picking #profitDetail,#shiftView.picking #nxRow,
 #ridePanel.picking .rp-src,#ridePanel.picking #rpDest,#ridePanel.picking .rp-row,#ridePanel.picking #rpEstRow{display:none}
 .rp-pq{font-size:16px;font-weight:700}
 .rp-pl{font-size:11px;color:var(--rp-muted);letter-spacing:.04em;text-transform:uppercase;margin:6px 0 3px}
@@ -623,11 +609,12 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 <div class="wrap">
   <div id="errBar" hidden style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;word-break:break-word"></div>
   <header class="top">
-    <div class="brand"><span class="checker" aria-hidden="true"></span><h1>TAXICO</h1></div>
+    <div class="brand"><span class="checker" aria-hidden="true"></span><h1 hidden>TAXICO</h1></div>
     <div class="topr">
       <button type="button" class="iconbtn pinbtn" id="pinBtn" aria-label="Miesto tu – pridať alebo upraviť bod">📍</button>
       <a class="iconbtn appbtn waze" id="navWaze" href="https://waze.com/ul" target="_blank" rel="noopener" aria-label="Otvoriť Waze"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-4.6 0-8.3 3.2-8.3 7.3 0 1.6.6 3 1.5 4.1-.3 1-1 1.7-2 2 1.3.6 2.8.5 4-.2 1.4.8 3.1 1.3 4.8 1.3 4.6 0 8.3-3.3 8.3-7.2S16.6 3.5 12 3.5z" fill="#fff" stroke="#0a1f29" stroke-width="1.4"/><circle cx="9.3" cy="9.8" r="1.1" fill="#0a1f29"/><circle cx="14.7" cy="9.8" r="1.1" fill="#0a1f29"/><path d="M9 13c1.6 1.4 4.4 1.4 6 0" fill="none" stroke="#0a1f29" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="19.6" r="1.6" fill="#0a1f29"/><circle cx="16" cy="19.6" r="1.6" fill="#0a1f29"/></svg></a>
       <a class="iconbtn appbtn gmap" id="navGmap" href="https://www.google.com/maps" target="_blank" rel="noopener" aria-label="Otvoriť Google Maps"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.1 7 12.1 7 12.1s7-7 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="#ea4335"/><path d="M5 9.4c0 1.4.5 2.9 1.3 4.3L12 8 9 4z" fill="#fbbc04"/><path d="M12 8l5.7 5.7c.8-1.4 1.3-2.9 1.3-4.3 0-1.9-.7-3.6-2-4.9z" fill="#4285f4"/><path d="M6.3 13.7c1.7 3.2 5.7 7.8 5.7 7.8s2-2.1 3.8-4.6L12 8z" fill="#34a853"/><circle cx="12" cy="9.4" r="2.6" fill="#fff"/></svg></a>
+      <a class="iconbtn appbtn pod" id="podBtn" href="podcasts://" aria-label="Otvoriť Podcasty"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.2 17.2a8.3 8.3 0 1 1 11.6 0"/><path d="M8.7 14a4.6 4.6 0 1 1 6.6 0"/><circle cx="12" cy="10.8" r="1.9" fill="#fff" stroke="none"/><path d="M12 15.6v4.2" stroke-width="3.4"/></svg></a>
       <button type="button" class="gpsdot" id="gpsDot" data-st="off" aria-label="GPS"></button>
       <button type="button" class="iconbtn" id="setBtn" aria-label="Nastavenia">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
@@ -717,6 +704,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <div class="tagchips" id="sheCostAdd"></div>
     </div>
     <div>
+      <div id="sheMissRow" hidden style="margin-bottom:12px"><div class="mlbl">Ušlé jazdy</div><div id="sheMiss"></div></div>
       <div class="mlbl">Poznámka</div>
       <div class="tagchips" id="sheTags"></div>
       <div class="field" style="margin-top:6px"><input id="sheNote" autocomplete="off" placeholder="vlastná poznámka…" maxlength="120"></div>
@@ -761,15 +749,10 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <div class="panel">
       <h2>Vzhľad</h2>
       <div class="themes" id="themeSet" role="group" aria-label="Farebný režim">
-        <button type="button" data-th="auto"><i style="background:linear-gradient(90deg,#f3f3ef 50%,#111214 50%)"></i>Automaticky</button>
         <button type="button" data-th="dark"><i style="background:#ffc61a;box-shadow:0 0 0 3px #111214"></i>Tmavý</button>
         <button type="button" data-th="light"><i style="background:#f5b800;box-shadow:0 0 0 3px #f3f3ef"></i>Svetlý</button>
-        <button type="button" data-th="night"><i style="background:#c9532e;box-shadow:0 0 0 3px #000"></i>Nočný</button>
-        <button type="button" data-th="pastel"><i style="background:#f4bda6;box-shadow:0 0 0 3px #2d2936"></i>Pastelový</button>
-        <button type="button" data-th="blue"><i style="background:#35d0e0;box-shadow:0 0 0 3px #132639"></i>Modrý</button>
+        <button type="button" data-th="green"><i style="background:#5dbb2f;box-shadow:0 0 0 3px #162011"></i>Zelený</button>
       </div>
-      <div class="setrow"><span id="sNightLbl">Nočný režim sám po západe slnka</span><button type="button" class="switch" id="sNight" role="switch" aria-labelledby="sNightLbl"></button></div>
-      <div class="hint" id="sNightInfo" style="margin:0 0 6px"></div>
       <h2 style="margin-top:8px">Zobrazenie</h2>
       <div class="setrow"><span id="sHideLbl">Po otvorení apky skryť tržbu</span><button type="button" class="switch" id="sHide" role="switch" aria-labelledby="sHideLbl"></button></div>
     </div>
@@ -895,6 +878,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <div id="plGroups"></div>
       <button type="button" class="btn btn-ghost" id="plNone" hidden>Bez cieľa</button>
     </section>
+    <div class="backcard" id="backCard" hidden><span>Zákazník nečakal<small id="backS"></small></span><button type="button" class="btn btn-primary" id="backBtn">Predsa prišiel</button></div>
     <div class="panel nxcard" id="nxCard" hidden></div>
     <div class="meter" id="meter" aria-live="polite">
       <div class="meter-head"><span class="meter-label">Tržba smeny<span class="when" id="mWhen"></span></span></div>
@@ -1054,7 +1038,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-01</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-02</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1459,6 +1443,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
         const a = document.createElement('div'); a.className='ride-actions';
         const del = el('button','btn btn-danger','Zmazať'); del.type='button';
         del.onclick = () => { cur.missed = cur.missed.filter(x => x.id !== m.id); openRide = null; commit(); toast('Ušlá jazda zmazaná', () => { cur.missed.push(m); cur.missed.sort((x, y) => x.t - y.t); commit(); }); };
+        if(m.ride && rideMode() === 'idle'){ const cm = el('button','btn btn-primary','Predsa prišiel'); cm.type='button'; cm.onclick = () => cameAfterAll(m.id); a.append(cm); }
         a.append(del); list.append(a);
       }
     };
@@ -1920,9 +1905,32 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(r.last) m.pos = { lat: r.last.lat, lon: r.last.lon };
     if(r.apPos) m.apPos = r.apPos;
     if(r.pre) m.pre = true;
+    m.ride = r;   // cesta k zákazníkovi sa odloží do konca smeny, keby predsa prišiel
     (cur.missed = cur.missed || []).push(m);
     cur.ride = null; stopTracking(); commit();
-    toast('Ušlá jazda zapísaná', () => { cur.missed = cur.missed.filter(x => x.id !== m.id); commit(); });
+    toast('Ušlá jazda zapísaná', () => { if(S.current !== cur || cur.ride) return; cur.missed = cur.missed.filter(x => x.id !== m.id); cur.ride = r; commit(); startTracking(); });   // Späť = znova cesta k zákazníkovi
+  }
+  // Zákazník predsa prišiel: ušlá jazda zmizne a hneď sa začne jazda aj s objednávkou, cieľom a km cesty k zákazníkovi.
+  function cameAfterAll(id){
+    const cur = S.current, m = cur && (cur.missed || []).find(x => x.id === id); if(!m || !m.ride || cur.ride) return;
+    if(cur.pauseStart) closePause(cur);
+    const r = m.ride; missOpen = false; openRide = null;
+    $('toast').hidden = true; undoFn = null;
+    cur.missed = cur.missed.filter(x => x.id !== id);
+    r.approachT = Date.now() - (m.approachMs || 0);   // čas čakania po „nečakal“ sa do cesty neráta
+    const here = lastFix && Date.now() - lastFix.t <= 30000 && lastFix.acc <= 100 ? lastFix : null;
+    if(here) r.last = Object.assign({}, here); else delete r.last;   // nástup je tu, nie tam, kde bol vodič vtedy
+    const back = Object.assign({}, m); delete back.ride; r.wasMiss = back;
+    cur.ride = r; boardRide(); startTracking(); window.scrollTo(0, 0);
+  }
+  // Karta hore: 15 min po „Zákazník nečakal“, kým sa nezačne iná jazda
+  const backMiss = () => { const cur = S.current; if(!cur || rideMode() !== 'idle') return null;
+    return (cur.missed || []).filter(m => m.ride && Date.now() - m.t < 15 * 60000 && !cur.rides.some(x => x.t > m.t)).pop() || null; };
+  function renderBack(){
+    const m = backMiss(), on = !!m && !S.current.pauseStart && !missOpen && !nxDraft && !plCtx;
+    $('backCard').hidden = !on; if(!on) return;
+    const min = Math.floor((Date.now() - m.t) / 60000), f = m.ride.pre && m.ride.pre.from;
+    $('backS').textContent = (f ? f.name + ' · ' : '') + (min < 1 ? 'teraz' : 'pred ' + min + ' min');
   }
   function startPause(){ const cur = S.current; if(!cur || cur.ride || cur.pauseStart) return; missOpen = false; cur.pauseStart = Date.now(); commit(); window.scrollTo(0, 0); }
   function endPause(){ const cur = S.current; if(!cur || !cur.pauseStart) return; closePause(cur); commit(); }
@@ -1976,6 +1984,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   function cancelRide(){
     const cur = S.current; if(!cur || !cur.ride) return;
     if(Date.now() - cancelArm < 3000){ if(cur.ride.approach && cur.ride.pre) (cur.next = cur.next || []).push(cur.ride.pre);   // objednávka sa vráti medzi čakajúce
+      if(cur.ride.wasMiss){ const w = cur.ride.wasMiss, o = cur.ride; ['wasMiss', 'dest', 'pickT', 'endT', 'kmManual'].forEach(k => delete o[k]); o.approach = true; o.dist = w.approachM || 0; w.ride = o; (cur.missed = cur.missed || []).push(w); }   // „Predsa prišiel“ omylom: ušlá jazda sa vráti
       cur.ride = null; cancelArm = 0; stopTracking(); amt.value = eurN(DEFAULT_FARE); commit(); toast('Jazda zrušená'); return; }
     cancelArm = Date.now(); renderRide(); setTimeout(renderRide, 3100);
   }
@@ -2875,6 +2884,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     return parts.join(' · ');
   }
   function renderNxCard(){
+    renderBack();
     const box = $('nxCard'), list = S.current ? nextList() : [];
     const show = !!list.length && rideMode() === 'idle' && !missOpen && !nxDraft && !plCtx;
     box.hidden = !show;
@@ -3001,6 +3011,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   onTap($('rideBig'), startRide);
   onTap($('rideEnd'), () => rideMode() === 'approach' ? boardRide() : endRide());
   onTap($('noShowBtn'), noShow);
+  onTap($('backBtn'), () => { const m = backMiss(); if(m) cameAfterAll(m.id); });
   onTap($('approachBtn'), startApproach);
   onTap($('pauseBtn'), startPause);
   onTap($('pauseEnd'), endPause);
@@ -3224,6 +3235,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(gl) done.gasL = gl;
     delete done.kmNow; delete done.pauseStart; delete done.next; delete done.gl;
     delete done.ride;
+    (done.missed || []).forEach(m => { delete m.ride; });
     S.history.unshift(done); S.history = S.history.slice(0, 500);
     S.current = null; openShift = done.id;
     justEnded = { earn: settle(done, done.kmEnd, done.gas || 0, costSum(done)).earn };
@@ -3492,7 +3504,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   function openShe(id){
     const sh = S.history.find(h => h.id === id); if(!sh) return;
     const t = totals(sh);
-    sheCtx = { id, costs: costItems(sh).map(c => ({ name: c.name, amt: eurN(c.amt) })), tags: new Set(sh.tags || []),
+    sheCtx = { id, costs: costItems(sh).map(c => ({ name: c.name, amt: eurN(c.amt) })), tags: new Set(sh.tags || []), missed: (sh.missed || []).slice(),
       orig: { kmStart: sh.kmStart, kmEnd: sh.kmEnd, float: sh.float, drawer: t.drawer, gas: sh.gas || 0, owner: settle(sh, sh.kmEnd, sh.gas || 0, costSum(sh)).owner, ecv: sh.ecv || '', gasL: sh.gasL || null },
       ownerMan: sh.paper ? sh.owner != null : sh.ownerFix != null };
     $('sheWhen').textContent = sh.paper ? day(sh.startedAt) : day(sh.startedAt) + ' · ' + hm(sh.startedAt) + '–' + hm(sh.endedAt);
@@ -3506,9 +3518,17 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     $('sheNote').value = sh.note || '';
     $('sheKmRow').hidden = !!sh.paper; $('sheDrawerRow').hidden = !!sh.paper;
     $('sheErr').hidden = true;
-    renderSheCosts(); renderSheTags(); renderShe(); render(); window.scrollTo(0, 0);
+    renderSheCosts(); renderSheTags(); renderSheMiss(); renderShe(); render(); window.scrollTo(0, 0);
   }
   function closeShe(){ sheCtx = null; render(); }
+  function renderSheMiss(){
+    const box = $('sheMiss'); box.textContent = ''; $('sheMissRow').hidden = !sheCtx.missed.length;
+    sheCtx.missed.forEach(m => {
+      const row = el('div', 'shemiss'), d = el('button', 'btn btn-danger', 'Zmazať'); d.type = 'button';
+      d.onclick = () => { sheCtx.missed = sheCtx.missed.filter(x => x !== m); renderSheMiss(); };   // platí až po Uložiť zmeny
+      row.append(el('span', '', hm(m.t) + ' · ' + m.reason.toLowerCase() + (m.src ? ' · ' + SRC[m.src].toLowerCase() : '')), d); box.append(row);
+    });
+  }
   const money0 = v => String(v).trim() === '' ? 0 : parseMoney(v);
   // načíta polia; vráti upravenú kópiu smeny (na náhľad zárobku) alebo chybu
   function sheRead(){
@@ -3624,6 +3644,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     else if(sheCtx.ownerMan) sh.owner = x.owner;
     if(x.gasL) sh.gasL = x.gasL; else delete sh.gasL;
     sh.tags = [...sheCtx.tags];
+    if(sh.missed) sh.missed = sheCtx.missed;
     const note = $('sheNote').value.trim(); if(note) sh.note = note; else delete sh.note;
     sh.editedAt = Date.now();
     sheCtx = null; openShift = sh.id; commit(); toast('Smena upravená');
@@ -3709,37 +3730,22 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   $('sBeep').onclick = () => { S.settings.arrBeep = S.settings.arrBeep === false; saveSettings(); fillArrSettings(); if(S.settings.arrBeep) beep(); };
 
   // ---------- farebný režim ----------
-  // Automaticky = svetlý alebo tmavý podľa iPhonu. „Po západe slnka“ prepne na Nočný od západu do východu slnka v Dolnom Kubíne.
-  function sunTimes(d, lat, lon){
-    const r = Math.PI / 180, j0 = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12) / 86400000 + 2440587.5;
-    const n = Math.round(j0 - 2451545 + 0.0008), js = n - lon / 360;
-    const M = (357.5291 + 0.98560028 * js) % 360, C = 1.9148 * Math.sin(M * r) + 0.02 * Math.sin(2 * M * r) + 0.0003 * Math.sin(3 * M * r);
-    const L = (M + C + 180 + 102.9372) % 360, jt = 2451545 + js + 0.0053 * Math.sin(M * r) - 0.0069 * Math.sin(2 * L * r);
-    const sd = Math.sin(L * r) * Math.sin(23.4397 * r), cd = Math.cos(Math.asin(sd));
-    const w = Math.acos((Math.sin(-0.833 * r) - Math.sin(lat * r) * sd) / (Math.cos(lat * r) * cd)) / r;
-    const ms = j => (j - 2440587.5) * 86400000;
-    return { rise: ms(jt - w / 360), set: ms(jt + w / 360) };
-  }
+  // Tmavý, Svetlý, Zelený (4-02). Zrušené režimy zo starších verzií a záloh: Automaticky = podľa iPhonu, ostatné = Tmavý.
   function themeNow(){
-    const s = S.settings;
-    if(s.autoNight){ const now = Date.now(), t = sunTimes(new Date(), DK.lat, DK.lon); if(now < t.rise || now > t.set) return 'night'; }
-    return s.theme || 'auto';
+    const t = S.settings.theme;
+    if(['dark', 'light', 'green'].includes(t)) return t;
+    return (!t || t === 'auto') && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }
   function applyTheme(){
-    const th = themeNow(), root = document.documentElement;
-    if(th === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', th);
+    const root = document.documentElement; root.setAttribute('data-theme', themeNow());
     const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
-    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { if(!m.dataset.orig) m.dataset.orig = m.content; m.content = th === 'auto' ? m.dataset.orig : bg; });
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = bg; });
   }
   function fillTheme(){
-    const cur = S.settings.theme || 'auto';
+    const cur = themeNow();
     document.querySelectorAll('[data-th]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.th === cur)));
-    $('sNight').setAttribute('aria-checked', String(!!S.settings.autoNight));
-    const t = sunTimes(new Date(), DK.lat, DK.lon);
-    $('sNightInfo').textContent = S.settings.autoNight ? 'Dnes Nočný od ' + hm(t.set) + ', ráno sa vráti o ' + hm(sunTimes(new Date(Date.now() + 86400000), DK.lat, DK.lon).rise) + '.' : 'Dnes zapadá slnko o ' + hm(t.set) + '.';
   }
   document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.settings.theme = b.dataset.th; saveSettings(); applyTheme(); fillTheme(); });
-  $('sNight').onclick = () => { S.settings.autoNight = !S.settings.autoNight; saveSettings(); applyTheme(); fillTheme(); };
   applyTheme();
   setInterval(applyTheme, 60000);
 

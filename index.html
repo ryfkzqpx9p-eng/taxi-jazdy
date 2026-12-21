@@ -181,6 +181,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .hrides{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .hrides button{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px;background:none;text-align:left}
 .hrides button span:first-child{color:var(--muted)}
+.hrides .hkm{color:var(--muted);font-size:13px}   /* km pred cenou (4-07) */
 #rideForm{gap:5px;padding-top:10px;padding-bottom:10px}
 #rideForm .seg{padding:3px}
 #rideForm .seg button{min-height:30px}
@@ -1059,7 +1060,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-06</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-07</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1402,7 +1403,9 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
           det.append(tb);
           if(histRidesOpen === sh.id){
             const hl = el('div', 'hrides');
-            sh.rides.forEach((r, i) => { const b = document.createElement('button'); b.type = 'button'; b.append(el('span', '', 'č. ' + (i + 1) + ' · ' + hm(r.t) + (r.pay === 'card' ? ' · karta' : '')), el('span', '', eur(r.amt))); b.onclick = () => openEdit(sh.id, r.id); hl.append(b); });
+            sh.rides.forEach((r, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.rid = r.id; const km = kmUsed(r), pr = el('span', '');
+              if(km != null) pr.append(el('small', 'hkm', fmtKm(km) + ' · '));   // km pred cenou (4-07)
+              pr.append(eur(r.amt)); b.append(el('span', '', 'č. ' + (i + 1) + ' · ' + hm(r.t) + (r.pay === 'card' ? ' · karta' : '')), pr); b.onclick = () => openEdit(sh.id, r.id); hl.append(b); });
             det.append(hl);
           }
         }
@@ -1480,7 +1483,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const entries = cur.rides.map((r,i)=>({r,n:i+1,t:r.t})).concat(missed.map(m => ({m, t:m.t}))).sort((a, b) => b.t - a.t);
     entries.forEach(({r,n,m}) => {
       if(m){ missRow(m); return; }
-      const b = document.createElement('button'); b.type='button'; b.className='ride'; b.setAttribute('aria-expanded', openRide===r.id);
+      const b = document.createElement('button'); b.type='button'; b.className='ride'; b.dataset.rid = r.id; b.setAttribute('aria-expanded', openRide===r.id);
       const meta = el('span','meta', (r.startT ? hm(r.startT)+'–' : '') + hm(r.t) + (kmUsed(r) != null ? ' · ' + fmtKm(kmUsed(r)) + (r.kmManual != null ? '*' : '') : ''));
       meta.append(el('span','tag'+(r.pay==='card'?' card':''), r.pay==='card'?'Karta':'Hotov.'));
       if(r.src === 'phone' || r.src === 'driver') meta.append(el('span','tag src', r.pre ? 'vopred' : r.src === 'phone' ? 'telefón' : 'od vodiča'));
@@ -3543,7 +3546,14 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   onTap($('edGo'), edSearch);
   $('edQ').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); edSearch(); } });
   onTap($('edStartBtn'), () => { if(!editCtx || !editCtx.st) return; editCtx.st.open = !editCtx.st.open; renderEdStart(); });
-  function closeEdit(){ editCtx = null; render(); }
+  // Po Uložiť / Zrušiť / Zmazať sa vráti na zoznam jázd k tej istej jazde (4-07), nie na začiatok stránky.
+  function backToRide(id){
+    setTimeout(() => {
+      const b = id && document.querySelector('[data-rid="' + id + '"]');
+      if(b) b.scrollIntoView({ block: 'center' });
+    }, 0);
+  }
+  function closeEdit(){ const id = editCtx && editCtx.rideId; editCtx = null; render(); backToRide(id); }
   onTap($('edCancel'), closeEdit);
   onTap($('edSave'), () => {
     const r = edRide(); if(!r) return closeEdit();
@@ -3566,13 +3576,14 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       else if(st.changed && st.pos){ r.startPos = { lat: st.pos.lat, lon: st.pos.lon }; r.startName = st.name; r.startPick = st.kind || 'stand'; r.startEdited = Date.now(); }   // jazda bez GPS nástupu (4-06)
     }
     const n = edShift().rides.indexOf(r) + 1;
-    editCtx = null; commit(); toast('Jazda č. ' + n + ' opravená');
+    editCtx = null; commit(); backToRide(r.id); toast('Jazda č. ' + n + ' opravená');
   });
   onTap($('edDel'), () => {
     const sh = edShift(), r = edRide(); if(!sh || !r) return closeEdit();
     if(Date.now() - (editCtx.delArm || 0) > 3000){ editCtx.delArm = Date.now(); $('edDel').textContent = 'Naozaj zmazať?'; setTimeout(() => { if(editCtx) $('edDel').textContent = 'Zmazať jazdu'; }, 3000); return; }
     const idx = sh.rides.indexOf(r); sh.rides.splice(idx, 1);
-    editCtx = null; commit();
+    const near = sh.rides[idx] || sh.rides[idx - 1];
+    editCtx = null; commit(); backToRide(near && near.id);
     toast('Jazda č. ' + (idx + 1) + ' zmazaná', () => { sh.rides.splice(idx, 0, r); commit(); });
   });
 

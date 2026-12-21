@@ -536,7 +536,8 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 .tx .n.three{grid-template-columns:1.2fr 1.1fr .8fr}
 .tx .chip{min-height:46px;font-size:18px}
 .tx .three .chip{font-size:15px}
-.tx .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}   /* zvolený počet taxíkov (4-05) */
+.tx.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 12px;font-size:14px}   /* po ťuknutí len riadok so Zmeniť (ako 4-04, vrátené v 4-06) */
+.tx.line .linkbtn{min-height:44px;font-size:14px;padding:4px 0 4px 12px}
 .toast{background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
 .toast span{flex:1;min-width:0}
 .toast button{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px}
@@ -665,7 +666,14 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       <div class="pkhead"><span style="color:var(--muted);font-weight:600;font-size:14px">Nástup</span><button type="button" class="linkbtn" id="edStartBtn" style="font-size:14px">Zmeniť</button></div>
       <div id="edStartV" style="font-weight:600;font-size:17px"></div>
       <div class="hint" id="edStartH" style="margin:0"></div>
-      <div class="pklist" id="edStartList" hidden style="margin-top:6px"></div>
+      <div id="edStartPick" class="stack" hidden style="gap:6px;margin-top:6px">
+        <div class="seg" role="group" aria-label="Spôsob zadania nástupu"><button type="button" data-etab="stand">Moje miesta</button><button type="button" data-etab="addr">Adresa</button></div>
+        <div class="pklist" id="edStartList"></div>
+        <div id="edAddr" class="stack" style="gap:6px">
+          <div class="pkq"><div class="field"><input id="edQ" autocomplete="off" enterkeyhint="search" placeholder="🎤 Radlinského 12" aria-label="Adresa nástupu – napíš alebo nadiktuj"></div><button type="button" class="btn btn-ghost" id="edGo">Hľadať</button></div>
+          <div class="pklist" id="edRes"></div><div class="hint" id="edAddrNote" style="margin:0">Hľadá sa v okolí Dolného Kubína.</div>
+        </div>
+      </div>
     </div>
     <div class="sumkm"><label for="edKm">Prejdené<small id="edKmNote"></small></label>
       <div class="kmgrp"><button type="button" class="step kmstep" id="edKm-" aria-label="Znížiť o 0,1 km">−</button><div class="kmf"><input id="edKm" inputmode="decimal" autocomplete="off" placeholder="–"><span>km</span></div><button type="button" class="step kmstep" id="edKm+" aria-label="Zvýšiť o 0,1 km">+</button></div>
@@ -1051,7 +1059,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-05</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-06</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1691,6 +1699,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     // bez zákazníka a mimo pauzy: bod každé 3 min (Prehľad smien z nich ukáže, kde a ako dlho vodič čakal)
     if(!cur.ride && !cur.pauseStart && !cur.endAt && pt.acc <= 100){ const L = cur.idle || (cur.idle = []), z = L[L.length - 1]; if(!z || pt.t - z[0] >= 180000) L.push([pt.t, +pt.lat.toFixed(5), +pt.lon.toFixed(5)]); }
     noteStay(cur, pt);
+    noteStop(pt);
     const r = cur.ride; if(!r || r.endT) return;
     r.acc = pt.acc;
     if(!r.startPos && pt.acc <= 100) r.startPos = { lat: pt.lat, lon: pt.lon, acc: pt.acc };
@@ -1909,7 +1918,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   function startApproach(){
     const cur = S.current; if(!cur || cur.ride || cur.pauseStart) return;
     const now = Date.now();
-    cur.ride = { id: newId('r'), approach: true, approachT: now, startT: now, dist: 0, gps: 0, route: 0, line: 0, src: 'phone' };
+    cur.ride = { id: newId('r'), approach: true, approachT: now, startT: now, dist: 0, gps: 0, route: 0, line: 0, src: 'driver' };   // Idem po klienta: predvolené Od vodiča (4-06)
     commit(); startTracking(); window.scrollTo(0, 0);
   }
   function boardRide(){
@@ -2776,7 +2785,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     missOpen = false;
     cur.next = (cur.next || []).filter(x => x.id !== it.id);
     const now = Date.now(), pre = Object.assign({}, it); delete pre.alertAt; delete pre.alerted;
-    cur.ride = { id: newId('r'), approach: true, approachT: now, startT: now, dist: 0, gps: 0, route: 0, line: 0, src: 'phone', pre };
+    cur.ride = { id: newId('r'), approach: true, approachT: now, startT: now, dist: 0, gps: 0, route: 0, line: 0, src: 'driver', pre };   // Ďalšia jazda: predvolené Od vodiča (4-06)
     commit(); startTracking(); window.scrollTo(0, 0);
   }
   function missNext(it){
@@ -3456,7 +3465,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     $('edKmNote').textContent = r.dist != null ? 'GPS ' + fmtKm(gpsKm(r)) : r.pickKm != null ? 'po cestách ' + fmtKm(r.pickKm) : '';
     $('edKmNote').hidden = !$('edKmNote').textContent;
     $('edErr').hidden = true; openRide = null; $('edDel').textContent = 'Zmazať jazdu';
-    editCtx.st = { pos: r.startPos || null, name: r.startName || null, gps: r.startPosGps || null, open: false };
+    editCtx.st = { pos: r.startPos || null, name: r.startName || null, gps: r.startPosGps || null, open: false, pick: !!r.startPick, tab: 'stand', res: [] };
     renderEdStart(); renderEdit(); render(); window.scrollTo(0, 0);
   }
   function renderEdit(){
@@ -3490,7 +3499,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   function renderEdStart(){
     const st = editCtx && editCtx.st; if(!st) return;
     const r = edRide(), ref = st.gps || st.pos || null;
-    $('edStart').hidden = !ref && !stands().length;
+    $('edStart').hidden = false;   // 4-06: adresa ide aj bez uložených miest
     const near = ref ? stands().map(s => ({ s, d: distKm(s, ref) })).sort((a, b) => a.d - b.d) : stands().map(s => ({ s, d: null }));
     const v = $('edStartV'); v.textContent = '';
     const named = st.name && stands().find(s => s.name === st.name && st.pos && distKm(s, st.pos) < 0.05);
@@ -3501,18 +3510,38 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       : !st.name && near[0] && near[0].d != null && near[0].d <= 0.3 ? 'Najbližšie: ' + near[0].s.name + ' – ťukni na Zmeniť, ak si nastúpil tam' : '';
     $('edStartH').hidden = !$('edStartH').textContent;
     $('edStartBtn').textContent = st.open ? 'Späť ✕' : 'Zmeniť';
-    const box = $('edStartList'); box.textContent = ''; box.hidden = !st.open;
+    $('edStartPick').hidden = !st.open;
+    const box = $('edStartList'); box.textContent = '';
     if(!st.open) return;
+    // 4-06: okrem uložených miest aj adresa
+    document.querySelectorAll('[data-etab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.etab === st.tab)));
+    box.hidden = st.tab !== 'stand'; $('edAddr').hidden = st.tab !== 'addr';
+    if(st.tab === 'addr'){ const rb = $('edRes'); rb.textContent = ''; st.res.forEach(a => pickItem(rb, a.name, a.sub, () => edSetStart(st, { kind: 'addr', name: a.name, lat: a.lat, lon: a.lon }))); rb.hidden = !st.res.length; }
     near.slice(0, 8).forEach(({ s, d }) => {
-      pickItem(box, standName(s), d != null ? mTxt(d) : '', () => {
-        if(!st.gps) st.gps = st.pos || null;
-        st.pos = { lat: s.lat, lon: s.lon }; st.name = s.name; st.open = false; renderEdStart();
-      });
+      pickItem(box, standName(s), d != null ? mTxt(d) : '', () => edSetStart(st, { kind: 'stand', name: s.name, lat: s.lat, lon: s.lon }));
       if(s.res) box.lastChild.firstChild.append(taxiBadge());
     });
-    if(st.gps) pickItem(box, 'Vrátiť pôvodný GPS bod', '', () => { st.pos = st.gps; st.gps = null; st.name = (r && !r.startPosGps && r.startName) || null; st.open = false; renderEdStart(); });
+    if(st.gps) pickItem(box, 'Vrátiť pôvodný GPS bod', '', () => { st.pos = st.gps; st.gps = null; st.changed = false; st.name = (r && !r.startPosGps && r.startName) || null; st.open = false; renderEdStart(); });
     if(!near.length) box.append(el('div', 'hint', 'Zatiaľ nemáš uložené miesta – pridaj ich cez 📍.'));
   }
+  // Zmena nástupu: pôvodný GPS bod sa zachová (startPosGps); jazda bez GPS nástupu dostane startPick = stand | addr.
+  function edSetStart(st, p){
+    if(!st.gps && st.pos && !st.pick) st.gps = st.pos;
+    st.pos = { lat: p.lat, lon: p.lon }; st.name = p.name; st.kind = p.kind; st.changed = true; st.open = false; renderEdStart();
+  }
+  async function edSearch(){
+    const st = editCtx && editCtx.st, q = $('edQ').value.trim(), note = $('edAddrNote'); if(!st) return;
+    if(q.length < 3){ note.textContent = 'Napíš aspoň 3 znaky, napríklad Radlinského 12.'; return; }
+    if(!navigator.onLine){ note.textContent = 'Hľadanie adresy potrebuje internet.'; return; }
+    if(st.busy) return;
+    st.busy = true; note.textContent = 'Hľadám…'; $('edQ').blur();
+    try{ st.res = await nominatim(q); note.textContent = st.res.length ? 'Ťukni na správnu adresu.' : 'Nič som nenašiel. Skús len ulicu alebo názov miesta.'; }
+    catch(e){ st.res = []; note.textContent = 'Hľadanie zlyhalo. Skús znova.'; }
+    finally{ st.busy = false; if(editCtx && editCtx.st === st) renderEdStart(); }
+  }
+  document.querySelectorAll('[data-etab]').forEach(b => onTap(b, () => { const st = editCtx && editCtx.st; if(!st) return; st.tab = b.dataset.etab; renderEdStart(); if(st.tab === 'addr' && !st.res.length) setTimeout(() => $('edQ').focus(), 50); }));
+  onTap($('edGo'), edSearch);
+  $('edQ').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); edSearch(); } });
   onTap($('edStartBtn'), () => { if(!editCtx || !editCtx.st) return; editCtx.st.open = !editCtx.st.open; renderEdStart(); });
   function closeEdit(){ editCtx = null; render(); }
   onTap($('edCancel'), closeEdit);
@@ -3534,6 +3563,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(st){
       if(st.gps){ r.startPosGps = st.gps; r.startPos = Object.assign({}, st.pos, st.gps.acc != null ? { acc: st.gps.acc } : {}); r.startEdited = Date.now(); if(st.name) r.startName = st.name; }
       else if(r.startPosGps){ r.startPos = r.startPosGps; delete r.startPosGps; delete r.startEdited; if(!r.startPick) delete r.startName; }
+      else if(st.changed && st.pos){ r.startPos = { lat: st.pos.lat, lon: st.pos.lon }; r.startName = st.name; r.startPick = st.kind || 'stand'; r.startEdited = Date.now(); }   // jazda bez GPS nástupu (4-06)
     }
     const n = edShift().rides.indexOf(r) + 1;
     editCtx = null; commit(); toast('Jazda č. ' + n + ' opravená');
@@ -3863,11 +3893,29 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const s = stands().map(x => [x, distKm(x, pt)]).filter(x => x[1] <= 0.12).sort((a, b) => a[1] - b[1]).map(x => x[0]).find(x => x.res);
     if(s) cur.stay = { id: s.id, name: s.name, lat: s.lat, lon: s.lon, a: pt.t, b: pt.t };
   }
+  // Pípnutie pri zastavení (4-06): stojíš aspoň STOP_BEEP_MS na jednom mieste (na stanovišti aj počas jazdy) → raz pípne,
+  // aby si nezabudol zadať údaje. Ďalšie pípne až po pohnutí o viac ako STOP_MOVE_M. Nie v pauze, v súhrne jazdy ani po konci smeny.
+  // Ozve sa len v otvorenej apke; vypína ho to isté nastavenie ako pípnutie pred spojom.
+  const STOP_BEEP_MS = 20000, STOP_MOVE_M = 30;
+  let stopAt = null;
+  function noteStop(pt){
+    if(pt.acc > 60) return;
+    if(!stopAt || distKm(stopAt, pt) * 1000 > Math.max(STOP_MOVE_M, pt.acc)) stopAt = { lat: pt.lat, lon: pt.lon, t: pt.t, done: false };
+    checkStop();
+  }
+  function checkStop(){
+    const cur = S.current;
+    if(!stopAt || stopAt.done) return;
+    if(!cur || cur.pauseStart || cur.endAt || rideMode() === 'summary'){ stopAt.done = true; return; }   // po pauze či uložení jazdy na tom istom mieste nepípne
+    if(document.visibilityState !== 'visible') return;
+    if(Date.now() - stopAt.t >= STOP_BEEP_MS){ stopAt.done = true; beep(); }
+  }
+  setInterval(checkStop, 5000);   // telefón pri státí posiela polohu zriedka
   // Odpoveď sa ukladá do smeny: queue [{t: príchod, at: ťuknutie, id, name, lat, lon, n}], n = 4 znamená 4 a viac
   function setQueue(n){
     const cur = S.current, st = cur && cur.stay; if(!st) return;
     cur.queue = (cur.queue || []).filter(q => q.t !== st.a);
-    st.n = n;
+    st.n = n; st.edit = false;
     cur.queue.push({ t: st.a, at: Date.now(), id: st.id, name: st.name, lat: st.lat, lon: st.lon, n });
     commit();
   }
@@ -3886,10 +3934,9 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const on = !!cur && rideMode() === 'idle' && !cur.pauseStart && !cur.endAt && !missOpen && !nxDraft && !plCtx;
     const ask = on ? arrAsk(cur) : null, st = on && !ask && cur.stay && cur.stay.b - cur.stay.a >= 45000 ? cur.stay : null;
     const min = st ? Math.floor((Date.now() - st.a) / 60000) : 0;
-    const sig = ask ? 'a' + ask.id : st ? 'q' + st.a + '|' + st.n : '';
+    const sig = ask ? 'a' + ask.id : st ? (st.n == null || st.edit ? 'q' + st.a : 'l' + st.a + '|' + st.n + '|' + min) : '';
     box.hidden = !sig;
-    const qt = st && st.n != null ? ' · pred tebou · ' + min + ' min' : ' · koľko taxíkov pred tebou?';
-    if(sig === txSig){ const t = box.querySelector('.qt'); if(t && st) t.textContent = qt; return; }   // prestavuje sa len pri zmene, aby ťuknutie nepadlo vedľa
+    if(sig === txSig) return;   // prestavuje sa len pri zmene, aby ťuknutie nepadlo vedľa
     txSig = sig; box.textContent = ''; box.className = 'tx'; if(!sig) return;
     const q = el('div', 'q'), n = el('div', 'n');
     const chip = (t, fn, p) => { const b = el('button', 'chip', t); b.type = 'button'; if(p) b.setAttribute('aria-pressed', 'true'); onTap(b, fn); n.append(b); };
@@ -3898,11 +3945,16 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
       n.classList.add('three');
       [['🚆\u00a0 vlakom', 'train'], ['🚌\u00a0 busom', 'bus'], ['nie', 'no']].forEach(([t, v]) => chip(t, () => { ask.arrBy = v; commit(); }));
       box.append(q, n);
-    } else {
-      // tlačidlá ostávajú, zvolený počet je zvýraznený; ďalšie ťuknutie ho zmení (4-05)
-      q.append(el('b', '', st.name), el('span', 'qt', qt));
-      [0, 1, 2, 3, 4].forEach(v => { chip(v === 4 ? '4+' : String(v), () => setQueue(v), st.n === v); if(st.n === v) n.lastChild.classList.add('on'); });
+    } else if(st.n == null || st.edit){
+      // tlačidlá pri príchode; po ťuknutí sa skryjú a ostane riadok so Zmeniť (ako 4-04, vrátené v 4-06)
+      q.append(el('b', '', st.name), ' · koľko taxíkov pred tebou?');
+      [0, 1, 2, 3, 4].forEach(v => chip(v === 4 ? '4+' : String(v), () => setQueue(v), st.n === v));
       box.append(q, n);
+    } else {
+      box.classList.add('line');
+      q.append(el('b', '', st.name), ' · ' + (st.n === 4 ? '4+' : st.n) + ' pred tebou · ' + min + ' min');
+      const b = el('button', 'linkbtn', 'Zmeniť'); b.type = 'button'; onTap(b, () => { st.edit = true; renderTx(); });
+      box.append(q, b);
     }
   }
   const DAY = 86400000;

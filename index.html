@@ -548,6 +548,12 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 .txpop .tq{font-size:17px;font-weight:600;margin:0 0 10px}
 .txpop .tn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .txpop .chip{min-height:84px;font-size:28px}
+.lights{position:fixed;left:0;right:0;margin:0 auto;width:calc(100% - 16px);max-width:520px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:21;height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:4px 4px 4px 16px;box-shadow:0 8px 30px #000c;overflow:hidden}
+.lights[hidden]{display:none}
+.lights span{font-size:25px;font-weight:700}
+.lights button{min-width:104px;height:48px;border-radius:11px;background:var(--accent-ink);color:var(--accent);font-size:20px;font-weight:700}
+.lights i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent-ink);opacity:.45;transform-origin:left;animation:lights 20s linear forwards}
+@keyframes lights{to{transform:scaleX(0)}}
 .tx.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 12px;font-size:14px}   /* po ťuknutí len riadok so Zmeniť (ako 4-04, vrátené v 4-06) */
 .tx.line .linkbtn{min-height:44px;font-size:14px;padding:4px 0 4px 12px}
 .toast{background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
@@ -971,6 +977,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <div class="row3" id="extraBtns"><button type="button" class="btn btn-ghost" id="approachBtn">Po zákazníka</button><button type="button" class="btn btn-ghost" id="missBtn">Ušlá jazda</button><button type="button" class="btn btn-ghost" id="pauseBtn">Pauza</button></div>
     <div class="row2" id="nsRow"><button type="button" class="btn btn-ghost" id="noStartBtn">Jazda bez štartu</button><button type="button" class="btn btn-ghost" id="nxAddBtn">+ Ďalšia jazda</button></div>
     <div class="tx" id="txCard" hidden></div>
+    <div class="lights" id="lights" role="alert" hidden><span>💡 Svetlá</span><button type="button" id="lightsOk">OK</button><i aria-hidden="true"></i></div>
     <div class="txpop" id="txPop" role="dialog" aria-label="Počet taxíkov pred tebou" hidden><div class="th"><b id="txPopName"></b><button type="button" class="linkbtn" id="txPopX">Zavrieť ✕</button></div><div class="tq">Koľko taxíkov je pred tebou?</div><div class="tn" id="txPopN"></div></div>
     <div class="panel pausepanel" id="pauseView" hidden><div class="lbl">Pauza</div><div class="ptime" id="pauseTime">00:00</div><div class="hint">čas smeny a odhad km stoja</div><button type="button" class="bigstart" id="pauseEnd">Pokračovať v práci</button></div>
     <div class="panel stack" id="missView" hidden>
@@ -1090,7 +1097,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-08</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-09</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1819,7 +1826,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     if(paused) $('pauseTime').textContent = fmtClock(Date.now() - S.current.pauseStart);
     $('missView').hidden = !(mode === 'idle' && missOpen && !paused);
     if(missOpen) renderMiss();
-    $('ridePanel').hidden = !mv;
+    $('ridePanel').hidden = !mv; if(!mv) hideLights();
     if(mv) showSrc(r.src || 'street');
     $('rideEnd').hidden = !mv;
     $('noShowBtn').hidden = mode !== 'approach';
@@ -1960,10 +1967,21 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   function resetKm(){ const r = S.current && S.current.ride; if(!r) return; r.kmManual = r.noStart && r.pickKm != null ? r.pickKm : null; kmBad = false; $('sumKm').blur(); writeLocal(); renderSummary(r, false); }
 
   // ---------- akcie jazdy ----------
+  // Oznámenie „Svetlá“ (4-09): po Štart jazdy a Po zákazníka pípne a ostane, kým neťukneš OK, najviac 20 s. Skončí aj s jazdou.
+  const LIGHTS_MS = 20000; let lightsTimer = 0;
+  function hideLights(){ clearTimeout(lightsTimer); $('lights').hidden = true; }
+  function showLights(){ hideLights(); $('lights').hidden = false; lightsTimer = setTimeout(hideLights, LIGHTS_MS); beep(); }
+  // Omylom ťuknutý Štart (4-09): pobyt na stanovišti sa odloží a po Zrušiť na tom istom mieste sa vráti aj s počtom taxíkov.
+  let stayKeep = null;
+  function rideStarted(cur){ stayKeep = cur.stay ? { ride: cur.ride.id, stay: cur.stay } : null; showLights(); }
+  function restoreStay(cur, r){
+    const k = stayKeep; stayKeep = null;
+    if(k && k.ride === r.id && (!r.last || distKm(k.stay, r.last) <= 0.18)) cur.stay = k.stay;
+  }
   function startRide(){
     const cur = S.current; if(!cur || cur.ride) return;
     cur.ride = { id: newId('r'), startT: Date.now(), dist: 0, gps: 0, route: 0, line: 0, pickT: Date.now() + 30000 };
-    commit();
+    rideStarted(cur); commit();
     startTracking();
   }
   // Cesta k zákazníkovi: meria km a čas, ktoré nikto nezaplatí; pri nástupe sa z nej stane jazda.
@@ -1971,7 +1989,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const cur = S.current; if(!cur || cur.ride || cur.pauseStart) return;
     const now = Date.now();
     cur.ride = { id: newId('r'), approach: true, approachT: now, startT: now, dist: 0, gps: 0, route: 0, line: 0, src: 'driver' };   // Idem po klienta: predvolené Od vodiča (4-06)
-    commit(); startTracking(); window.scrollTo(0, 0);
+    rideStarted(cur); commit(); startTracking(); window.scrollTo(0, 0);
   }
   function boardRide(){
     const r = S.current && S.current.ride; if(!r || !r.approach) return;
@@ -2070,7 +2088,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     const cur = S.current; if(!cur || !cur.ride) return;
     if(Date.now() - cancelArm < 3000){ if(cur.ride.approach && cur.ride.pre) (cur.next = cur.next || []).push(cur.ride.pre);   // objednávka sa vráti medzi čakajúce
       if(cur.ride.wasMiss){ const w = cur.ride.wasMiss, o = cur.ride; ['wasMiss', 'dest', 'pickT', 'endT', 'kmManual'].forEach(k => delete o[k]); o.approach = true; o.dist = w.approachM || 0; w.ride = o; (cur.missed = cur.missed || []).push(w); }   // „Predsa prišiel“ omylom: ušlá jazda sa vráti
-      cur.ride = null; cancelArm = 0; stopTracking(); amt.value = eurN(DEFAULT_FARE); commit(); toast('Jazda zrušená'); return; }
+      restoreStay(cur, cur.ride); cur.ride = null; cancelArm = 0; stopTracking(); amt.value = eurN(DEFAULT_FARE); commit(); toast('Jazda zrušená'); return; }
     cancelArm = Date.now(); renderRide(); setTimeout(renderRide, 3100);
   }
   // Po výbere cieľa sa na 8 s ukáže predpokladaná cena (aj keď je odhad inak skrytý).
@@ -2838,7 +2856,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     cur.next = (cur.next || []).filter(x => x.id !== it.id);
     const now = Date.now(), pre = Object.assign({}, it); delete pre.alertAt; delete pre.alerted;
     cur.ride = { id: newId('r'), approach: true, approachT: now, startT: now, dist: 0, gps: 0, route: 0, line: 0, src: 'driver', pre };   // Ďalšia jazda: predvolené Od vodiča (4-06)
-    commit(); startTracking(); window.scrollTo(0, 0);
+    rideStarted(cur); commit(); startTracking(); window.scrollTo(0, 0);
   }
   function missNext(it){
     const cur = S.current; if(!cur) return;
@@ -3094,6 +3112,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     $(formId).addEventListener('keydown', e => { if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); fn(); } });
   }
   onTap($('rideBig'), startRide);
+  onTap($('lightsOk'), hideLights);
   onTap($('rideEnd'), () => rideMode() === 'approach' ? boardRide() : endRide());
   onTap($('noShowBtn'), noShow);
   onTap($('backBtn'), () => { const m = backMiss(); if(m) cameAfterAll(m.id); });

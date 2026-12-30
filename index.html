@@ -548,11 +548,13 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
 .txpop .tq{font-size:17px;font-weight:600;margin:0 0 10px}
 .txpop .tn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .txpop .chip{min-height:84px;font-size:28px}
-.lights{position:fixed;left:0;right:0;margin:0 auto;width:calc(100% - 16px);max-width:520px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:21;height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:4px 4px 4px 16px;box-shadow:0 8px 30px #000c;overflow:hidden}
+.lights{position:fixed;left:0;right:0;margin:0 auto;width:calc(100% - 20px);max-width:520px;top:calc(env(safe-area-inset-top,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:21;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-ink);border-radius:22px;padding:16px;box-shadow:0 0 0 100vmax #000a;overflow:hidden}
 .lights[hidden]{display:none}
-.lights span{font-size:25px;font-weight:700}
-.lights button{min-width:104px;height:48px;border-radius:11px;background:var(--accent-ink);color:var(--accent);font-size:20px;font-weight:700}
-.lights i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent-ink);opacity:.45;transform-origin:left;animation:lights 20s linear forwards}
+.lights em{font-style:normal;font-size:104px;line-height:1.1}
+.lights span{font-size:64px;font-weight:800;line-height:1.1}
+.lights small{font-size:20px;font-weight:600;margin:4px 0 32px}
+.lights button{width:100%;height:120px;border-radius:18px;background:var(--accent-ink);color:var(--accent);font-size:44px;font-weight:800;flex:none}
+.lights i{position:absolute;left:0;bottom:0;height:8px;width:100%;background:var(--accent-ink);opacity:.45;transform-origin:left;animation:lights 20s linear forwards}
 @keyframes lights{to{transform:scaleX(0)}}
 .tx.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 12px;font-size:14px}   /* po ťuknutí len riadok so Zmeniť (ako 4-04, vrátené v 4-06) */
 .tx.line .linkbtn{min-height:44px;font-size:14px;padding:4px 0 4px 12px}
@@ -977,7 +979,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <div class="row3" id="extraBtns"><button type="button" class="btn btn-ghost" id="approachBtn">Po zákazníka</button><button type="button" class="btn btn-ghost" id="missBtn">Ušlá jazda</button><button type="button" class="btn btn-ghost" id="pauseBtn">Pauza</button></div>
     <div class="row2" id="nsRow"><button type="button" class="btn btn-ghost" id="noStartBtn">Jazda bez štartu</button><button type="button" class="btn btn-ghost" id="nxAddBtn">+ Ďalšia jazda</button></div>
     <div class="tx" id="txCard" hidden></div>
-    <div class="lights" id="lights" role="alert" hidden><span>💡 Svetlá</span><button type="button" id="lightsOk">OK</button><i aria-hidden="true"></i></div>
+    <div class="lights" id="lights" role="alert" hidden><em aria-hidden="true">💡</em><span>Svetlá</span><small>Zapni svetlá</small><button type="button" id="lightsOk">OK</button><i aria-hidden="true"></i></div>
     <div class="txpop" id="txPop" role="dialog" aria-label="Počet taxíkov pred tebou" hidden><div class="th"><b id="txPopName"></b><button type="button" class="linkbtn" id="txPopX">Zavrieť ✕</button></div><div class="tq">Koľko taxíkov je pred tebou?</div><div class="tn" id="txPopN"></div></div>
     <div class="panel pausepanel" id="pauseView" hidden><div class="lbl">Pauza</div><div class="ptime" id="pauseTime">00:00</div><div class="hint">čas smeny a odhad km stoja</div><button type="button" class="bigstart" id="pauseEnd">Pokračovať v práci</button></div>
     <div class="panel stack" id="missView" hidden>
@@ -1097,7 +1099,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     <button class="btn btn-ghost" type="button" id="endCancel">Pokračovať v smene</button>
   </form>
 </div>
-<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-09</p>
+<p id="ver" style="text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0">TAXICO · samostatná verzia 4-10</p>
 <script>
 (function(){
   function showErr(m){ const b=document.getElementById('errBar'); if(!b) return; b.textContent='Chyba (verzia 19): '+m; b.hidden=false; }
@@ -1967,10 +1969,15 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
   function resetKm(){ const r = S.current && S.current.ride; if(!r) return; r.kmManual = r.noStart && r.pickKm != null ? r.pickKm : null; kmBad = false; $('sumKm').blur(); writeLocal(); renderSummary(r, false); }
 
   // ---------- akcie jazdy ----------
-  // Oznámenie „Svetlá“ (4-09): po Štart jazdy a Po zákazníka pípne a ostane, kým neťukneš OK, najviac 20 s. Skončí aj s jazdou.
-  const LIGHTS_MS = 20000; let lightsTimer = 0;
-  function hideLights(){ clearTimeout(lightsTimer); $('lights').hidden = true; }
-  function showLights(){ hideLights(); $('lights').hidden = false; lightsTimer = setTimeout(hideLights, LIGHTS_MS); beep(); }
+  // Oznámenie „Svetlá“ (4-09, od 4-10 cez takmer celú obrazovku): po Štart jazdy a Po zákazníka 3× pípne a ostane, kým neťukneš OK, najviac 20 s. Skončí aj s jazdou.
+  // Zakrýva výber cieľa, preto sa jeho 30 s ráta až od zatvorenia.
+  const LIGHTS_MS = 20000; let lightsTimer = 0, lightsAt = 0;
+  function hideLights(){
+    clearTimeout(lightsTimer); if($('lights').hidden) return;
+    $('lights').hidden = true;
+    const r = S.current && S.current.ride; if(r && r.pickT > Date.now()){ r.pickT = Date.now() + 30000; writeLocal(); }
+  }
+  function showLights(){ hideLights(); $('lights').hidden = false; lightsAt = Date.now(); lightsTimer = setTimeout(hideLights, LIGHTS_MS); beep([0, 0.4, 0.8], 0.22, 0.3); }
   // Omylom ťuknutý Štart (4-09): pobyt na stanovišti sa odloží a po Zrušiť na tom istom mieste sa vráti aj s počtom taxíkov.
   let stayKeep = null;
   function rideStarted(cur){ stayKeep = cur.stay ? { ride: cur.ride.id, stay: cur.stay } : null; showLights(); }
@@ -3112,7 +3119,7 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     $(formId).addEventListener('keydown', e => { if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); fn(); } });
   }
   onTap($('rideBig'), startRide);
-  onTap($('lightsOk'), hideLights);
+  onTap($('lightsOk'), () => { if(Date.now() - lightsAt >= 500) hideLights(); });   // dvojité ťuknutie na Štart ho nezavrie
   onTap($('rideEnd'), () => rideMode() === 'approach' ? boardRide() : endRide());
   onTap($('noShowBtn'), noShow);
   onTap($('backBtn'), () => { const m = backMiss(); if(m) cameAfterAll(m.id); });
@@ -3857,11 +3864,11 @@ body.hideest:not(.peek) .est::after{content:"•••";position:absolute;left:0
     return arrDay(today).concat(arrDay(tom)).filter(a => a.at >= now - 5 * 60000).sort((a, b) => a.at - b.at)[0] || null;
   }
   const arrAcked = new Set(); let arrShown = null, actx = null;
-  function beep(){
+  function beep(at = [0, 0.22], len = 0.14, vol = 0.15){
     if(!S.settings.arrBeep && S.settings.arrBeep !== undefined) return;
     try{
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      [0, 0.22].forEach(d => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.14); });
+      at.forEach(d => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = vol; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + len); });
     }catch(e){}
   }
   // iPhone pustí zvuk až po prvom dotyku; zvuk sa „odomkne“ pri prvom ťuknutí kamkoľvek
